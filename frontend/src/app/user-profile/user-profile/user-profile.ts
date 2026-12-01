@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink  } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { User } from '../user.model';
 import { UserProfileService } from '../user.profile.service';
 
@@ -15,32 +15,7 @@ export class UserProfile implements OnInit {
   isOwnProfile = true;   //da li gledam svoj profil
   notFound = false;   //da li korisnik ne postoji
 
-  private myProfile: User = {
-    id: 1,
-    username: 'korisnicko_ime',
-    profileImage: 'https://i.pravatar.cc/150?img=5',
-    region: 'Srbija',
-    bio: 'Ovde ide biografija korisnika.',
-    recipeCount: 10
-  };
 
-  private otherProfiles: User[] = [
-    {
-      id: 2,
-      username: 'marko_kuvar',
-      profileImage: 'https://i.pravatar.cc/150?img=12',
-      region: 'Hrvatska',
-      bio: 'Volim roštilj i testenine.',
-      recipeCount: 4
-    },
-    {
-      id: 3,
-      username: 'ana_slastice',
-      profileImage: 'https://i.pravatar.cc/150?img=32',
-      region: 'Slovenija',
-      recipeCount: 7
-    }
-  ];
 
   constructor(
     private route: ActivatedRoute,
@@ -50,17 +25,19 @@ export class UserProfile implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
+      const myProfile = this.profileService.getProfile();
 
-      if (!id) {
-        this.user = this.profileService.getProfile();
+      // nema id-ja u adresi ILI je id isti kao moj -> prikaži moj profil
+      if (!id || Number(id) === myProfile.id) {
+        this.user = myProfile;
         this.isOwnProfile = true;
         this.notFound = false;
         return;
       }
 
-      const found = this.otherProfiles.find(u => u.id === Number(id));
+      const found = this.profileService.getProfileById(Number(id));
       this.isOwnProfile = false;
-      this.user = found ?? null;  //ovo je ako ne nadje korisnika onda se prikazuje porukaa
+      this.user = found ?? null;
       this.notFound = !found;
     });
   }

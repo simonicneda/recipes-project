@@ -15,9 +15,30 @@ export class UserProfileService {
         bio: 'Ovde ide biografija korisnika.',
         recipeCount: 10
     };
+    private otherProfiles: User[] = [
+        {
+            id: 2,
+            username: 'marko_kuvar',
+            profileImage: 'https://i.pravatar.cc/150?img=12',
+            region: 'Hrvatska',
+            bio: 'Volim roštilj i testenine.',
+            recipeCount: 4
+        },
+        {
+            id: 3,
+            username: 'ana_slastice',
+            profileImage: 'https://i.pravatar.cc/150?img=32',
+            region: 'Slovenija',
+            recipeCount: 7
+        }
+    ];
 
     getProfile(): User {
         return this.profile;
+    }
+
+    getProfileById(id: number): User | undefined {
+        return this.otherProfiles.find(u => u.id === id);
     }
 
     updateProfile(updatedData: Partial<User>): void {
