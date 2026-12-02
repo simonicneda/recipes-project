@@ -1,9 +1,6 @@
-
 import { Routes } from '@angular/router';
 import { Home } from './home/home/home';
-import { UserProfile } from './user-profile/user-profile/user-profile';
 import { adminGuard } from './admin/admin.guard';
-import { EditProfile } from './user-profile/edit-profile/edit-profile';
 
 export const routes: Routes = [
   {
@@ -17,14 +14,17 @@ export const routes: Routes = [
   },
   {
     path: 'profile',
-    component: UserProfile
+    loadComponent: () =>
+      import('./user-profile/user-profile/user-profile').then(m => m.UserProfile),
   },
   {
     path: 'profile/edit',
-    component: EditProfile
+    loadComponent: () =>
+      import('./user-profile/edit-profile/edit-profile').then(m => m.EditProfile),
   },
   {
     path: 'profile/:id',
-    component: UserProfile
-  }
+    loadComponent: () =>
+      import('./user-profile/user-profile/user-profile').then(m => m.UserProfile),
+  },
 ];
