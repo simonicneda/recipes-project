@@ -1,50 +1,43 @@
-
-import { Injectable } from '@angular/core';
+import { Service, signal } from '@angular/core';
 import { User } from './user.model';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class UserProfileService {
-
-    private profile: User = {
+    private readonly myProfile = signal<User>({
         id: 1,
-        username: 'korisnicko_ime',
-        profileImage: 'https://i.pravatar.cc/150?img=5',
+        username: 'sara_kuvarica',
+        profileImage: 'avatars/korisnik1.jpg',
         region: 'Srbija',
         bio: 'Ovde ide biografija korisnika.',
         recipeCount: 10
-    };
-    private otherProfiles: User[] = [
+    });
+
+
+    readonly profile = this.myProfile.asReadonly();
+
+    private readonly otherProfiles: User[] = [
         {
             id: 2,
             username: 'marko_kuvar',
-            profileImage: 'https://i.pravatar.cc/150?img=12',
+            profileImage: 'avatars/korisnik2.jpg',
             region: 'Hrvatska',
             bio: 'Volim roštilj i testenine.',
             recipeCount: 4
         },
         {
             id: 3,
-            username: 'ana_slastice',
-            profileImage: 'https://i.pravatar.cc/150?img=32',
+            username: 'ana_palacinka',
+            profileImage: 'avatars/korisnik3.jpg',
             region: 'Slovenija',
             recipeCount: 7
         }
     ];
-
-    getProfile(): User {
-        return this.profile;
-    }
 
     getProfileById(id: number): User | undefined {
         return this.otherProfiles.find(u => u.id === id);
     }
 
     updateProfile(updatedData: Partial<User>): void {
-        this.profile = {
-            ...this.profile,
-            ...updatedData
-        };
+        this.myProfile.update(p => ({ ...p, ...updatedData }));
     }
 }

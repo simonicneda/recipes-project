@@ -1,8 +1,7 @@
 import { Component, inject, signal, OnDestroy } from '@angular/core';
-import { Router , RouterLink} from '@angular/router';
-import { disabled, form, maxLength, required } from '@angular/forms/signals';
+import { Router, RouterLink } from '@angular/router';
 import { UserProfileService } from '../user.profile.service';
-import { FormField } from '@angular/forms/signals';
+import { FormField, disabled, form, maxLength, required } from '@angular/forms/signals';
 const BIO_MAX_LENGTH = 500;
 
 @Component({
@@ -17,11 +16,12 @@ export class EditProfile implements OnDestroy {
 
   protected readonly bioMax = BIO_MAX_LENGTH;
   private readonly profileService = inject(UserProfileService);
+  private readonly currentProfile = this.profileService.profile();
 
   private readonly model = signal({
-    username: this.profileService.getProfile().username,
-    region: this.profileService.getProfile().region,
-    bio: this.profileService.getProfile().bio ?? '',
+    username: this.currentProfile.username,
+    region: this.currentProfile.region,
+    bio: this.currentProfile.bio ?? '',
   });
 
   protected readonly form = form(this.model, (path) => {
