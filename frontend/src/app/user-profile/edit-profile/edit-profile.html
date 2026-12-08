@@ -2,7 +2,6 @@
   <div class="edit-card">
     <h2>Izmena profila</h2>
 
-
     <div class="field">
       <label for="profileImage">Profilna slika</label>
 
@@ -24,7 +23,6 @@
       <div class="field">
         <label for="username">Korisničko ime</label>
         <input id="username" type="text" [formField]="form.username" />
-
       </div>
 
       <div class="field">
@@ -48,8 +46,12 @@
         }
       </div>
 
+      @if (saveError()) {
+      <p class="save-error">{{ saveError() }}</p>
+      }
+
       <div class="actions">
-        <button class="save-btn" type="submit" [disabled]="!form().valid()">Sačuvaj</button>
+        <button class="save-btn" type="submit" [disabled]="!form().valid() || saving()">Sačuvaj</button>
         <a class="cancel-btn" routerLink="/profile">Odustani</a>
       </div>
     </form>
