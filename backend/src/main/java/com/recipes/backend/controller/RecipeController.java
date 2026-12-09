@@ -19,7 +19,10 @@ public class RecipeController {
         this.recipeService=recipeService;
     }
     @GetMapping("/search")
-    public Page<RecipeSummaryDTO> searchRecipes(@RequestParam(defaultValue = "")String name, @RequestParam(defaultValue = "0")int page, @RequestParam(defaultValue = "10")int size){
+    public Page<RecipeSummaryDTO> searchRecipes(@RequestParam(defaultValue = "")String name, @RequestParam(required = false) Long mealTypeId,
+                                                @RequestParam(required = false) Long dishTypeId, @RequestParam(required = false) Long dietTypeId,
+                                                @RequestParam(required = false) Integer minPreparationTime, @RequestParam(required = false) Integer maxPreparationTime,
+                                                @RequestParam(defaultValue = "0")int page, @RequestParam(defaultValue = "10")int size){
         if(page<0){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Page must be 0 or greater.");
         }
@@ -27,6 +30,17 @@ public class RecipeController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Page must be between 1 and 100.");
         }
 
-        return recipeService.searchRecipeByName(name,page,size);
+        if (minPreparationTime != null && minPreparationTime < 0 || maxPreparationTime != null && maxPreparationTime < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Preparation time cannot be negative.");
+        }
+
+        if (minPreparationTime != null && maxPreparationTime != null && minPreparationTime > maxPreparationTime) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Minimum preparation time cannot exceed maximum.");
+        }
+
+        //return recipeService.searchRecipeByName(name,page,size);
+        return recipeService.searchRecipes(name,mealTypeId,dishTypeId,dietTypeId,minPreparationTime,maxPreparationTime,page,size);
     }
 }

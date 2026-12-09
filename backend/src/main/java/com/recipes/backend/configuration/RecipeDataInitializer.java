@@ -1,57 +1,201 @@
+
 package com.recipes.backend.configuration;
 
-import com.recipes.backend.domain.Recipe;
-import com.recipes.backend.domain.User;
-import com.recipes.backend.repository.RecipeRepository;
-import com.recipes.backend.repository.UserRepository;
+import com.recipes.backend.domain.*;
+import com.recipes.backend.repository.*;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.Set;
 
 @Configuration
 public class RecipeDataInitializer {
 
     @Bean
-    CommandLineRunner initRecipes(RecipeRepository recipeRepository, UserRepository userRepository) {
+    CommandLineRunner initData(
+            RecipeRepository recipeRepository,
+            UserRepository userRepository,
+            RecipeTypeRepository recipeTypeRepository,
+            AllergenRepository allergenRepository,
+            IngredientRepository ingredientRepository,
+            IngredientCategoryRepository categoryRepository) {
 
         return args -> {
 
-            //pronalazimo postojeceg korisnika ili kreiramo testnog
-            User author;
-
-            if (userRepository.count() == 0) {
-                author = new User(
-                        "sara_kuvarica",
-                        "/avatars/korisnik1.jpg",
-                        "Srbija",
-                        "Volim domaću kuhinju."
-                );
-
-                author = userRepository.save(author);
-            } else {
-                author = userRepository.findAll().get(0);
+            // Ne ubacujemo ponovo podatke ako vec postoje recepti.
+            if (recipeRepository.count() > 0) {
+                return;
             }
 
-            //ubacujemo testni recept samo ako tabela nema recepte
-            if (recipeRepository.count() == 0) {
+            // KORISNIK
+            User author = userRepository.findAll().stream()
+                    .findFirst()
+                    .orElseGet(() -> userRepository.save(
+                            new User(
+                                    "sara_kuvarica",
+                                    "/avatars/korisnik1.jpg",
+                                    "Srbija",
+                                    "Volim domaću kuhinju."
+                            )
+                    ));
 
-                Recipe recipe = new Recipe();
+            // ALERGENI
+            Allergen gluten = new Allergen();
+            gluten.setName("Gluten");
+            gluten = allergenRepository.save(gluten);
 
-                recipe.setName("Pasta sa paradajzom");
-                recipe.setAuthor(author);
-                recipe.setServings(2);
-                recipe.setPreparationTime(25);
-                recipe.setMainPhoto(
-                        "https://example.com/pasta.jpg"
-                );
-                recipe.setStory(
-                        "Jednostavan i ukusan domaći recept."
-                );
+            Allergen milk = new Allergen();
+            milk.setName("Mleko");
+            milk = allergenRepository.save(milk);
 
-                recipeRepository.save(recipe);
+            Allergen peanuts = new Allergen();
+            peanuts.setName("Kikiriki");
+            peanuts = allergenRepository.save(peanuts);
 
-                System.out.println("Testni recept je sacuvan!");
-            }
+            // KATEGORIJE NAMIRNICA
+            IngredientCategory vegetables = new IngredientCategory();
+            vegetables.setName("Povrće");
+            vegetables = categoryRepository.save(vegetables);
+
+            IngredientCategory meat = new IngredientCategory();
+            meat.setName("Meso");
+            meat = categoryRepository.save(meat);
+
+            IngredientCategory grains = new IngredientCategory();
+            grains.setName("Žitarice");
+            grains = categoryRepository.save(grains);
+
+            IngredientCategory dairy = new IngredientCategory();
+            dairy.setName("Mlečni proizvodi");
+            dairy = categoryRepository.save(dairy);
+
+            IngredientCategory fruits = new IngredientCategory();
+            fruits.setName("Voće");
+            fruits = categoryRepository.save(fruits);
+
+            // NAMIRNICE
+            Ingredient tomato = new Ingredient();
+            tomato.setName("Paradajz");
+            tomato.setCategory(vegetables);
+            tomato.setUnit(MeasurementUnit.GRAM);
+            tomato.setType(IngredientType.GENERIC);
+            ingredientRepository.save(tomato);
+
+            Ingredient chicken = new Ingredient();
+            chicken.setName("Piletina");
+            chicken.setCategory(meat);
+            chicken.setUnit(MeasurementUnit.GRAM);
+            chicken.setType(IngredientType.GENERIC);
+            ingredientRepository.save(chicken);
+
+            Ingredient pasta = new Ingredient();
+            pasta.setName("Testenina");
+            pasta.setCategory(grains);
+            pasta.setUnit(MeasurementUnit.GRAM);
+            pasta.setType(IngredientType.GENERIC);
+            pasta.setAllergens(Set.of(gluten));
+            ingredientRepository.save(pasta);
+
+            Ingredient milkIngredient = new Ingredient();
+            milkIngredient.setName("Mleko");
+            milkIngredient.setCategory(dairy);
+            milkIngredient.setUnit(MeasurementUnit.MILLILITER);
+            milkIngredient.setType(IngredientType.GENERIC);
+            milkIngredient.setAllergens(Set.of(milk));
+            ingredientRepository.save(milkIngredient);
+
+            Ingredient banana = new Ingredient();
+            banana.setName("Banana");
+            banana.setCategory(fruits);
+            banana.setUnit(MeasurementUnit.PIECE);
+            banana.setType(IngredientType.GENERIC);
+            ingredientRepository.save(banana);
+
+            // TIPOVI RECEPATA
+            RecipeType breakfast = createType(
+                    "Doručak", RecipeTypeCategory.MEAL, recipeTypeRepository);
+
+            RecipeType lunch = createType(
+                    "Ručak", RecipeTypeCategory.MEAL, recipeTypeRepository);
+
+            RecipeType dinner = createType(
+                    "Večera", RecipeTypeCategory.MEAL, recipeTypeRepository);
+
+            RecipeType mainDish = createType(
+                    "Glavno jelo", RecipeTypeCategory.DISH, recipeTypeRepository);
+
+            RecipeType salad = createType(
+                    "Salata", RecipeTypeCategory.DISH, recipeTypeRepository);
+
+            RecipeType dessert = createType(
+                    "Desert", RecipeTypeCategory.DISH, recipeTypeRepository);
+
+            RecipeType vegan = createType(
+                    "Posno", RecipeTypeCategory.DIET, recipeTypeRepository);
+
+            RecipeType vegetarian = createType(
+                    "Vegetarijansko", RecipeTypeCategory.DIET, recipeTypeRepository);
+
+            RecipeType glutenFree = createType(
+                    "Bez glutena", RecipeTypeCategory.DIET, recipeTypeRepository);
+
+            // RECEPT 1 - PASTA
+            Recipe pastaRecipe = new Recipe();
+            pastaRecipe.setName("Pasta sa paradajzom");
+            pastaRecipe.setAuthor(author);
+            pastaRecipe.setMealType(lunch);
+            pastaRecipe.setDishType(mainDish);
+            pastaRecipe.setDietType(vegan);
+            pastaRecipe.setServings(2);
+            pastaRecipe.setPreparationTime(25);
+            pastaRecipe.setMainPhoto("https://example.com/pasta.jpg");
+            pastaRecipe.setStory("Jednostavna pasta sa paradajzom.");
+
+            recipeRepository.save(pastaRecipe);
+
+            // RECEPT 2 - PALAČINKE
+            Recipe pancakes = new Recipe();
+            pancakes.setName("Palačinke sa bananom");
+            pancakes.setAuthor(author);
+            pancakes.setMealType(breakfast);
+            pancakes.setDishType(dessert);
+            pancakes.setDietType(vegetarian);
+            pancakes.setServings(4);
+            pancakes.setPreparationTime(30);
+            pancakes.setMainPhoto("https://example.com/pancakes.jpg");
+            pancakes.setStory("Domaće palačinke sa bananom.");
+
+            recipeRepository.save(pancakes);
+
+            // RECEPT 3 - SALATA
+            Recipe chickenSalad = new Recipe();
+            chickenSalad.setName("Salata sa piletinom");
+            chickenSalad.setAuthor(author);
+            chickenSalad.setMealType(dinner);
+            chickenSalad.setDishType(salad);
+            chickenSalad.setDietType(glutenFree);
+            chickenSalad.setServings(2);
+            chickenSalad.setPreparationTime(20);
+            chickenSalad.setMainPhoto("https://example.com/salad.jpg");
+            chickenSalad.setStory("Sveža salata sa piletinom.");
+
+            recipeRepository.save(chickenSalad);
+
+            System.out.println("Testni podaci su uspešno ubačeni!");
         };
+    }
+
+    private RecipeType createType(
+            String name,
+            RecipeTypeCategory category,
+            RecipeTypeRepository repository) {
+
+        RecipeType type = new RecipeType();
+        type.setName(name);
+        type.setCategory(category);
+
+        return repository.save(type);
     }
 }
