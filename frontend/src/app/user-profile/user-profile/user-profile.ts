@@ -15,33 +15,26 @@ export class UserProfile implements OnInit {
   private readonly profileService = inject(UserProfileService);
 
   protected readonly user = signal<User | null>(null);
-  protected readonly isOwnProfile = signal(true);
-  protected readonly notFound = signal(false);
-
-  protected imageUrl(path: string): string {
-    return this.profileService.imageUrl(path);
-  }
+  protected readonly isOwnProfile = signal(true); // da li gledam svoj profil
+  protected readonly notFound = signal(false); // da li korisnik ne postoji
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
-      const requestedId = id ? Number(id) : this.profileService.myId;
-      const isOwn = requestedId === this.profileService.myId;
+      const myProfile = this.profileService.profile();
 
-      this.isOwnProfile.set(isOwn);
-      this.notFound.set(false);
+      // nema id-ja u adresi ILI je id isti kao moj -> prikaži moj profil
+      if (!id || Number(id) === myProfile.id) {
+        this.user.set(myProfile);
+        this.isOwnProfile.set(true);
+        this.notFound.set(false);
+        return;
+      }
 
-      const request$ = isOwn
-        ? this.profileService.loadMyProfile()
-        : this.profileService.getProfileById(requestedId);
-
-      request$.subscribe({
-        next: user => this.user.set(user),
-        error: () => {
-          this.user.set(null);
-          this.notFound.set(true);
-        },
-      });
+      const found = this.profileService.getProfileById(Number(id));
+      this.isOwnProfile.set(false);
+      this.user.set(found ?? null);
+      this.notFound.set(!found);
     });
   }
 }
