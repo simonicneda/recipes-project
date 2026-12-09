@@ -8,7 +8,8 @@
   <div class="profile-card">
 
     <div class="profile-header">
-      <img class="profile-image" [src]="imageUrl(user.profileImage)" alt="Profilna slika" />
+      <img class="profile-image" [src]="user.profileImage" alt="Profilna slika" />
+
       <div class="profile-info">
         <h2 class="username">{{ user.username }}</h2>
         <p class="region">Region: {{ user.region }}</p>

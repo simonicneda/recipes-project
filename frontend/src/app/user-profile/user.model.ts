@@ -3,11 +3,6 @@ export interface User {
   username: string;
   profileImage: string;
   region: string;
-  bio?: string | null;
+  bio?: string;
   recipeCount: number;
-}
-
-export interface UpdateProfile {
-  region: string;
-  bio: string;
 }
