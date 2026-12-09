@@ -1,0 +1,45 @@
+package com.recipes.backend.controller;
+
+import com.recipes.backend.dto.UpdateProfileDTO;
+import com.recipes.backend.dto.UserProfileDTO;
+import com.recipes.backend.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+@CrossOrigin
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping("/{id}")
+    public UserProfileDTO getProfile(@PathVariable Long id) {
+        return userService.getProfile(id);
+    }
+
+    @PutMapping("/{id}")
+    public UserProfileDTO updateProfile(@PathVariable Long id,
+                                        @Valid @RequestBody UpdateProfileDTO dto) {
+        return userService.updateProfile(id, dto);
+    }
+    @PostMapping(value = "/{id}/profile-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public UserProfileDTO updateProfileImage(@PathVariable Long id,
+                                             @RequestParam("file") MultipartFile file) {
+        return userService.updateProfileImage(id, file);
+    }
+
+    @GetMapping("/{id}/profile-image")
+    public ResponseEntity<byte[]> getProfileImage(@PathVariable Long id) {
+        UserService.StoredImage image = userService.getProfileImage(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(image.contentType()))
+                .body(image.data());
+    }
+}
