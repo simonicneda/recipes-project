@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface RecipeTypeRepository extends JpaRepository<RecipeType,Long> {
     List<RecipeType> findByCategory(RecipeTypeCategory category);
+
+    boolean existsByCategoryAndNameIgnoreCase(RecipeTypeCategory category, String name);
 }
