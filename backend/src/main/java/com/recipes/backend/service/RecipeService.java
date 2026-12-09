@@ -5,6 +5,9 @@ import com.recipes.backend.domain.Recipe;
 import com.recipes.backend.domain.RecipeRating;
 import com.recipes.backend.dto.RecipeSummaryDTO;
 import com.recipes.backend.repository.RecipeRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,17 +21,18 @@ public class RecipeService {
         this.recipeRepository=recipeRepository;
     }
 
-    public List<RecipeSummaryDTO> searchRecipeByName(String name){
+    public Page<RecipeSummaryDTO> searchRecipeByName(String name, int page, int size){
+        Pageable pageable= PageRequest.of(page,size);
         String searchText= name==null ? "" : name.trim();
-        List<Recipe> recipes;
+        Page<Recipe> recipes;
 
         if(searchText.isEmpty()){
-            recipes=recipeRepository.findAll();
+            recipes=recipeRepository.findAll(pageable);
         }else{
-            recipes=recipeRepository.findByNameContainingIgnoreCase(searchText);
+            recipes=recipeRepository.findByNameContainingIgnoreCase(searchText,pageable);
         }
 
-        return recipes.stream().map(this::convertToDTO).collect(Collectors.toList());
+        return recipes.map(this::convertToDTO);
     }
 
     private RecipeSummaryDTO convertToDTO(Recipe recipe){
@@ -45,4 +49,5 @@ public class RecipeService {
                 averageRating,recipe.getRatings().size());
 
     }
+
 }
