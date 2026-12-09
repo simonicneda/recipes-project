@@ -22,6 +22,7 @@ public class RecipeController {
     public Page<RecipeSummaryDTO> searchRecipes(@RequestParam(defaultValue = "")String name, @RequestParam(required = false) Long mealTypeId,
                                                 @RequestParam(required = false) Long dishTypeId, @RequestParam(required = false) Long dietTypeId,
                                                 @RequestParam(required = false) Integer minPreparationTime, @RequestParam(required = false) Integer maxPreparationTime,
+                                                @RequestParam(required = false) List<Long> allergenIds,@RequestParam(required = false) List<Long> availableIngredientIds,
                                                 @RequestParam(defaultValue = "0")int page, @RequestParam(defaultValue = "10")int size){
         if(page<0){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Page must be 0 or greater.");
@@ -39,8 +40,21 @@ public class RecipeController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Minimum preparation time cannot exceed maximum.");
         }
+        if ((mealTypeId != null && mealTypeId <= 0) || (dishTypeId != null && dishTypeId <= 0) ||
+                (dietTypeId != null && dietTypeId <= 0)) {
+
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filter IDs must be positive numbers.");
+        }
+        if (allergenIds != null && allergenIds.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Allergen IDs must be positive numbers.");
+        }
+
+        if (availableIngredientIds != null && availableIngredientIds.stream().anyMatch(id -> id == null || id <= 0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingredient IDs must be positive numbers.");
+        }
 
         //return recipeService.searchRecipeByName(name,page,size);
-        return recipeService.searchRecipes(name,mealTypeId,dishTypeId,dietTypeId,minPreparationTime,maxPreparationTime,page,size);
+        return recipeService.searchRecipes(name,mealTypeId,dishTypeId,dietTypeId,minPreparationTime,maxPreparationTime,allergenIds,
+                availableIngredientIds,page,size);
     }
 }

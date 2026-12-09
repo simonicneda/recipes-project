@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.math.BigDecimal;
 import java.util.Set;
 
 @Configuration
@@ -153,8 +154,6 @@ public class RecipeDataInitializer {
             pastaRecipe.setMainPhoto("https://example.com/pasta.jpg");
             pastaRecipe.setStory("Jednostavna pasta sa paradajzom.");
 
-            recipeRepository.save(pastaRecipe);
-
             // RECEPT 2 - PALAČINKE
             Recipe pancakes = new Recipe();
             pancakes.setName("Palačinke sa bananom");
@@ -166,8 +165,6 @@ public class RecipeDataInitializer {
             pancakes.setPreparationTime(30);
             pancakes.setMainPhoto("https://example.com/pancakes.jpg");
             pancakes.setStory("Domaće palačinke sa bananom.");
-
-            recipeRepository.save(pancakes);
 
             // RECEPT 3 - SALATA
             Recipe chickenSalad = new Recipe();
@@ -181,6 +178,18 @@ public class RecipeDataInitializer {
             chickenSalad.setMainPhoto("https://example.com/salad.jpg");
             chickenSalad.setStory("Sveža salata sa piletinom.");
 
+
+            addIngredientToRecipe(pastaRecipe, pasta, BigDecimal.valueOf(200));
+            addIngredientToRecipe(pastaRecipe, tomato, BigDecimal.valueOf(150));
+
+            addIngredientToRecipe(pancakes, banana, BigDecimal.valueOf(2));
+            addIngredientToRecipe(pancakes, milkIngredient, BigDecimal.valueOf(200));
+
+            addIngredientToRecipe(chickenSalad, chicken, BigDecimal.valueOf(200));
+            addIngredientToRecipe(chickenSalad, tomato, BigDecimal.valueOf(100));
+
+            recipeRepository.save(pastaRecipe);
+            recipeRepository.save(pancakes);
             recipeRepository.save(chickenSalad);
 
             System.out.println("Testni podaci su uspešno ubačeni!");
@@ -197,5 +206,17 @@ public class RecipeDataInitializer {
         type.setCategory(category);
 
         return repository.save(type);
+    }
+    private void addIngredientToRecipe(
+            Recipe recipe,
+            Ingredient ingredient,
+            BigDecimal quantity
+    ) {
+        RecipeIngredient recipeIngredient =
+                new RecipeIngredient(ingredient, quantity);
+
+        recipeIngredient.setRecipe(recipe);
+
+        recipe.getIngredients().add(recipeIngredient);
     }
 }
