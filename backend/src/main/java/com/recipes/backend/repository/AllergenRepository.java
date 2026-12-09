@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface AllergenRepository extends JpaRepository<Allergen, Long> {
+
+    boolean existsByNameIgnoreCase(String name);
 }
