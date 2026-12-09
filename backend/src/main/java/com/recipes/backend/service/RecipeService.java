@@ -5,9 +5,11 @@ import com.recipes.backend.domain.Recipe;
 import com.recipes.backend.domain.RecipeRating;
 import com.recipes.backend.dto.RecipeSummaryDTO;
 import com.recipes.backend.repository.RecipeRepository;
+import com.recipes.backend.specification.RecipeSpecifications;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -48,6 +50,21 @@ public class RecipeService {
                 recipe.getServings(),recipe.getPreparationTime(),recipe.getMainPhoto(),allergens,
                 averageRating,recipe.getRatings().size());
 
+    }
+
+    public Page<RecipeSummaryDTO> searchRecipes(String name, Long mealTypeId, Long dishTypeId, Long dietTypeId,
+                                                Integer minPreparationTime, Integer maxPreparationTime,
+                                                int page, int size){
+        Specification<Recipe> specification=Specification.where(RecipeSpecifications.hasName(name))
+                .and(RecipeSpecifications.hasMealType(mealTypeId))
+                .and(RecipeSpecifications.hasDishType(dishTypeId))
+                .and(RecipeSpecifications.hasDietType(dietTypeId))
+                .and(RecipeSpecifications.hasMinPreparationTime(minPreparationTime))
+                .and(RecipeSpecifications.hasMaxPreparationTime(maxPreparationTime));
+
+        Pageable pageable=PageRequest.of(page,size);
+        Page<Recipe> recipes=recipeRepository.findAll(specification,pageable);
+        return recipes.map(this::convertToDTO);
     }
 
 }
