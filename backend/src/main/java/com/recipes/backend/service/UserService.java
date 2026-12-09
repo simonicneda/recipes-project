@@ -5,6 +5,7 @@ import com.recipes.backend.dto.UpdateProfileDTO;
 import com.recipes.backend.dto.UserProfileDTO;
 import com.recipes.backend.exceptions.BadRequestException;
 import com.recipes.backend.exceptions.NotFoundException;
+import com.recipes.backend.repository.RecipeRepository;
 import com.recipes.backend.repository.UserRepository;
 import com.recipes.backend.util.ImageUploadUtil;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,9 +32,11 @@ public class UserService {
     private String imagesDirPath;
 
     private final UserRepository userRepository;
+    private final RecipeRepository recipeRepository;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository,RecipeRepository recipeRepository) {
         this.userRepository = userRepository;
+        this.recipeRepository=recipeRepository;
     }
 
     public UserProfileDTO getProfile(Long id) {
@@ -111,6 +114,7 @@ public class UserService {
                 ? "/api/users/" + user.getId() + "/profile-image?v=" + image
                 : image;
         return new UserProfileDTO(user.getId(), user.getUsername(), url,
-                user.getRegion(), user.getBio(), 0);
+                user.getRegion(), user.getBio(),
+                (int) recipeRepository.countByAuthorId(user.getId()));
     }
 }

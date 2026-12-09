@@ -9,6 +9,7 @@ import com.recipes.backend.specification.RecipeSpecifications;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -68,6 +69,11 @@ public class RecipeService {
         Pageable pageable=PageRequest.of(page,size);
         Page<Recipe> recipes=recipeRepository.findAll(specification,pageable);
         return recipes.map(this::convertToDTO);
+    }
+
+    public Page<RecipeSummaryDTO> getRecipesByAuthor(Long authorId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        return recipeRepository.findByAuthorId(authorId, pageable).map(this::convertToDTO);
     }
 
 }
