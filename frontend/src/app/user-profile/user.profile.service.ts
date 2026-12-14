@@ -2,7 +2,7 @@ import { Service, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { UpdateProfile, User } from './user.model';
-
+import { Page, RecipeSummary } from './recipe-summary.model';
 import { environment } from '../../env/environment';
 
 const API_URL = `${environment.apiHost}/api/users`;
@@ -44,5 +44,10 @@ export class UserProfileService {
     // /api/... slike dolaze sa backenda, a /avatars/... su iz frontenda
     imageUrl(path: string): string {
         return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;
+    }
+    getRecipesByUser(id: number, page = 0, size = 6): Observable<Page<RecipeSummary>> {
+        return this.http.get<Page<RecipeSummary>>(`${API_URL}/${id}/recipes`, {
+            params: { page, size },
+        });
     }
 }

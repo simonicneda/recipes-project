@@ -2,11 +2,12 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { User } from '../user.model';
 import { UserProfileService } from '../user.profile.service';
-
+import { RecipeSummary } from '../recipe-summary.model';
+import { DecimalPipe } from '@angular/common';
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DecimalPipe],
   styleUrl: './user-profile.css',
   templateUrl: './user-profile.html',
 })
@@ -17,9 +18,16 @@ export class UserProfile implements OnInit {
   protected readonly user = signal<User | null>(null);
   protected readonly isOwnProfile = signal(true);
   protected readonly notFound = signal(false);
+  protected readonly recipes = signal<RecipeSummary[]>([]);
 
   protected imageUrl(path: string): string {
     return this.profileService.imageUrl(path);
+  }
+  private loadRecipes(userId: number): void {
+    this.profileService.getRecipesByUser(userId).subscribe({
+      next: page => this.recipes.set(page.content),
+      error: () => this.recipes.set([]),
+    });
   }
 
   ngOnInit(): void {
@@ -30,6 +38,7 @@ export class UserProfile implements OnInit {
 
       this.isOwnProfile.set(isOwn);
       this.notFound.set(false);
+      this.loadRecipes(requestedId);
 
       const request$ = isOwn
         ? this.profileService.loadMyProfile()

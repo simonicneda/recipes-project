@@ -5,11 +5,12 @@ import com.recipes.backend.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 @Configuration
 public class DataInitializer {
-
     @Bean
+    @Order(1)
     CommandLineRunner initUsers(UserRepository repo) {
         return args -> {
             if (repo.count() == 0) {

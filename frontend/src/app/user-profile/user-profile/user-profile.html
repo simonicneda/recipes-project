@@ -25,7 +25,43 @@
 
     <div class="profile-recipes">
       <h3>{{ isOwnProfile() ? 'Moji recepti' : 'Recepti korisnika' }}</h3>
+      @if (recipes().length) {
+      <div class="recipe-grid">
+        @for (recipe of recipes(); track recipe.id) {
+        <article class="recipe-card">
+          <div class="image-container">
+            <img [src]="recipe.mainPhoto" [alt]="recipe.name" />
+            <span class="meal-badge">{{ recipe.mealType }}</span>
+          </div>
+          <div class="recipe-content">
+            <div class="recipe-meta">
+              <span>{{ recipe.dishType }}</span>
+              <span>{{ recipe.dietType }}</span>
+            </div>
+            <h4>{{ recipe.name }}</h4>
+            <div class="recipe-details">
+              <span>◷ {{ recipe.preparationTime }} min</span>
+              <span>♙ {{ recipe.servings }} porcija</span>
+            </div>
+            @if (recipe.allergens.length) {
+            <div class="allergens">
+              @for (allergen of recipe.allergens; track allergen) {
+              <span>{{ allergen }}</span>
+              }
+            </div>
+            }
+            <div class="rating">
+              <span class="star">★</span>
+              <strong>{{ recipe.averageRating | number:'1.1-1' }}</strong>
+              <span>({{ recipe.ratingCount }} ocena)</span>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+      } @else {
       <p class="empty-message">Još uvek nema recepata.</p>
+      }
     </div>
 
   </div>
