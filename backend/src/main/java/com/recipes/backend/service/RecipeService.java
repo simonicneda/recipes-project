@@ -45,7 +45,7 @@ public class RecipeService {
 
     public Page<RecipeSummaryDTO> getRecipesByAuthor(Long authorId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
-        return recipeRepository.findByAuthorId(authorId, pageable).map(this::convertToDTO);
+        return recipeRepository.findByAuthorId(authorId, pageable).map(RecipeSummaryDTO::new);
     }
 
 }
