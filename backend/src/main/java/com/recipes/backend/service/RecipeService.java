@@ -23,34 +23,6 @@ public class RecipeService {
         this.recipeRepository=recipeRepository;
     }
 
-    public Page<RecipeSummaryDTO> searchRecipeByName(String name, int page, int size){
-        Pageable pageable= PageRequest.of(page,size);
-        String searchText= name==null ? "" : name.trim();
-        Page<Recipe> recipes;
-
-        if(searchText.isEmpty()){
-            recipes=recipeRepository.findAll(pageable);
-        }else{
-            recipes=recipeRepository.findByNameContainingIgnoreCase(searchText,pageable);
-        }
-
-        return recipes.map(this::convertToDTO);
-    }
-
-    private RecipeSummaryDTO convertToDTO(Recipe recipe){
-        List<String> allergens=recipe.getIngredients().stream().flatMap(
-                recipeIngredient -> recipeIngredient.getIngredient().getAllergens().stream())
-                .map(Allergen::getName).distinct().collect(Collectors.toList());
-        double averageRating=recipe.getRatings().stream().mapToInt(RecipeRating::getValue).average().orElse(0.0);
-
-        return new RecipeSummaryDTO(recipe.getId(),recipe.getName(),recipe.getAuthor().getUsername(),
-                recipe.getMealType()!=null ? recipe.getMealType().getName() : null,
-                recipe.getDishType()!=null ? recipe.getDishType().getName() : null,
-                recipe.getDietType()!=null ? recipe.getDietType().getName() : null,
-                recipe.getServings(),recipe.getPreparationTime(),recipe.getMainPhoto(),allergens,
-                averageRating,recipe.getRatings().size());
-
-    }
 
     public Page<RecipeSummaryDTO> searchRecipes(String name, Long mealTypeId, Long dishTypeId, Long dietTypeId,
                                                 Integer minPreparationTime, Integer maxPreparationTime,
@@ -67,7 +39,7 @@ public class RecipeService {
 
         Pageable pageable=PageRequest.of(page,size);
         Page<Recipe> recipes=recipeRepository.findAll(specification,pageable);
-        return recipes.map(this::convertToDTO);
+        return recipes.map(RecipeSummaryDTO::new);
     }
 
 }
