@@ -1,6 +1,11 @@
 package com.recipes.backend.dto;
 
+import com.recipes.backend.domain.Allergen;
+import com.recipes.backend.domain.Recipe;
+import com.recipes.backend.domain.RecipeRating;
+
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class RecipeSummaryDTO {
 
@@ -33,6 +38,29 @@ public class RecipeSummaryDTO {
         this.allergens = allergens;
         this.averageRating = averageRating;
         this.ratingCount = ratingCount;
+    }
+    public RecipeSummaryDTO(Recipe recipe) {
+        this(
+                recipe.getId(),
+                recipe.getName(),
+                recipe.getAuthor().getUsername(),
+                recipe.getMealType() != null ? recipe.getMealType().getName() : null,
+                recipe.getDishType() != null ? recipe.getDishType().getName() : null,
+                recipe.getDietType() != null ? recipe.getDietType().getName() : null,
+                recipe.getServings(),
+                recipe.getPreparationTime(),
+                recipe.getMainPhoto(),
+                recipe.getIngredients().stream()
+                        .flatMap(ri -> ri.getIngredient().getAllergens().stream())
+                        .map(Allergen::getName)
+                        .distinct()
+                        .collect(Collectors.toList()),
+                recipe.getRatings().stream()
+                        .mapToInt(RecipeRating::getValue)
+                        .average()
+                        .orElse(0.0),
+                recipe.getRatings().size()
+        );
     }
 
     public Long getId() {

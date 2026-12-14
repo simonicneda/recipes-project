@@ -53,7 +53,6 @@ public class RecipeController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingredient IDs must be positive numbers.");
         }
 
-        //return recipeService.searchRecipeByName(name,page,size);
         return recipeService.searchRecipes(name,mealTypeId,dishTypeId,dietTypeId,minPreparationTime,maxPreparationTime,allergenIds,
                 availableIngredientIds,page,size);
     }
