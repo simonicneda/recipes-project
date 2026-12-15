@@ -1,13 +1,18 @@
 package com.recipes.backend.repository;
 
 import com.recipes.backend.domain.Recipe;
+import com.recipes.backend.dto.PopularRecipeDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface RecipeRepository extends JpaRepository<Recipe,Long> , JpaSpecificationExecutor<Recipe> {
@@ -26,4 +31,24 @@ public interface RecipeRepository extends JpaRepository<Recipe,Long> , JpaSpecif
     Page<Recipe> findByAuthorId(Long authorId, Pageable pageable);
     long countByAuthorId(Long authorId);
 
+    @EntityGraph(attributePaths = {"author","mealType","dishType","dietType","ingredients.ingredient","ingredients.ingredient.allergens","ratings"})
+    Page<Recipe> findTop10ByOrderByCreatedAtDesc(Pageable pageable);
+
+    @Query(value = """
+        SELECT new com.recipes.backend.dto.PopularRecipeDTO(
+            r.id,AVG(rr.value),COUNT(rr.id))
+        FROM Recipe r JOIN r.ratings rr
+        WHERE rr.createdAt >= :since
+        GROUP BY r.id
+        ORDER BY AVG(rr.value) DESC, COUNT(rr.id) DESC
+        """, countQuery = """
+        SELECT COUNT(DISTINCT r.id)
+        FROM Recipe r
+        JOIN r.ratings rr
+        WHERE rr.createdAt >= :since
+        """)
+    Page<PopularRecipeDTO> findPopularRecipes(@Param("since") LocalDateTime since, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"author", "mealType", "dishType", "dietType", "ingredients.ingredient", "ingredients.ingredient.allergens", "ratings"})
+    List<Recipe> findAllByIdIn(List<Long> ids);
 }

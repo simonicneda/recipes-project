@@ -3,6 +3,7 @@ package com.recipes.backend.controller;
 import com.recipes.backend.dto.RecipeSummaryDTO;
 import com.recipes.backend.service.RecipeService;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -11,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/recipes")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:4200")
 public class RecipeController {
     private final RecipeService recipeService;
 
@@ -55,5 +56,15 @@ public class RecipeController {
 
         return recipeService.searchRecipes(name,mealTypeId,dishTypeId,dietTypeId,minPreparationTime,maxPreparationTime,allergenIds,
                 availableIngredientIds,page,size);
+    }
+
+    @GetMapping("/latest")
+    public Page<RecipeSummaryDTO> getLatestRecipes(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        return recipeService.getLatestRecipes(PageRequest.of(page, size));
+    }
+
+    @GetMapping("/popular")
+    public Page<RecipeSummaryDTO> getPopularRecipes(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        return recipeService.getPopularRecipes(PageRequest.of(page, size));
     }
 }
