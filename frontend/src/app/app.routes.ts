@@ -10,8 +10,10 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: Home
+    component: Home,
+    pathMatch: 'full'
   },
+  { path: 'home', redirectTo: '', pathMatch: 'full' },
   {
     path: 'profile',
     loadComponent: () =>
@@ -27,4 +29,5 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./user-profile/user-profile/user-profile').then(m => m.UserProfile),
   },
+  { path: '**', redirectTo: '' }
 ];
