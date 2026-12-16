@@ -334,4 +334,32 @@ public class RecipeDataInitializer {
         rating.setValue(value);
         repository.save(rating);
     }
+
+    @Bean
+    @Order(3)
+    CommandLineRunner initComments(
+            CommentRepository commentRepository,
+            UserRepository userRepository,
+            RecipeRepository recipeRepository) {
+
+        return args -> {
+
+            if (commentRepository.count() > 0) {
+                return;
+            }
+
+            User author = userRepository.findByUsername("sara_kuvarica").orElseThrow();
+
+            Recipe recipe = recipeRepository.findAll().stream().findFirst().orElseThrow();
+
+            Comment comment = new Comment();
+            comment.setContent("Odličan recept, definitivno ću ga isprobati!");
+            comment.setAuthor(author);
+            comment.setRecipe(recipe);
+
+            commentRepository.save(comment);
+
+            System.out.println("Testni komentar je uspešno ubačen!");
+        };
+    }
 }
