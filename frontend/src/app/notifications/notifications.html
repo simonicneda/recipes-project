@@ -1,0 +1,50 @@
+<section class="notifications-container">
+
+  <div class="notifications-header">
+    <h1>Notifikacije</h1>
+
+    <button
+      type="button"
+      (click)="loadNotifications()"
+      [disabled]="loading()">
+      Osveži
+    </button>
+  </div>
+
+  @if (loading()) {
+  <p class="loading-message">
+    Učitavanje notifikacija...
+  </p>
+  }
+
+  @else if (errorMessage()) {
+  <p class="error-message">
+    {{ errorMessage() }}
+  </p>
+  }
+
+  @else {
+
+  <div class="notifications-list">
+
+    @for (notification of notifications(); track notification.id) {
+
+    <article class="notification-card">
+
+      <p class="notification-message">
+        {{ notification.message }}
+      </p>
+
+      <span class="notification-date">
+            {{ notification.createdAt | date:'dd.MM.yyyy. HH:mm' }}
+          </span>
+
+    </article>
+
+    }
+
+  </div>
+
+  }
+
+</section>
