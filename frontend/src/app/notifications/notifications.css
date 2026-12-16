@@ -82,3 +82,70 @@
     font-size: 24px;
   }
 }
+
+.notification-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.notification-card.unread {
+  background-color: #eff8f1;
+  border-left: 5px solid #39734d;
+}
+
+.notification-card.read {
+  background-color: #ffffff;
+  border-left: 5px solid #d4d4d4;
+}
+
+.notification-card.unread .notification-message {
+  font-weight: 600;
+  color: #234b31;
+}
+
+.notification-card.read .notification-message {
+  font-weight: 400;
+  color: #555;
+}
+
+.status-unread {
+  background-color: #39734d;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-read {
+  background-color: #eeeeee;
+  color: #555555;
+  padding: 5px 12px;
+  border-radius: 15px;
+  font-size: 12px;
+}
+
+.empty-notifications {
+  text-align: center;
+  background-color: #f8faf8;
+  border: 1px solid #e0e8e0;
+  border-radius: 12px;
+  padding: 50px 20px;
+  margin-top: 25px;
+}
+
+.empty-notifications h2 {
+  font-size: 22px;
+  color: #39734d;
+  margin-bottom: 10px;
+}
+
+.empty-notifications p {
+  font-size: 15px;
+  color: #666;
+  margin: 0;
+}

@@ -23,21 +23,49 @@
   </p>
   }
 
+  @else if (notifications().length === 0) {
+
+  <div class="empty-notifications">
+    <h2>Nemate notifikacija</h2>
+    <p>Ovde će se prikazivati vaša obaveštenja.</p>
+  </div>
+
+  }
+
   @else {
 
   <div class="notifications-list">
 
     @for (notification of notifications(); track notification.id) {
 
-    <article class="notification-card">
+    <article
+      class="notification-card"
+      [class.unread]="!notification.read"
+      [class.read]="notification.read">
+
+      <div class="notification-info">
+
+        @if (!notification.read) {
+        <span class="status-unread">
+                Nepročitano
+              </span>
+        }
+
+        @else {
+        <span class="status-read">
+                Pročitano
+              </span>
+        }
+
+        <span class="notification-date">
+              {{ notification.createdAt | date:'dd.MM.yyyy. HH:mm' }}
+            </span>
+
+      </div>
 
       <p class="notification-message">
         {{ notification.message }}
       </p>
-
-      <span class="notification-date">
-            {{ notification.createdAt | date:'dd.MM.yyyy. HH:mm' }}
-          </span>
 
     </article>
 
