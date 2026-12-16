@@ -3,9 +3,7 @@ package com.recipes.backend.controller;
 import com.recipes.backend.dto.NotificationDTO;
 import com.recipes.backend.service.NotificationService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
@@ -31,5 +29,24 @@ public class NotificationController {
                 notificationService.getNotifications(recipient);
 
         return ResponseEntity.ok(notifications);
+    }
+
+    @PatchMapping("/{id}/read-status")
+    public ResponseEntity<NotificationDTO> updateReadStatus(
+            @PathVariable("id") Long id,
+            @RequestParam("read") boolean read,
+            Principal principal) {
+
+        String recipient = principal.getName();
+
+        NotificationDTO notification =
+                notificationService.updateReadStatus(
+                        id, recipient, read);
+
+        if (notification == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(notification);
     }
 }
