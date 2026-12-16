@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class NotificationService {
@@ -58,5 +59,27 @@ public class NotificationService {
         }
 
         return result;
+    }
+
+    @Transactional
+    public NotificationDTO updateReadStatus(
+            Long id, String recipient, boolean read) {
+
+        Optional<Notification> result =
+                notificationRepository.findByIdAndRecipient(
+                        id, recipient);
+
+        if (result.isEmpty()) {
+            return null;
+        }
+
+        Notification notification = result.get();
+
+        notification.setRead(read);
+
+        Notification savedNotification =
+                notificationRepository.save(notification);
+
+        return new NotificationDTO(savedNotification);
     }
 }
