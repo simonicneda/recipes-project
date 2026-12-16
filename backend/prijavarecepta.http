@@ -1,0 +1,12 @@
+POST http://localhost:8080/api/reports
+Content-Type: application/json
+
+{
+  "reason": "Recept sadrži neprikladan sadržaj.",
+  "reporterId": 1,
+  "contentType": "COMMENT",
+  "contentId": 1
+}
+
+### Povlacenje prijave
+PATCH http://localhost:8080/api/reports/1/withdraw?reporterId=1
