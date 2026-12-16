@@ -2,10 +2,14 @@ package com.recipes.backend.controller;
 
 import com.recipes.backend.domain.Report;
 import com.recipes.backend.dto.CreateReportDTO;
+import com.recipes.backend.dto.ReportDTO;
 import com.recipes.backend.service.ReportService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/reports")
@@ -28,4 +32,14 @@ public class ReportController {
             return new ResponseEntity<>(e.getMessage(),HttpStatus.NOT_FOUND);
         }
     }
+    @GetMapping(value = "/my",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ReportDTO>> getMyReports(@RequestParam Long reporterId) {
+        try{
+            List<ReportDTO> reports=reportService.getMyReports(reporterId);
+            return new ResponseEntity<>(reports,HttpStatus.OK);
+        }catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
 }
