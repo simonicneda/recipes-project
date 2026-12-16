@@ -93,4 +93,10 @@ public class Report {
     public void setPhotoType(PhotoType photoType) {
         this.photoType = photoType;
     }
+    public void withdraw(){
+        if(this.status!=ReportStatus.NEW){
+            throw new IllegalStateException("Nije moguce povuci zahtev");
+        }
+        this.status=ReportStatus.WITHDRAWN;
+    }
 }

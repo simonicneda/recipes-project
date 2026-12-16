@@ -42,4 +42,18 @@ public class ReportController {
         }
     }
 
+    @PatchMapping("/{reportId}/withdraw")
+    public ResponseEntity<String> withdrawReport(@PathVariable Long reportId,@RequestParam Long reporterId){
+        try {
+            reportService.withdrawReport(reportId, reporterId);
+            return new ResponseEntity<>("Prijava je uspesno povucena.",HttpStatus.OK);
+
+        } catch (IllegalStateException e) {
+            return new ResponseEntity<>(e.getMessage(),HttpStatus.CONFLICT);
+
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(),HttpStatus.NOT_FOUND);
+        }
+    }
+
 }
