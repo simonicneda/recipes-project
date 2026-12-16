@@ -1,0 +1,9 @@
+POST http://localhost:8080/api/reports
+Content-Type: application/json
+
+{
+  "reason": "Recept sadrži neprikladan sadržaj.",
+  "reporterId": 1,
+  "contentType": "RECIPE",
+  "contentId": 1
+}
