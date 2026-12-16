@@ -3,17 +3,18 @@ package com.recipes.backend.service;
 import com.recipes.backend.domain.Allergen;
 import com.recipes.backend.domain.Recipe;
 import com.recipes.backend.domain.RecipeRating;
+import com.recipes.backend.dto.PopularRecipeDTO;
 import com.recipes.backend.dto.RecipeSummaryDTO;
 import com.recipes.backend.repository.RecipeRepository;
 import com.recipes.backend.specification.RecipeSpecifications;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -46,6 +47,22 @@ public class RecipeService {
     public Page<RecipeSummaryDTO> getRecipesByAuthor(Long authorId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
         return recipeRepository.findByAuthorId(authorId, pageable).map(RecipeSummaryDTO::new);
+    }
+    public Page<RecipeSummaryDTO> getLatestRecipes(Pageable pageable) {
+        return recipeRepository.findTop10ByOrderByCreatedAtDesc(pageable).map(RecipeSummaryDTO::new);
+    }
+
+    public Page<RecipeSummaryDTO> getPopularRecipes(Pageable pageable){
+        LocalDateTime since =LocalDateTime.now().minusDays(30);
+        Page<PopularRecipeDTO> popular=recipeRepository.findPopularRecipes(since,pageable);
+
+        List<Long> ids=popular.stream().map(PopularRecipeDTO::getRecipeId).toList();
+        List<Recipe> recipes=recipeRepository.findAllByIdIn(ids);
+        Map<Long,Recipe> recipeMap=recipes.stream().collect(Collectors.toMap(Recipe::getId,recipe -> recipe));
+
+        List<RecipeSummaryDTO> content=ids.stream().map(recipeMap::get).filter(Objects::nonNull)
+                .map(RecipeSummaryDTO::new).toList();
+        return new PageImpl<>(content,pageable,popular.getTotalElements());
     }
 
 }
