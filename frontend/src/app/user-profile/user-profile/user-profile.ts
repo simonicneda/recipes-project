@@ -4,10 +4,11 @@ import { User } from '../user.model';
 import { UserProfileService } from '../user.profile.service';
 import { RecipeSummary } from '../recipe-summary.model';
 import { DecimalPipe } from '@angular/common';
+import { Paginator } from '../../shared/paginator/paginator';
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, Paginator],
   styleUrl: './user-profile.css',
   templateUrl: './user-profile.html',
 })
@@ -19,15 +20,30 @@ export class UserProfile implements OnInit {
   protected readonly isOwnProfile = signal(true);
   protected readonly notFound = signal(false);
   protected readonly recipes = signal<RecipeSummary[]>([]);
+  protected readonly page = signal(0);
+  protected readonly totalPages = signal(0);
+  private profileId = 0;
+  private readonly PAGE_SIZE = 3;
 
   protected imageUrl(path: string): string {
     return this.profileService.imageUrl(path);
   }
-  private loadRecipes(userId: number): void {
-    this.profileService.getRecipesByUser(userId).subscribe({
-      next: page => this.recipes.set(page.content),
-      error: () => this.recipes.set([]),
+  private loadRecipes(): void {
+    this.profileService.getRecipesByUser(this.profileId, this.page(), this.PAGE_SIZE).subscribe({
+      next: response => {
+        this.recipes.set(response.content);
+        this.totalPages.set(response.totalPages);
+      },
+      error: () => {
+        this.recipes.set([]);
+        this.totalPages.set(0);
+      },
     });
+  }
+
+  protected changePage(page: number): void {
+    this.page.set(page);
+    this.loadRecipes();
   }
 
   ngOnInit(): void {
@@ -38,7 +54,9 @@ export class UserProfile implements OnInit {
 
       this.isOwnProfile.set(isOwn);
       this.notFound.set(false);
-      this.loadRecipes(requestedId);
+      this.profileId = requestedId;
+      this.page.set(0);
+      this.loadRecipes();
 
       const request$ = isOwn
         ? this.profileService.loadMyProfile()

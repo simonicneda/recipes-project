@@ -1,0 +1,15 @@
+<nav class="paginator" aria-label="Stranice">
+    <button class="button" type="button" [disabled]="page() === 0" (click)="goTo(page() - 1)">
+        ‹ Prethodna
+    </button>
+
+    @for (p of pages(); track p) {
+    <button class="button" type="button" [class.active]="p === page()" (click)="goTo(p)">
+        {{ p + 1 }}
+    </button>
+    }
+
+    <button class="button" type="button" [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)">
+        Sledeća ›
+    </button>
+</nav>
