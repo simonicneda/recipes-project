@@ -5,8 +5,11 @@ import com.recipes.backend.domain.Recipe;
 import com.recipes.backend.domain.Report;
 import com.recipes.backend.domain.User;
 import com.recipes.backend.dto.CreateReportDTO;
+import com.recipes.backend.dto.ReportDTO;
 import com.recipes.backend.repository.*;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class ReportService {
@@ -83,5 +86,14 @@ public class ReportService {
                 }
                 break;
         }
+    }
+
+    public List<ReportDTO> getMyReports(Long reporterId){
+        if (!userRepository.existsById(reporterId)) {
+            throw new RuntimeException("Korisnik ne postoji.");
+        }
+
+        return reportRepository.findAllByReporter_IdOrderByCreatedAtDesc(reporterId).stream()
+                .map(ReportDTO::new).toList();
     }
 }

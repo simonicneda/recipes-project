@@ -4,6 +4,6 @@ Content-Type: application/json
 {
   "reason": "Recept sadrži neprikladan sadržaj.",
   "reporterId": 1,
-  "contentType": "RECIPE",
+  "contentType": "COMMENT",
   "contentId": 1
 }
