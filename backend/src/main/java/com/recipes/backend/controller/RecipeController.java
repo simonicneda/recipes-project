@@ -9,15 +9,41 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-
+import com.recipes.backend.dto.CreateRecipeDTO;
+import com.recipes.backend.service.RecipePhotoService;
+import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/recipes")
 @CrossOrigin(origins = "http://localhost:4200")
 public class RecipeController {
-    private final RecipeService recipeService;
 
-    public RecipeController(RecipeService recipeService){
+
+    // Privremeno dok nema prijave (JWT): autor je korisnik sa id 1
+    private static final Long CURRENT_USER_ID = 1L;
+
+    private final RecipeService recipeService;
+    private final RecipePhotoService recipePhotoService;
+
+    public RecipeController(RecipeService recipeService, RecipePhotoService recipePhotoService){
         this.recipeService=recipeService;
+        this.recipePhotoService=recipePhotoService;
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public RecipeSummaryDTO createRecipe(@Valid @RequestPart("recipe") CreateRecipeDTO dto,
+                                         @RequestPart(value = "photo", required = false) MultipartFile photo) {
+        return recipeService.createRecipe(CURRENT_USER_ID, dto, photo);
+    }
+
+    @GetMapping("/photos/{fileName}")
+    public ResponseEntity<byte[]> getPhoto(@PathVariable String fileName) {
+        MediaType type = MediaTypeFactory.getMediaType(fileName).orElse(MediaType.IMAGE_JPEG);
+        return ResponseEntity.ok().contentType(type).body(recipePhotoService.load(fileName));
     }
     @GetMapping("/search")
     public Page<RecipeSummaryDTO> searchRecipes(@RequestParam(defaultValue = "")String name, @RequestParam(required = false) Long mealTypeId,
