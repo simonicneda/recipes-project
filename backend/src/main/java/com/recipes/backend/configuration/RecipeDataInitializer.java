@@ -166,7 +166,7 @@ public class RecipeDataInitializer {
                     "Mekan čokoladni kolač.");
 
             Recipe fruitSalad = createRecipe("Voćna salata", author, breakfast, salad, vegan,
-                    2, 10, "https://images.unsplash.com/photo-1512621776951-a57141f2eefd",
+                    2, 10, "https://images.unsplash.com/photo-1608032643116-54b3f2d1407c?w=800",
                     "Brza voćna salata sa bananom.");
 
             Recipe tomatoSalad = createRecipe("Salata od paradajza", author, lunch, salad, vegan,

@@ -45,7 +45,7 @@ export class UserProfileService {
     imageUrl(path: string): string {
         return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;
     }
-    getRecipesByUser(id: number, page = 0, size = 6): Observable<Page<RecipeSummary>> {
+    getRecipesByUser(id: number, page: number, size: number): Observable<Page<RecipeSummary>> {
         return this.http.get<Page<RecipeSummary>>(`${API_URL}/${id}/recipes`, {
             params: { page, size },
         });

@@ -59,6 +59,9 @@
         </article>
         }
       </div>
+      @if (totalPages() > 1) {
+      <app-paginator [page]="page()" [totalPages]="totalPages()" (pageChange)="changePage($event)" />
+      }
       } @else {
       <p class="empty-message">Još uvek nema recepata.</p>
       }
