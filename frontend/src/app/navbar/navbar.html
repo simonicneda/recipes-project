@@ -9,6 +9,7 @@
             <a routerLink="/recipes" (click)="menuOpen.set(false)">Recepti</a>
             <a routerLink="/favorites" (click)="menuOpen.set(false)">Omiljeni</a>
             <a routerLink="/profile" (click)="menuOpen.set(false)">Profil</a>
+            <a routerLink="/notifications" (click)="menuOpen.set(false)">Notifikacije</a>
         }
         @if(role()==='admin'){
             <a routerLink="/admin" (click)="menuOpen.set(false)">Administracija</a>

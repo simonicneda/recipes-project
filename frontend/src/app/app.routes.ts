@@ -29,5 +29,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./user-profile/user-profile/user-profile').then(m => m.UserProfile),
   },
+  {
+    path: 'notifications',
+    loadComponent: () =>
+      import('./notifications/notifications')
+        .then(m => m.Notifications),
+  },
   { path: '**', redirectTo: '' }
 ];
