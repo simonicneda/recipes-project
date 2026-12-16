@@ -1,0 +1,90 @@
+.create-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.create-card {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+}
+
+.create-card h2 {
+    margin: 0 0 20px 0;
+    color: #333;
+}
+
+.row {
+    display: flex;
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+    margin-bottom: 20px;
+}
+
+.field label {
+    font-weight: 500;
+    color: #333;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.error {
+    margin: 0;
+    color: #d9534f;
+    font-size: 13px;
+}
+
+.photo-preview {
+    width: 100%;
+    max-width: 320px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.save-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #40bd78;
+    color: white;
+    cursor: pointer;
+}
+
+.retry-btn {
+    padding: 8px 16px;
+    border: 1px solid #40bd78;
+    border-radius: 6px;
+    background: white;
+    color: #40bd78;
+    cursor: pointer;
+}
+
+.cancel-btn {
+    color: #666;
+    text-decoration: none;
+}

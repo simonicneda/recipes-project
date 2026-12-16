@@ -1,0 +1,124 @@
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { FormField, form, min, pattern, required, validate } from '@angular/forms/signals';
+import { RecipeTypeService } from '../recipe-type.service';
+import { RecipeTypeCategory } from '../recipe-type.model';
+
+const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+@Component({
+    selector: 'app-create-recipe',
+    imports: [FormField, RouterLink],
+    templateUrl: './create-recipe.html',
+    styleUrl: './create-recipe.css',
+})
+export class CreateRecipe implements OnDestroy {
+    private readonly recipeTypeService = inject(RecipeTypeService);
+
+    private readonly model = signal({
+        name: '',
+        mealTypeId: '',
+        dishTypeId: '',
+        dietTypeId: '',
+        servings: 1,
+        preparationTime: 30,
+    });
+
+    protected readonly form = form(this.model, (path) => {
+        required(path.name, { message: 'Naziv je obavezan.' });
+        pattern(path.name, /\S/, { message: 'Naziv ne može biti prazan.' });
+        required(path.mealTypeId, { message: 'Tip obroka je obavezan.' });
+        required(path.dishTypeId, { message: 'Tip jela je obavezan.' });
+        required(path.dietTypeId, { message: 'Tip ishrane je obavezan.' });
+
+        required(path.servings, { message: 'Broj porcija je obavezan.' });
+        min(path.servings, 1, { message: 'Broj porcija mora biti pozitivan.' });
+        validate(path.servings, ({ value }) => this.wholeNumber(value()));
+
+        required(path.preparationTime, { message: 'Vreme pripreme je obavezno.' });
+        min(path.preparationTime, 1, { message: 'Vreme pripreme mora biti pozitivno.' });
+        validate(path.preparationTime, ({ value }) => this.wholeNumber(value()));
+    });
+
+    // tipovi iz API-ja
+    protected readonly types = this.recipeTypeService.getRecipeTypes();
+
+    protected readonly mealTypes = computed(() => this.typesByCategory('MEAL'));
+    protected readonly dishTypes = computed(() => this.typesByCategory('DISH'));
+    protected readonly dietTypes = computed(() => this.typesByCategory('DIET'));
+
+    // glavna fotografija
+    protected readonly photo = signal<File | null>(null);
+    protected readonly photoPreview = signal<string | null>(null);
+    protected readonly photoError = signal<string | null>(null);
+
+    protected onPhotoSelected(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.[0];
+
+        if (!file) {
+            return;
+        }
+
+        this.clearPhoto();
+
+        if (!PHOTO_TYPES.includes(file.type)) {
+            this.photoError.set('Neispravan format. Dozvoljeni su JPG, PNG i WEBP.');
+            input.value = '';
+            return;
+        }
+
+        if (file.size > PHOTO_MAX_BYTES) {
+            this.photoError.set('Fotografija je prevelika. Najviše je dozvoljeno 10 MB.');
+            input.value = '';
+            return;
+        }
+
+        this.photo.set(file);
+        this.photoPreview.set(URL.createObjectURL(file));
+    }
+
+    protected submit(event: Event): void {
+        event.preventDefault();
+
+        // prikazuje poruke i pored polja koja korisnik nije ni otvorio
+        this.form().markAsTouched();
+
+        if (!this.photo() && !this.photoError()) {
+            this.photoError.set('Glavna fotografija je obavezna.');
+        }
+
+        if (!this.form().valid() || !this.photo()) {
+            return;
+        }
+
+        // S1.12-T2: ovde ide slanje recepta na API
+    }
+
+    ngOnDestroy(): void {
+        this.clearPhoto();
+    }
+
+    private clearPhoto(): void {
+        const preview = this.photoPreview();
+        if (preview) {
+            URL.revokeObjectURL(preview);
+        }
+        this.photo.set(null);
+        this.photoPreview.set(null);
+        this.photoError.set(null);
+    }
+
+    private wholeNumber(value: number | null) {
+        return value === null || Number.isInteger(value)
+            ? null
+            : { kind: 'wholeNumber', message: 'Unesi ceo broj.' };
+    }
+
+    private typesByCategory(category: RecipeTypeCategory) {
+        return this.types.hasValue()
+            ? this.types.value().filter((type) => type.category === category)
+            : [];
+    }
+}

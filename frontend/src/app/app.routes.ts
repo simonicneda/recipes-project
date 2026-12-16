@@ -35,5 +35,10 @@ export const routes: Routes = [
       import('./notifications/notifications')
         .then(m => m.Notifications),
   },
+  {
+    path: 'recipes/new',
+    loadComponent: () =>
+      import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
+  },
   { path: '**', redirectTo: '' }
 ];
