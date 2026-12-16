@@ -6,8 +6,11 @@ import com.recipes.backend.domain.Report;
 import com.recipes.backend.domain.User;
 import com.recipes.backend.dto.CreateReportDTO;
 import com.recipes.backend.dto.ReportDTO;
+import com.recipes.backend.event.ReportCreatedEvent;
 import com.recipes.backend.repository.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -18,13 +21,15 @@ public class ReportService {
     private final RecipeRepository recipeRepository;
     private final RecipePhotoRepository recipePhotoRepository;
     private final CommentRepository commentRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ReportService(ReportRepository reportRepository,UserRepository userRepository,RecipeRepository recipeRepository,RecipePhotoRepository recipePhotoRepository,CommentRepository commentRepository){
+    public ReportService(ReportRepository reportRepository,UserRepository userRepository,RecipeRepository recipeRepository,RecipePhotoRepository recipePhotoRepository,CommentRepository commentRepository,ApplicationEventPublisher eventPublisher){
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.recipeRepository = recipeRepository;
         this.recipePhotoRepository = recipePhotoRepository;
         this.commentRepository=commentRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public Report createReport(CreateReportDTO dto){
@@ -49,7 +54,9 @@ public class ReportService {
         report.setContentId(dto.getContentId());
         report.setPhotoType(dto.getPhotoType());
 
-        return reportRepository.save(report);
+        Report saved= reportRepository.save(report);
+        eventPublisher.publishEvent(new ReportCreatedEvent(saved.getId()));
+        return saved;
     }
 
     private void validateContent(CreateReportDTO dto){
@@ -95,5 +102,12 @@ public class ReportService {
 
         return reportRepository.findAllByReporter_IdOrderByCreatedAtDesc(reporterId).stream()
                 .map(ReportDTO::new).toList();
+    }
+
+    //izvrsava se unutar transakcije pa ne moramo save, automatski se radi update
+    @Transactional
+    public void withdrawReport(Long id,Long reporterId){
+        Report report=reportRepository.findByIdAndReporter_Id(id,reporterId).orElseThrow(()->new RuntimeException("Ne postoji ta prijava."));
+        report.withdraw();
     }
 }

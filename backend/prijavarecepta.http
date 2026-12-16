@@ -7,3 +7,6 @@ Content-Type: application/json
   "contentType": "COMMENT",
   "contentId": 1
 }
+
+### Povlacenje prijave
+PATCH http://localhost:8080/api/reports/1/withdraw?reporterId=1
