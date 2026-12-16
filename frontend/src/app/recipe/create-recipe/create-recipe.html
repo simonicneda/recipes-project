@@ -1,0 +1,108 @@
+<div class="create-container">
+    <div class="create-card">
+        <h2>Novi recept</h2>
+
+        @if (types.isLoading()) {
+        <p>Učitavanje tipova...</p>
+        } @else if (types.error()) {
+        <p class="error">Tipove nije moguće učitati. Proveri da li je bekend pokrenut.</p>
+        <button class="retry-btn" type="button" (click)="types.reload()">Pokušaj ponovo</button>
+        } @else {
+        <form novalidate (submit)="submit($event)">
+            <div class="field">
+                <label for="name">Naziv</label>
+                <input id="name" type="text" [formField]="form.name" />
+                @if (form.name().touched()) {
+                @for (error of form.name().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="field">
+                <label for="mealType">Tip obroka</label>
+                <select id="mealType" [formField]="form.mealTypeId">
+                    <option value="" disabled hidden>Izaberi tip obroka</option>
+                    @for (type of mealTypes(); track type.id) {
+                    <option [value]="type.id">{{ type.name }}</option>
+                    }
+                </select>
+                @if (form.mealTypeId().touched()) {
+                @for (error of form.mealTypeId().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="field">
+                <label for="dishType">Tip jela</label>
+                <select id="dishType" [formField]="form.dishTypeId">
+                    <option value="" disabled hidden>Izaberi tip jela</option>
+                    @for (type of dishTypes(); track type.id) {
+                    <option [value]="type.id">{{ type.name }}</option>
+                    }
+                </select>
+                @if (form.dishTypeId().touched()) {
+                @for (error of form.dishTypeId().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="field">
+                <label for="dietType">Tip ishrane</label>
+                <select id="dietType" [formField]="form.dietTypeId">
+                    <option value="" disabled hidden>Izaberi tip ishrane</option>
+                    @for (type of dietTypes(); track type.id) {
+                    <option [value]="type.id">{{ type.name }}</option>
+                    }
+                </select>
+                @if (form.dietTypeId().touched()) {
+                @for (error of form.dietTypeId().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label for="servings">Broj porcija</label>
+                    <input id="servings" type="number" [formField]="form.servings" />
+                    @if (form.servings().touched()) {
+                    @for (error of form.servings().errors(); track $index) {
+                    <p class="error">{{ error.message }}</p>
+                    }
+                    }
+                </div>
+
+                <div class="field">
+                    <label for="preparationTime">Vreme pripreme (min)</label>
+                    <input id="preparationTime" type="number" [formField]="form.preparationTime" />
+                    @if (form.preparationTime().touched()) {
+                    @for (error of form.preparationTime().errors(); track $index) {
+                    <p class="error">{{ error.message }}</p>
+                    }
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="photo">Glavna fotografija</label>
+                <input id="photo" type="file" accept="image/jpeg,image/png,image/webp"
+                    (change)="onPhotoSelected($event)" />
+                @if (photoError()) {
+                <p class="error">{{ photoError() }}</p>
+                }
+                @if (photoPreview()) {
+                <img class="photo-preview" [src]="photoPreview()" alt="Pregled glavne fotografije" />
+                }
+            </div>
+
+            <div class="actions">
+                <button class="save-btn" type="submit">Sačuvaj</button>
+                <a class="cancel-btn" routerLink="/profile">Odustani</a>
+            </div>
+        </form>
+        }
+    </div>
+</div>

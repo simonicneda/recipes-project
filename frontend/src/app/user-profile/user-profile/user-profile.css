@@ -202,3 +202,9 @@
   font-size: 13px;
   margin-bottom: 10px;
 }
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
