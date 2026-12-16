@@ -88,3 +88,12 @@
     color: #666;
     text-decoration: none;
 }
+
+.save-btn:disabled {
+    background: #b5dfc8;
+    cursor: not-allowed;
+}
+
+.save-error {
+    margin-bottom: 16px;
+}

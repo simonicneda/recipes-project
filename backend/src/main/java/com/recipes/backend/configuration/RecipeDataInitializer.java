@@ -267,11 +267,19 @@ public class RecipeDataInitializer {
             addRating(ratingRepository, porridge, ana, 4);
             addRating(ratingRepository, paprikash, marko, 3);
             addRating(ratingRepository, paprikash, ana, 4);
+            addRating(ratingRepository, fruitSalad, marko, 4);
+            addRating(ratingRepository, fruitSalad, ana, 5);
+            addRating(ratingRepository, tomatoSalad, marko, 3);
+            addRating(ratingRepository, tomatoSalad, ana, 4);
+            addRating(ratingRepository, milkDessert, marko, 5);
+            addRating(ratingRepository, milkDessert, ana, 4);
 
             // Sara i Ana ocenjuju Markove recepte
             addRating(ratingRepository, pancakes, author, 5);
             addRating(ratingRepository, pancakes, ana, 5);
             addRating(ratingRepository, chickenTomato, author, 4);
+            addRating(ratingRepository, chickenSalad, author, 4);
+            addRating(ratingRepository, chickenSalad, ana, 3);
 
             System.out.println("Testni podaci su uspešno ubačeni!");
         };

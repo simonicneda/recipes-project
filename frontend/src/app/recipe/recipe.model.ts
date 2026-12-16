@@ -14,7 +14,14 @@ export interface Recipe {
   averageRating: number;
   ratingCount: number;
 }
-
+export interface CreateRecipe {
+  name: string;
+  mealTypeId: number;
+  dishTypeId: number;
+  dietTypeId: number;
+  servings: number;
+  preparationTime: number;
+}
 export interface PageResponse<T> {
   content: T[];
   totalElements: number;
