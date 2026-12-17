@@ -24,7 +24,7 @@
   height: 150px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #40bd78;
+  border: 3px solid #6c8b55;
 }
 
 .profile-info {
@@ -53,7 +53,7 @@
 }
 
 .recipe-count {
-  color: #40bd78;
+  color: #6c8b55;
   font-weight: 500;
   margin: 0;
 }
@@ -81,9 +81,9 @@
 .edit-btn {
   margin-top: 12px;
   padding: 8px 16px;
-  border: 1px solid #40bd78;
+  border: 1px solid #6c8b55;
   background: white;
-  color: #40bd78;
+  color: #6c8b55;
   border-radius: 6px;
   cursor: pointer;
 }

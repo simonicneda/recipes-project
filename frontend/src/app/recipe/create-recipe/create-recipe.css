@@ -70,17 +70,17 @@
     padding: 10px 20px;
     border: none;
     border-radius: 6px;
-    background: #40bd78;
+    background: #6c8b55;
     color: white;
     cursor: pointer;
 }
 
 .retry-btn {
     padding: 8px 16px;
-    border: 1px solid #40bd78;
+    border: 1px solid #6c8b55;
     border-radius: 6px;
     background: white;
-    color: #40bd78;
+    color: #6c8b55;
     cursor: pointer;
 }
 
