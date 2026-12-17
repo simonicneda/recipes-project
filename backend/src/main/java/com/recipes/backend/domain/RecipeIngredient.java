@@ -21,11 +21,16 @@ public class RecipeIngredient {
 
     private BigDecimal quantity;
 
+    @Enumerated(EnumType.STRING)
+    private MeasurementUnit unit;
+
     public RecipeIngredient() {}
 
     public RecipeIngredient(Ingredient ingredient, BigDecimal quantity) {
         this.ingredient = ingredient;
         this.quantity = quantity;
+        // bez količine ("po ukusu") nema ni jedinice
+        this.unit = quantity != null ? ingredient.getUnit() : null;
     }
 
     public Long getId() {
@@ -44,6 +49,10 @@ public class RecipeIngredient {
         return quantity;
     }
 
+    public MeasurementUnit getUnit() {
+        return unit;
+    }
+
     public void setRecipe(Recipe recipe) {
         this.recipe = recipe;
     }
@@ -54,5 +63,9 @@ public class RecipeIngredient {
 
     public void setQuantity(BigDecimal quantity) {
         this.quantity = quantity;
+    }
+
+    public void setUnit(MeasurementUnit unit) {
+        this.unit = unit;
     }
 }

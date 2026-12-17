@@ -36,8 +36,9 @@ public class RecipeController {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public RecipeSummaryDTO createRecipe(@Valid @RequestPart("recipe") CreateRecipeDTO dto,
-                                         @RequestPart(value = "photo", required = false) MultipartFile photo) {
-        return recipeService.createRecipe(CURRENT_USER_ID, dto, photo);
+                                         @RequestPart(value = "photo", required = false) MultipartFile photo,
+                                         @RequestPart(value = "additionalPhotos", required = false) List<MultipartFile> additionalPhotos) {
+        return recipeService.createRecipe(CURRENT_USER_ID, dto, photo, additionalPhotos);
     }
 
     @GetMapping("/photos/{fileName}")
