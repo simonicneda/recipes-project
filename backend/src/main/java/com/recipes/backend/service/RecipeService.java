@@ -25,19 +25,26 @@ import com.recipes.backend.exceptions.NotFoundException;
 import com.recipes.backend.repository.RecipeTypeRepository;
 import com.recipes.backend.repository.UserRepository;
 import org.springframework.web.multipart.MultipartFile;
+import com.recipes.backend.domain.Ingredient;
+import com.recipes.backend.domain.RecipeIngredient;
+import com.recipes.backend.dto.RecipeIngredientDTO;
+import com.recipes.backend.repository.IngredientRepository;
 @Service
 public class RecipeService {
     private final RecipeRepository recipeRepository;
     private final RecipeTypeRepository recipeTypeRepository;
     private final UserRepository userRepository;
     private final RecipePhotoService recipePhotoService;
+    private final IngredientRepository ingredientRepository;
 
     public RecipeService(RecipeRepository recipeRepository, RecipeTypeRepository recipeTypeRepository,
-                         UserRepository userRepository, RecipePhotoService recipePhotoService){
+                         UserRepository userRepository, RecipePhotoService recipePhotoService,
+                         IngredientRepository ingredientRepository){
         this.recipeRepository=recipeRepository;
         this.recipeTypeRepository=recipeTypeRepository;
         this.userRepository=userRepository;
         this.recipePhotoService=recipePhotoService;
+        this.ingredientRepository=ingredientRepository;
     }
 
     public RecipeSummaryDTO createRecipe(Long authorId, CreateRecipeDTO dto, MultipartFile photo) {
@@ -52,10 +59,25 @@ public class RecipeService {
         recipe.setDietType(findType(dto.dietTypeId(), RecipeTypeCategory.DIET));
         recipe.setServings(dto.servings());
         recipe.setPreparationTime(dto.preparationTime());
+        addIngredients(recipe, dto.ingredients());
         // fotografija ide poslednja, da se ne sačuva na disk ako neki tip nije ispravan
         recipe.setMainPhoto(recipePhotoService.save(photo));
 
         return new RecipeSummaryDTO(recipeRepository.save(recipe));
+    }
+    private void addIngredients(Recipe recipe, List<RecipeIngredientDTO> items) {
+        if (items == null) return;
+
+        for (RecipeIngredientDTO item : items) {
+            Ingredient ingredient = ingredientRepository.findById(item.ingredientId())
+                    .orElseThrow(() -> new BadRequestException("Izabrana namirnica ne postoji"));
+
+            RecipeIngredient recipeIngredient = new RecipeIngredient(ingredient, item.quantity());
+            if (item.quantity() != null && item.unit() != null) {
+                recipeIngredient.setUnit(item.unit());
+            }
+            recipe.addIngredient(recipeIngredient);
+        }
     }
 
     private RecipeType findType(Long id, RecipeTypeCategory category) {
