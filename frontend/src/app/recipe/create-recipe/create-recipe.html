@@ -97,6 +97,10 @@
                 <img class="photo-preview" [src]="photoPreview()" alt="Pregled glavne fotografije" />
                 }
             </div>
+            <div class="ingredients">
+                <h3>Namirnice</h3>
+                <app-ingredient-picker [(ingredients)]="ingredients" />
+            </div>
 
             @if (saveError()) {
             <p class="error save-error">{{ saveError() }}</p>

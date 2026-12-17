@@ -1,0 +1,109 @@
+:host {
+    display: block;
+}
+
+input,
+select {
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+input[type='text'] {
+    width: 100%;
+}
+
+ul {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.options {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.options button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: white;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.options button:hover {
+    background: #eef2e9;
+}
+
+.options span {
+    color: #777;
+    font-size: 12px;
+}
+
+.options .hint {
+    padding: 0 10px;
+}
+
+.amount {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.amount input {
+    width: 110px;
+}
+
+.add-btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #6c8b55;
+    color: white;
+    cursor: pointer;
+}
+
+.link-btn {
+    border: none;
+    background: none;
+    color: #666;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.chosen li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.quantity {
+    margin-left: auto;
+    color: #666;
+}
+
+.hint {
+    margin: 8px 0 0;
+    color: #777;
+    font-size: 13px;
+}
+
+.error {
+    margin: 8px 0 0;
+    color: #d9534f;
+    font-size: 13px;
+}

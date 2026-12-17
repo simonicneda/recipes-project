@@ -80,6 +80,9 @@ public class RecipeDataInitializer {
             IngredientCategory fruits = new IngredientCategory();
             fruits.setName("Voće");
             fruits = categoryRepository.save(fruits);
+            IngredientCategory spices = new IngredientCategory();
+            spices.setName("Začini i dodaci");
+            spices = categoryRepository.save(spices);
 
             // NAMIRNICE
             Ingredient tomato = new Ingredient();
@@ -118,6 +121,18 @@ public class RecipeDataInitializer {
             banana.setUnit(MeasurementUnit.PIECE);
             banana.setType(IngredientType.GENERIC);
             ingredientRepository.save(banana);
+            createIngredient("So", spices, MeasurementUnit.GRAM,
+                    IngredientType.GENERIC, Set.of(), ingredientRepository);
+            createIngredient("Šećer", spices, MeasurementUnit.GRAM,
+                    IngredientType.GENERIC, Set.of(), ingredientRepository);
+            createIngredient("Ulje", spices, MeasurementUnit.MILLILITER,
+                    IngredientType.GENERIC, Set.of(), ingredientRepository);
+            createIngredient("Brašno", grains, MeasurementUnit.GRAM,
+                    IngredientType.GENERIC, Set.of(gluten), ingredientRepository);
+            createIngredient("Crni luk", vegetables, MeasurementUnit.PIECE,
+                    IngredientType.GENERIC, Set.of(), ingredientRepository);
+            createIngredient("Plazma keks", grains, MeasurementUnit.GRAM,
+                    IngredientType.BRANDED, Set.of(gluten, milk), ingredientRepository);
 
             // TIPOVI RECEPATA
             RecipeType breakfast = createType(
@@ -284,7 +299,22 @@ public class RecipeDataInitializer {
             System.out.println("Testni podaci su uspešno ubačeni!");
         };
     }
+    private void createIngredient(
+            String name,
+            IngredientCategory category,
+            MeasurementUnit unit,
+            IngredientType type,
+            Set<Allergen> allergens,
+            IngredientRepository ingredientRepository) {
 
+        Ingredient ingredient = new Ingredient();
+        ingredient.setName(name);
+        ingredient.setCategory(category);
+        ingredient.setUnit(unit);
+        ingredient.setType(type);
+        ingredient.setAllergens(allergens);
+        ingredientRepository.save(ingredient);
+    }
     private RecipeType createType(
             String name,
             RecipeTypeCategory category,

@@ -97,3 +97,12 @@
 .save-error {
     margin-bottom: 16px;
 }
+
+.ingredients {
+    margin-bottom: 20px;
+}
+
+.ingredients h3 {
+    margin: 0 0 10px;
+    color: #333;
+}

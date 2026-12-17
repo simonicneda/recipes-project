@@ -4,13 +4,15 @@ import { FormField, form, min, pattern, required, validate } from '@angular/form
 import { RecipeTypeService } from '../recipe-type.service';
 import { RecipeTypeCategory } from '../recipe-type.model';
 import { RecipeService } from '../recipes.service';
+import { RecipeIngredient } from '../../ingredient/recipe-ingredient';
+import { IngredientPicker } from '../../shared/ingredient-picker/ingredient-picker';
 
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
     selector: 'app-create-recipe',
-    imports: [FormField, RouterLink],
+    imports: [FormField, RouterLink, IngredientPicker],
     templateUrl: './create-recipe.html',
     styleUrl: './create-recipe.css',
 })
@@ -50,6 +52,8 @@ export class CreateRecipe implements OnDestroy {
     protected readonly mealTypes = computed(() => this.typesByCategory('MEAL'));
     protected readonly dishTypes = computed(() => this.typesByCategory('DISH'));
     protected readonly dietTypes = computed(() => this.typesByCategory('DIET'));
+    // namirnice
+    protected readonly ingredients = signal<RecipeIngredient[]>([]);
 
     // glavna fotografija
     protected readonly photo = signal<File | null>(null);

@@ -1,6 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
 import { UserIngredient } from './user-ingredient';
-import { IngredientType } from './ingredient.model';
+import { Ingredient, IngredientType } from './ingredient.model';
+import { environment } from '../../env/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -45,6 +47,16 @@ export class IngredientService {
       }
     }
   ];
+
+  // pretraga namirnica iz baze, zahtev se šalje tek kad je nešto ukucano
+  searchIngredients(name: Signal<string>) {
+    return httpResource<Ingredient[]>(() => {
+      const text = name().trim();
+      return text
+        ? { url: `${environment.apiHost}/api/catalog/ingredients`, params: { name: text } }
+        : undefined;
+    });
+  }
 
   getUserIngredients(): UserIngredient[] {
     return this.userIngredients;
