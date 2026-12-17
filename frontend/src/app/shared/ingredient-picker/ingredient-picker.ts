@@ -1,5 +1,5 @@
 import { Component, computed, inject, model, signal } from '@angular/core';
-import { Ingredient } from '../../ingredient/ingredient.model';
+import { Ingredient, IngredientType } from '../../ingredient/ingredient.model';
 import { IngredientService } from '../../ingredient/ingredient.service';
 import { RecipeIngredient } from '../../ingredient/recipe-ingredient';
 import { unitLabel, unitsFor } from '../../ingredient/measurement-unit';
@@ -15,7 +15,6 @@ export class IngredientPicker {
     // izabrani sastojci, vidi ih i roditelj preko [(ingredients)]
     readonly ingredients = model<RecipeIngredient[]>([]);
 
-
     protected readonly unitLabel = unitLabel;
     protected readonly units = computed(() => unitsFor(this.selected()?.unit ?? ''));
 
@@ -23,7 +22,7 @@ export class IngredientPicker {
     protected readonly search = signal('');
     protected readonly searchResults = this.ingredientService.searchIngredients(this.search);
 
-    // vec dodate namirnice se ne nude ponovo
+    // već dodate namirnice se ne nude ponovo
     protected readonly options = computed(() => {
         const addedIds = this.ingredients().map((item) => item.ingredient.id);
         return this.searchResults.hasValue()
@@ -36,6 +35,11 @@ export class IngredientPicker {
     protected readonly quantity = signal<number | null>(null);
     protected readonly unit = signal('');
     protected readonly quantityError = signal(false);
+
+    // brendirane namirnice se prikazuju drugom bojom
+    protected isBranded(ingredient: Ingredient): boolean {
+        return ingredient.type === IngredientType.BRANDED;
+    }
 
     protected select(ingredient: Ingredient): void {
         this.selected.set(ingredient);

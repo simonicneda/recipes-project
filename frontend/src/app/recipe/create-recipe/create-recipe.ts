@@ -52,6 +52,7 @@ export class CreateRecipe implements OnDestroy {
     protected readonly mealTypes = computed(() => this.typesByCategory('MEAL'));
     protected readonly dishTypes = computed(() => this.typesByCategory('DISH'));
     protected readonly dietTypes = computed(() => this.typesByCategory('DIET'));
+
     // namirnice
     protected readonly ingredients = signal<RecipeIngredient[]>([]);
 
@@ -59,6 +60,7 @@ export class CreateRecipe implements OnDestroy {
     protected readonly photo = signal<File | null>(null);
     protected readonly photoPreview = signal<string | null>(null);
     protected readonly photoError = signal<string | null>(null);
+
     // čuvanje recepta
     protected readonly saving = signal(false);
     protected readonly saveError = signal<string | null>(null);
@@ -115,6 +117,12 @@ export class CreateRecipe implements OnDestroy {
             dietTypeId: Number(values.dietTypeId),
             servings: values.servings,
             preparationTime: values.preparationTime,
+            // beku treba samo id namirnice, količina i jedinica
+            ingredients: this.ingredients().map((item) => ({
+                ingredientId: item.ingredient.id,
+                quantity: item.quantity,
+                unit: item.unit,
+            })),
         }, photo).subscribe({
             next: () => this.router.navigate(['/profile']),
             error: () => {

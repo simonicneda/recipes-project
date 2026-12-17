@@ -14,6 +14,11 @@ export interface Recipe {
   averageRating: number;
   ratingCount: number;
 }
+export interface CreateRecipeIngredient {
+  ingredientId: number;
+  quantity?: number;
+  unit: string;
+}
 export interface CreateRecipe {
   name: string;
   mealTypeId: number;
@@ -21,6 +26,7 @@ export interface CreateRecipe {
   dietTypeId: number;
   servings: number;
   preparationTime: number;
+  ingredients: CreateRecipeIngredient[];
 }
 export interface PageResponse<T> {
   content: T[];
