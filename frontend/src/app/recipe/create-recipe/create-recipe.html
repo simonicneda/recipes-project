@@ -98,8 +98,14 @@
                 }
             </div>
 
+            @if (saveError()) {
+            <p class="error save-error">{{ saveError() }}</p>
+            }
+
             <div class="actions">
-                <button class="save-btn" type="submit">Sačuvaj</button>
+                <button class="save-btn" type="submit" [disabled]="saving()">
+                    {{ saving() ? 'Čuvanje...' : 'Sačuvaj' }}
+                </button>
                 <a class="cancel-btn" routerLink="/profile">Odustani</a>
             </div>
         </form>

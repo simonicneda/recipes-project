@@ -1,8 +1,9 @@
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormField, form, min, pattern, required, validate } from '@angular/forms/signals';
 import { RecipeTypeService } from '../recipe-type.service';
 import { RecipeTypeCategory } from '../recipe-type.model';
+import { RecipeService } from '../recipes.service';
 
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -15,6 +16,8 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 })
 export class CreateRecipe implements OnDestroy {
     private readonly recipeTypeService = inject(RecipeTypeService);
+    private readonly recipeService = inject(RecipeService);
+    private readonly router = inject(Router);
 
     private readonly model = signal({
         name: '',
@@ -52,6 +55,9 @@ export class CreateRecipe implements OnDestroy {
     protected readonly photo = signal<File | null>(null);
     protected readonly photoPreview = signal<string | null>(null);
     protected readonly photoError = signal<string | null>(null);
+    // čuvanje recepta
+    protected readonly saving = signal(false);
+    protected readonly saveError = signal<string | null>(null);
 
     protected onPhotoSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
@@ -89,11 +95,29 @@ export class CreateRecipe implements OnDestroy {
             this.photoError.set('Glavna fotografija je obavezna.');
         }
 
-        if (!this.form().valid() || !this.photo()) {
+        const photo = this.photo();
+        if (!this.form().valid() || !photo || this.saving()) {
             return;
         }
 
-        // S1.12-T2: ovde ide slanje recepta na API
+        const values = this.model();
+        this.saving.set(true);
+        this.saveError.set(null);
+
+        this.recipeService.createRecipe({
+            name: values.name.trim(),
+            mealTypeId: Number(values.mealTypeId),
+            dishTypeId: Number(values.dishTypeId),
+            dietTypeId: Number(values.dietTypeId),
+            servings: values.servings,
+            preparationTime: values.preparationTime,
+        }, photo).subscribe({
+            next: () => this.router.navigate(['/profile']),
+            error: () => {
+                this.saving.set(false);
+                this.saveError.set('Recept nije sačuvan. Proveri podatke i pokušaj ponovo.');
+            },
+        });
     }
 
     ngOnDestroy(): void {

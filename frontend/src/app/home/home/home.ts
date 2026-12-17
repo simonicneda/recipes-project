@@ -14,19 +14,19 @@ import { RecipeAvailability } from '../../ingredient/ingredient-search-filter';
 })
 export class Home {
   private recipeService = inject(RecipeService);
-  private ingredientService=inject(IngredientService)
+  private ingredientService = inject(IngredientService)
 
   protected readonly popularRecipes = signal<Recipe[]>([]);
   protected readonly latestRecipes = signal<Recipe[]>([]);
-  protected readonly ingredientRecipes=signal<Recipe[]>([]);
+  protected readonly ingredientRecipes = signal<Recipe[]>([]);
 
   protected readonly selected = signal<'popular' | 'latest' | 'by_ingredients'>('popular');
 
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal('');
 
-  protected readonly search=signal('');
-  protected readonly searchResults=signal<Recipe[]>([]);
+  protected readonly search = signal('');
+  protected readonly searchResults = signal<Recipe[]>([]);
   protected readonly isSearchActive = signal(false);
 
   protected readonly currentPage = signal(0);
@@ -39,42 +39,47 @@ export class Home {
     this.loadRecipes();
   }
 
-  protected loadRecipes():void{
+  protected imageUrl(path: string): string {
+    return this.recipeService.imageUrl(path);
+  }
+
+  protected loadRecipes(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    if(this.selected()==='popular'){
-      this.recipeService.getPopularRecipes(this.currentPage(),this.pageSize())
-          .subscribe({next: (response: PageResponse<Recipe>) => {
+    if (this.selected() === 'popular') {
+      this.recipeService.getPopularRecipes(this.currentPage(), this.pageSize())
+        .subscribe({
+          next: (response: PageResponse<Recipe>) => {
             this.popularRecipes.set(response.content);
             this.updatePagination(response);
             this.isLoading.set(false);
           }, error: () => this.handleError()
         });
 
-    }else if(this.selected() === 'latest'){
-      this.recipeService.getLatestRecipes(this.currentPage(),this.pageSize()).subscribe({
-        next: (response:PageResponse<Recipe>) => {
+    } else if (this.selected() === 'latest') {
+      this.recipeService.getLatestRecipes(this.currentPage(), this.pageSize()).subscribe({
+        next: (response: PageResponse<Recipe>) => {
           this.latestRecipes.set(response.content);
           this.updatePagination(response);
           this.isLoading.set(false);
-        },error: ()=>this.handleError()
+        }, error: () => this.handleError()
       });
     }
 
-    else{
+    else {
       this.loadRecipesByIngredients();
     }
   }
 
   protected loadRecipesByIngredients(): void {
     this.isLoading.set(true);
-    this.recipeService.searchByAvailableIngredients(this.mockAvailableIngredientIds,this.currentPage(),this.pageSize()).subscribe({
-      next: (response:PageResponse<Recipe>) => {
-          this.ingredientRecipes.set(response.content);
-          this.updatePagination(response);
-          this.isLoading.set(false);
-        },error: ()=>this.handleError()
+    this.recipeService.searchByAvailableIngredients(this.mockAvailableIngredientIds, this.currentPage(), this.pageSize()).subscribe({
+      next: (response: PageResponse<Recipe>) => {
+        this.ingredientRecipes.set(response.content);
+        this.updatePagination(response);
+        this.isLoading.set(false);
+      }, error: () => this.handleError()
     });
   }
 
@@ -123,13 +128,13 @@ export class Home {
 
   protected previousPage(): void {
     if (this.currentPage() > 0) {
-      this.currentPage.update(page => page-1);
+      this.currentPage.update(page => page - 1);
       this.loadCurrentResults();
     }
   }
   protected nextPage(): void {
-    if (this.currentPage() < this.totalPages()-1) {
-      this.currentPage.update(page => page+1);
+    if (this.currentPage() < this.totalPages() - 1) {
+      this.currentPage.update(page => page + 1);
       this.loadCurrentResults();
     }
   }
@@ -168,5 +173,5 @@ export class Home {
       default: return 'Recepti od tvojih sastojaka';
     }
   });
-  
+
 }

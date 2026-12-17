@@ -33,7 +33,7 @@
         @for (recipe of recipes(); track recipe.id) {
         <article class="recipe-card">
           <div class="image-container">
-            <img [src]="recipe.mainPhoto" [alt]="recipe.name" />
+            <img [src]="imageUrl(recipe.mainPhoto)" [alt]="recipe.name" />
             <span class="meal-badge">{{ recipe.mealType }}</span>
           </div>
           <div class="recipe-content">

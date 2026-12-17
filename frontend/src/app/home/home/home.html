@@ -5,7 +5,7 @@
 
       <h1>Pronađi savršen recept za svaki dan</h1>
       <p>Pretraži popularne i najnovije recepte ili pronađi šta možeš da skuvaš od sastojaka koje već imaš.</p>
-      
+
       <div class="hero-buttons">
         <button type="button" class="primary-button" (click)="onRecipeSortChange('popular')">
           Popularni recepti
@@ -18,13 +18,8 @@
   </header>
 
   <div class="recipe-search">
-    <input
-      type="text"
-      placeholder="Pretraži recepte po nazivu..."
-      [value]="search()"
-      (input)="search.set($any($event.target).value)"
-      (keyup.enter)="onSearch()"
-    />
+    <input type="text" placeholder="Pretraži recepte po nazivu..." [value]="search()"
+      (input)="search.set($any($event.target).value)" (keyup.enter)="onSearch()" />
     <button type="button" (click)="onSearch()">Traži</button>
   </div>
 
@@ -35,73 +30,74 @@
     </div>
 
     <div class="recipe-selection">
-        <label for="sort">Prikaži:</label>
-        <select id="sort" [value]="isSearchActive() ? 'search' : selected()" (change)="onRecipeSortChange($any($event.target).value)">
-            @if (isSearchActive()) {
-                <option value="search" disabled>Rezultati pretrage</option>
-            }
-            <option value="popular">Popularni</option>
-            <option value="latest">Najnoviji</option>
-            <option value="by_ingredients">Po mojim sastojcima</option>
-        </select>
+      <label for="sort">Prikaži:</label>
+      <select id="sort" [value]="isSearchActive() ? 'search' : selected()"
+        (change)="onRecipeSortChange($any($event.target).value)">
+        @if (isSearchActive()) {
+        <option value="search" disabled>Rezultati pretrage</option>
+        }
+        <option value="popular">Popularni</option>
+        <option value="latest">Najnoviji</option>
+        <option value="by_ingredients">Po mojim sastojcima</option>
+      </select>
     </div>
 
 
     @if (isLoading()) {
-      <p class="loading-message">Učitavanje...</p>
+    <p class="loading-message">Učitavanje...</p>
     } @else if (errorMessage()) {
-      <p class="error-message">{{ errorMessage() }}</p>
+    <p class="error-message">{{ errorMessage() }}</p>
     } @else if (displayedRecipes().length === 0) {
-      <p class="empty-message">Nema pronađenih recepata.</p>
+    <p class="empty-message">Nema pronađenih recepata.</p>
     } @else {
 
-      <div class="recipe-grid">
-        @for (recipe of displayedRecipes(); track recipe.id) {
-          <article class="recipe-card">
+    <div class="recipe-grid">
+      @for (recipe of displayedRecipes(); track recipe.id) {
+      <article class="recipe-card">
 
-            <div class="image-container">
-              <img [src]="recipe.mainPhoto" [alt]="recipe.name" loading="lazy" />
-              <span class="meal-badge">{{ recipe.mealType }}</span>
-            </div>
+        <div class="image-container">
+          <img [src]="imageUrl(recipe.mainPhoto)" [alt]="recipe.name" loading="lazy" />
+          <span class="meal-badge">{{ recipe.mealType }}</span>
+        </div>
 
-            <div class="recipe-content">
-              <div class="recipe-meta">
-                <span>{{ recipe.dishType }}</span>
-                <span>{{ recipe.dietType }}</span>
-              </div>
+        <div class="recipe-content">
+          <div class="recipe-meta">
+            <span>{{ recipe.dishType }}</span>
+            <span>{{ recipe.dietType }}</span>
+          </div>
 
-              <h3>{{ recipe.name }}</h3>
-              <p class="author">Autor: {{ recipe.author }}</p>
+          <h3>{{ recipe.name }}</h3>
+          <p class="author">Autor: {{ recipe.author }}</p>
 
-              <div class="recipe-details">
-                <span>🍽 {{ recipe.servings }} porcija</span>
-                <span>⏱ {{ recipe.preparationTime }} min</span>
-              </div>
+          <div class="recipe-details">
+            <span>🍽 {{ recipe.servings }} porcija</span>
+            <span>⏱ {{ recipe.preparationTime }} min</span>
+          </div>
 
-              @if (recipe.allergens?.length) {
-                <div class="allergens">
-                  @for (allergen of recipe.allergens; track allergen) {
-                    <span>{{ allergen }}</span>
-                  }
-                </div>
-              }
+          @if (recipe.allergens?.length) {
+          <div class="allergens">
+            @for (allergen of recipe.allergens; track allergen) {
+            <span>{{ allergen }}</span>
+            }
+          </div>
+          }
 
-              <div class="rating">
-                <span class="star">★</span>
-                <span>{{ recipe.averageRating | number:'1.1-1' }}</span>
-                <span>({{ recipe.ratingCount }})</span>
-              </div>
-            </div>
+          <div class="rating">
+            <span class="star">★</span>
+            <span>{{ recipe.averageRating | number:'1.1-1' }}</span>
+            <span>({{ recipe.ratingCount }})</span>
+          </div>
+        </div>
 
-          </article>
-        }
-      </div>
+      </article>
+      }
+    </div>
 
-      <div class="pagination">
-        <button type="button" (click)="previousPage()" [disabled]="currentPage() === 0">Prethodna</button>
-        <span>Strana {{ currentPage() + 1 }} / {{ totalPages() }}</span>
-        <button type="button" (click)="nextPage()" [disabled]="currentPage() >= totalPages() - 1">Sledeća</button>
-      </div>
+    <div class="pagination">
+      <button type="button" (click)="previousPage()" [disabled]="currentPage() === 0">Prethodna</button>
+      <span>Strana {{ currentPage() + 1 }} / {{ totalPages() }}</span>
+      <button type="button" (click)="nextPage()" [disabled]="currentPage() >= totalPages() - 1">Sledeća</button>
+    </div>
     }
   </section>
 </div>

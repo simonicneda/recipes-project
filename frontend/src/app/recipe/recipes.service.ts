@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient , HttpParams} from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Recipe, PageResponse } from './recipe.model';
+import { CreateRecipe, Recipe, PageResponse } from './recipe.model';
+import { environment } from '../../env/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -10,22 +11,34 @@ export class RecipeService {
 
   private readonly apiUrl = 'http://localhost:8080/api/recipes';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
+
+  createRecipe(recipe: CreateRecipe, photo: File): Observable<Recipe> {
+    const formData = new FormData();
+    formData.append('recipe', new Blob([JSON.stringify(recipe)], { type: 'application/json' }));
+    formData.append('photo', photo);
+    return this.http.post<Recipe>(this.apiUrl, formData);
+  }
+
+  // /api/... slike dolaze sa beka, a ostale već imaju punu adresu
+  imageUrl(path: string): string {
+    return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;
+  }
 
   getPopularRecipes(page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
     return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/popular',
-      {params: {page,size}}
+      { params: { page, size } }
     );
   }
 
   getLatestRecipes(page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
     return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/latest',
-      {params: {page,size}}
+      { params: { page, size } }
     );
   }
 
-  searchRecipes(name: string = '',page: number = 0,size: number = 10,availableIngredientIds: number[] = []
-    ): Observable<PageResponse<Recipe>> {
+  searchRecipes(name: string = '', page: number = 0, size: number = 10, availableIngredientIds: number[] = []
+  ): Observable<PageResponse<Recipe>> {
 
     let params = new HttpParams().set('name', name).set('page', page).set('size', size);
 
@@ -33,14 +46,14 @@ export class RecipeService {
       params = params.append('availableIngredientIds', id);
     });
 
-    return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/search',{ params });
+    return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/search', { params });
   }
 
-  searchByName(name: string,page: number = 0,size: number = 10): Observable<PageResponse<Recipe>> {
+  searchByName(name: string, page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
     return this.searchRecipes(name, page, size);
   }
 
-  searchByAvailableIngredients(ingredientIds: number[],page: number = 0,size: number = 10): Observable<PageResponse<Recipe>> {
+  searchByAvailableIngredients(ingredientIds: number[], page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
     return this.searchRecipes('', page, size, ingredientIds);
   }
 
