@@ -29,8 +29,12 @@ import com.recipes.backend.domain.Ingredient;
 import com.recipes.backend.domain.RecipeIngredient;
 import com.recipes.backend.dto.RecipeIngredientDTO;
 import com.recipes.backend.repository.IngredientRepository;
+import com.recipes.backend.domain.RecipeOrigin;
+import com.recipes.backend.domain.RecipePhoto;
+import com.recipes.backend.dto.RecipeOriginDTO;
 @Service
 public class RecipeService {
+    private static final int MAX_ADDITIONAL_PHOTOS = 5;
     private final RecipeRepository recipeRepository;
     private final RecipeTypeRepository recipeTypeRepository;
     private final UserRepository userRepository;
@@ -47,7 +51,11 @@ public class RecipeService {
         this.ingredientRepository=ingredientRepository;
     }
 
-    public RecipeSummaryDTO createRecipe(Long authorId, CreateRecipeDTO dto, MultipartFile photo) {
+    public RecipeSummaryDTO createRecipe(Long authorId, CreateRecipeDTO dto, MultipartFile photo,
+                                         List<MultipartFile> additionalPhotos) {
+        if (additionalPhotos != null && additionalPhotos.size() > MAX_ADDITIONAL_PHOTOS)
+            throw new BadRequestException("Dozvoljeno je najviše " + MAX_ADDITIONAL_PHOTOS + " dodatnih fotografija");
+
         User author = userRepository.findById(authorId)
                 .orElseThrow(() -> new NotFoundException("Korisnik ne postoji"));
 
@@ -60,10 +68,40 @@ public class RecipeService {
         recipe.setServings(dto.servings());
         recipe.setPreparationTime(dto.preparationTime());
         addIngredients(recipe, dto.ingredients());
-        // fotografija ide poslednja, da se ne sačuva na disk ako neki tip nije ispravan
+        recipe.setVideoUrl(emptyToNull(dto.videoUrl()));
+        recipe.setStory(emptyToNull(dto.story()));
+        recipe.setOrigin(toOrigin(dto.origin()));
+        // fotografije idu poslednje, da se ne sačuvaju na disk ako neki podatak nije ispravan
         recipe.setMainPhoto(recipePhotoService.save(photo));
+        addAdditionalPhotos(recipe, additionalPhotos);
 
         return new RecipeSummaryDTO(recipeRepository.save(recipe));
+    }
+    private void addAdditionalPhotos(Recipe recipe, List<MultipartFile> photos) {
+        if (photos == null) return;
+
+        int order = 1;
+        for (MultipartFile photo : photos) {
+            RecipePhoto recipePhoto = new RecipePhoto();
+            recipePhoto.setPhotoUrl(recipePhotoService.save(photo));
+            recipePhoto.setDisplayOrder(order++);
+            recipe.addPhoto(recipePhoto);
+        }
+    }
+
+    private RecipeOrigin toOrigin(RecipeOriginDTO dto) {
+        if (dto == null) return null;
+
+        RecipeOrigin origin = new RecipeOrigin();
+        origin.setCountry(emptyToNull(dto.country()));
+        origin.setRegion(emptyToNull(dto.region()));
+        origin.setCity(emptyToNull(dto.city()));
+        return origin;
+    }
+
+    // prazno polje iz forme se u bazi cuva kao null
+    private String emptyToNull(String text) {
+        return text == null || text.isBlank() ? null : text.trim();
     }
     private void addIngredients(Recipe recipe, List<RecipeIngredientDTO> items) {
         if (items == null) return;
