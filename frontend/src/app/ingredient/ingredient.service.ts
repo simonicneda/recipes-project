@@ -3,6 +3,7 @@ import { httpResource } from '@angular/common/http';
 import { UserIngredient } from './user-ingredient';
 import { Ingredient, IngredientType } from './ingredient.model';
 import { environment } from '../../env/environment';
+import { Allergen } from './allergen.model';
 
 @Injectable({
   providedIn: 'root'
@@ -56,6 +57,9 @@ export class IngredientService {
         ? { url: `${environment.apiHost}/api/catalog/ingredients`, params: { name: text } }
         : undefined;
     });
+  }
+  getAllergens() {
+    return httpResource<Allergen[]>(() => `${environment.apiHost}/api/catalog/allergens`);
   }
 
   getUserIngredients(): UserIngredient[] {

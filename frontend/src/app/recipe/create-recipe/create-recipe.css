@@ -106,3 +106,28 @@
     margin: 0 0 10px;
     color: #333;
 }
+
+.allergens {
+    margin-bottom: 20px;
+}
+
+.allergens h3 {
+    margin: 0 0 10px;
+    color: #333;
+}
+
+.allergen-tag {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    background: #faeae7;
+    color: #8f5148;
+    font-size: 14px;
+}
+
+.no-allergens {
+    margin: 0;
+    color: #777;
+    font-size: 14px;
+}

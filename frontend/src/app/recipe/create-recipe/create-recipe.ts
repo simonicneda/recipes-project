@@ -6,6 +6,7 @@ import { RecipeTypeCategory } from '../recipe-type.model';
 import { RecipeService } from '../recipes.service';
 import { RecipeIngredient } from '../../ingredient/recipe-ingredient';
 import { IngredientPicker } from '../../shared/ingredient-picker/ingredient-picker';
+import { IngredientService } from '../../ingredient/ingredient.service';
 
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -19,6 +20,7 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export class CreateRecipe implements OnDestroy {
     private readonly recipeTypeService = inject(RecipeTypeService);
     private readonly recipeService = inject(RecipeService);
+    private readonly ingredientService = inject(IngredientService);
     private readonly router = inject(Router);
 
     private readonly model = signal({
@@ -55,6 +57,14 @@ export class CreateRecipe implements OnDestroy {
 
     // namirnice
     protected readonly ingredients = signal<RecipeIngredient[]>([]);
+    // alergeni se sami preracunaju kad se promeni lista namirnica
+    protected readonly allAllergens = this.ingredientService.getAllergens();
+    protected readonly allergens = computed(() => {
+        const ids = this.ingredients().flatMap((item) => item.ingredient.allergenIds);
+        return this.allAllergens.hasValue()
+            ? this.allAllergens.value().filter((allergen) => ids.includes(allergen.id))
+            : [];
+    });
 
     // glavna fotografija
     protected readonly photo = signal<File | null>(null);

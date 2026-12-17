@@ -101,6 +101,20 @@
                 <h3>Namirnice</h3>
                 <app-ingredient-picker [(ingredients)]="ingredients" />
             </div>
+            @if (ingredients().length) {
+            <div class="allergens">
+                <h3>Alergeni</h3>
+                @if (allAllergens.error()) {
+                <p class="error">Alergene nije moguće učitati.</p>
+                } @else {
+                @for (allergen of allergens(); track allergen.id) {
+                <span class="allergen-tag">{{ allergen.name }}</span>
+                } @empty {
+                <p class="no-allergens">Izabrane namirnice nemaju alergene.</p>
+                }
+                }
+            </div>
+            }
 
             @if (saveError()) {
             <p class="error save-error">{{ saveError() }}</p>
