@@ -87,11 +87,56 @@
             <span>{{ recipe.averageRating | number:'1.1-1' }}</span>
             <span>({{ recipe.ratingCount }})</span>
           </div>
+
+          <button class="report-button" (click)="openReportDialog(recipe)">
+            Prijavi sadrzaj
+          </button>
         </div>
 
       </article>
       }
     </div>
+
+    @if(showReportDialog()){
+      <div class="modal-overlay" (click)="closeReportDialog()">
+        <div class="report-dialog" (click)="$event.stopPropagation()">
+          
+          <div class="dialog-header">
+            <h2>Prijavi sadržaj</h2>
+            <button class="close-button" (click)="closeReportDialog()">✕</button>
+          </div>
+
+          <div class="form-group">
+            <label for="reportReason">Razlog prijave</label>
+            <textarea id="reportReason" 
+              placeholder="Opisite razlog prijave"
+              required
+              rows="4">
+            </textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="reportReason">Sta zelite da prijavite</label>
+            <select id="contentType" (change)="selectedContentType.set($any($event.target).value)">
+              <option value="RECIPE">Recept</option>
+              <option value="PHOTO">Slika</option>
+              <option value="COMMENT">Komentar</option>
+            </select>
+          </div>
+
+          <div class="dialog-actions">
+            <button class="cancel-button" (click)="closeReportDialog()">
+              Otkazi
+            </button>
+
+            <button class="submit-report-button" disabled>
+              Posalji prijavu
+            </button>
+          </div>
+
+        </div>
+      </div>
+    }
 
     <div class="pagination">
       <button type="button" (click)="previousPage()" [disabled]="currentPage() === 0">Prethodna</button>
