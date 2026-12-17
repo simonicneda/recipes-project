@@ -22,6 +22,9 @@ public class Recipe {
     @JoinColumn(name = "author_id", nullable = false)
     private User author;
 
+    @Column(updatable = false)
+    private String authorRegion;
+
     @ManyToOne
     @JoinColumn(name = "meal_type_id")
     private RecipeType mealType;
@@ -90,6 +93,7 @@ public class Recipe {
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        authorRegion = author.getRegion();
     }
 
     public Long getId() {
@@ -102,6 +106,10 @@ public class Recipe {
 
     public User getAuthor() {
         return author;
+    }
+
+    public String getAuthorRegion() {
+        return authorRegion;
     }
 
     public RecipeType getMealType() {
