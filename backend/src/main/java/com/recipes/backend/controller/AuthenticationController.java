@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.recipes.backend.security.TokenUtils;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/auth")
@@ -27,17 +27,20 @@ public class AuthenticationController {
 
     private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
+    private final TokenUtils tokenUtils;
 
     public AuthenticationController(AuthenticationManager authenticationManager,
-                                    UserRepository userRepository) {
+                                    UserRepository userRepository,
+                                    TokenUtils tokenUtils) {
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
+        this.tokenUtils = tokenUtils;
     }
 
     @PostMapping("/login")
     public LoginResponseDTO login(@Valid @RequestBody LoginDTO dto) {
         try {
-            // ovde Spring nadje korisnika i uporedi lozinke
+            // ovde se nalazi korisnik i uporedjuju se lozinke
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(dto.username(), dto.password()));
 
@@ -45,7 +48,7 @@ public class AuthenticationController {
             User user = userRepository.findById(securityUser.getId())
                     .orElseThrow(() -> new NotFoundException("Korisnik ne postoji"));
 
-            return new LoginResponseDTO(user.getId(), user.getUsername(), user.getRole());
+            return new LoginResponseDTO(tokenUtils.generateToken(user),user.getId(), user.getUsername(), user.getRole());
         } catch (BadCredentialsException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Pogrešno korisničko ime ili lozinka");
         } catch (DisabledException e) {
