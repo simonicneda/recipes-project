@@ -33,6 +33,11 @@ export class Home {
   protected readonly pageSize = signal(10);
   protected readonly totalPages = signal(0);
 
+  protected readonly showReportDialog = signal(false);
+  protected readonly selectedContentType=signal("RECIPE");
+  protected readonly selectedRecipe=signal<Recipe|null>(null);
+
+
   private mockAvailableIngredientIds: number[] = [1, 2, 3];
 
   constructor() {
@@ -173,5 +178,15 @@ export class Home {
       default: return 'Recepti od tvojih sastojaka';
     }
   });
+
+  openReportDialog(recipe:Recipe):void{
+    this.selectedRecipe.set(recipe);
+    this.selectedContentType.set("RECIPE");
+    this.showReportDialog.set(true);
+  }
+  closeReportDialog():void{
+    this.selectedRecipe.set(null);
+    this.showReportDialog.set(false);
+  }
 
 }
