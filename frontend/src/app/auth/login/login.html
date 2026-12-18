@@ -23,7 +23,9 @@
                 }
             </div>
 
-            <button class="login-btn" type="submit" [disabled]="!form().valid()">Prijavi se</button>
+            <button class="login-btn" type="submit" [disabled]="!form().valid() || pending()">
+                {{ pending() ? 'Prijavljivanje...' : 'Prijavi se' }}
+            </button>
         </form>
     </div>
 </div>
