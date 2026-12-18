@@ -5,19 +5,24 @@
 
     <div class="nav-links" [class.open]="menuOpen()">
         @if(role()==='user'){
-            <a routerLink="/" (click)="menuOpen.set(false)">Početna</a>
-            <a routerLink="/recipes" (click)="menuOpen.set(false)">Recepti</a>
-            <a routerLink="/favorites" (click)="menuOpen.set(false)">Omiljeni</a>
-            <a routerLink="/profile" (click)="menuOpen.set(false)">Profil</a>
-            <a routerLink="/notifications" (click)="menuOpen.set(false)">Notifikacije</a>
+        <a routerLink="/" (click)="menuOpen.set(false)">Početna</a>
+        <a routerLink="/recipes" (click)="menuOpen.set(false)">Recepti</a>
+        <a routerLink="/favorites" (click)="menuOpen.set(false)">Omiljeni</a>
+        <a routerLink="/profile" (click)="menuOpen.set(false)">Profil</a>
+        <a routerLink="/notifications" (click)="menuOpen.set(false)">Notifikacije</a>
         }
         @if(role()==='admin'){
-            <a routerLink="/admin" (click)="menuOpen.set(false)">Administracija</a>
+        <a routerLink="/admin" (click)="menuOpen.set(false)">Administracija</a>
+        }
+        @if (session(); as user) {
+        <span class="username">{{ user.username }}</span>
+        } @else {
+        <a routerLink="/login" (click)="menuOpen.set(false)">Prijavi se</a>
         }
         @if (demoMode) {
-          <button type="button" (click)="switchDemoRole()">
+        <button type="button" (click)="switchDemoRole()">
             Demo: {{ role() === 'admin' ? 'Pređi na korisnika' : 'Pređi na administratora' }}
-          </button>
+        </button>
         }
     </div>
 </nav>

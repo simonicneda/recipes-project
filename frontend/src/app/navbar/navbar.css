@@ -34,6 +34,11 @@
   color: #6c8b55;
 }
 
+.username {
+  color: #6c8b55;
+  font-weight: bold;
+}
+
 .menu-button {
   display: none;
   border: none;
@@ -63,6 +68,10 @@
     gap: 0;
 
     background-color: white;
+  }
+
+  .username {
+    padding: 15px 20px;
   }
 
   .nav-links.open {

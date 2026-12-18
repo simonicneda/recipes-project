@@ -1,17 +1,18 @@
 import { Component, signal, inject, isDevMode } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DemoRoleService } from '../core/demo-role.service';
-
+import { AuthService } from '../auth/auth.service';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports:[RouterLink],
+  imports: [RouterLink],
   styleUrl: './navbar.css',
   templateUrl: './navbar.html',
 })
 export class Navbar {
-  menuOpen=signal(false);
+  menuOpen = signal(false);
   readonly role = inject(DemoRoleService).role;
+  readonly session = inject(AuthService).session;
   readonly demoMode = isDevMode();
   private readonly router = inject(Router);
 
@@ -26,9 +27,9 @@ export class Navbar {
     } else {
       this.role.set('admin');
     }
-  } 
+  }
 
-  toggleMenu():void{
-    this.menuOpen.update(value=>!value);
+  toggleMenu(): void {
+    this.menuOpen.update(value => !value);
   }
 }
