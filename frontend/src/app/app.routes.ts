@@ -40,5 +40,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
   },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./auth/login/login').then(m => m.Login),
+  },
   { path: '**', redirectTo: '' }
 ];
