@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { Credentials } from '../auth.model';
+import { AuthService } from '../auth.service';
 
 @Component({
     selector: 'app-login',
@@ -9,6 +10,8 @@ import { Credentials } from '../auth.model';
     styleUrl: './login.css',
 })
 export class Login {
+    private readonly authService = inject(AuthService);
+
     private readonly model = signal<Credentials>({ username: '', password: '' });
 
     protected readonly form = form(this.model, (path) => {
@@ -16,9 +19,22 @@ export class Login {
         required(path.password, { message: 'Lozinka je obavezna.' });
     });
 
+    // true dok čekamo odgovor beka
+    protected readonly pending = signal(false);
+
     protected submit(event: Event): void {
         event.preventDefault();
+        this.pending.set(true);
 
-        // slanje na bek dolazi u S1.3-T2
+        this.authService.login(this.model()).subscribe({
+            next: (session) => {
+                this.authService.saveSession(session);
+                this.pending.set(false);
+            },
+            error: () => {
+                // poruke o greškama dolaze u S1.3-T3
+                this.pending.set(false);
+            },
+        });
     }
 }
