@@ -1,0 +1,29 @@
+<div class="login-container">
+    <div class="login-card">
+        <h2>Prijava</h2>
+
+        <form novalidate (submit)="submit($event)">
+            <div class="field">
+                <label for="username">Korisničko ime ili mejl</label>
+                <input id="username" type="text" autocomplete="username" [formField]="form.username" />
+                @if (form.username().touched()) {
+                @for (error of form.username().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="field">
+                <label for="password">Lozinka</label>
+                <input id="password" type="password" autocomplete="current-password" [formField]="form.password" />
+                @if (form.password().touched()) {
+                @for (error of form.password().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <button class="login-btn" type="submit" [disabled]="!form().valid()">Prijavi se</button>
+        </form>
+    </div>
+</div>
