@@ -16,12 +16,6 @@ public class DataInitializer {
     CommandLineRunner initUsers(UserRepository repo, PasswordEncoder encoder) {
         return args -> {
             if (repo.count() == 0) {
-                // pravi se samo ako već ne postoji, pa nema duplikata
-                if (repo.findByUsername("admin").isEmpty()) {
-                    User admin = new User("admin", "/avatars/korisnik2.jpg", "Srbija", "Administrator aplikacije.");
-                    admin.setRole(Role.ADMIN);
-                    saveUser(repo, encoder, "admin@recepti.rs", true, admin);
-                }
                 saveUser(repo, encoder, "sara@recepti.rs", true,
                         new User("sara_kuvarica", "/avatars/korisnik1.jpg", "Srbija", "Volim domaću kuhinju."));
                 saveUser(repo, encoder, "marko@recepti.rs", true,
@@ -31,6 +25,12 @@ public class DataInitializer {
                 // nije potvrdio mejl, pa ne može da se prijavi
                 saveUser(repo, encoder, "novi@recepti.rs", false,
                         new User("novi_korisnik", "/avatars/korisnik3.jpg", "Srbija", "Tek sam se registrovao."));
+            }
+            // pravi se samo ako već ne postoji, pa nema duplikata
+            if (repo.findByUsername("admin").isEmpty()) {
+                User admin = new User("admin", "/avatars/korisnik2.jpg", "Srbija", "Administrator aplikacije.");
+                admin.setRole(Role.ADMIN);
+                saveUser(repo, encoder, "admin@recepti.rs", true, admin);
             }
         };
     }
