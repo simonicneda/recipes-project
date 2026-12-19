@@ -59,3 +59,7 @@
     background: #c5d0bc;
     cursor: not-allowed;
 }
+
+.login-error {
+    margin-bottom: 16px;
+}
