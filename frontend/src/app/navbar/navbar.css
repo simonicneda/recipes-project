@@ -39,6 +39,21 @@
   font-weight: bold;
 }
 
+.logout-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #333;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  color: #6c8b55;
+}
+
 .menu-button {
   display: none;
   border: none;
@@ -70,8 +85,10 @@
     background-color: white;
   }
 
-  .username {
+  .username,
+  .logout-btn {
     padding: 15px 20px;
+    text-align: left;
   }
 
   .nav-links.open {
