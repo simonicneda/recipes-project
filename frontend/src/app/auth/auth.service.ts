@@ -11,7 +11,7 @@ export class AuthService {
     private readonly http = inject(HttpClient);
 
     //ko je prijavlje 
-    readonly session = signal<Session | null>(null);
+    readonly session = signal<Session | null>(this.loadSession());
 
     login(credentials: Credentials): Observable<Session> {
         return this.http.post<Session>(`${environment.apiHost}/api/auth/login`, credentials);
@@ -20,5 +20,26 @@ export class AuthService {
     saveSession(session: Session): void {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
         this.session.set(session);
+    }
+
+    //ovo cita kada se aplikacija pokrene
+    private loadSession(): Session | null {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) {
+            return null;
+        }
+
+        try {
+            const session: Session = JSON.parse(saved);
+            if (session.token && session.username && session.role) {
+                return session;
+            }
+        } catch {
+            // sacuvani tekst nije ispravan JSON
+        }
+
+        // neispravni podaci se brisu, korisnik se prijavljuje ponovo
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
     }
 }
