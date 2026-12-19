@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+import { Observable, catchError, tap, throwError } from 'rxjs';
 import { environment } from '../../env/environment';
 import { Credentials, Session } from './auth.model';
 
@@ -9,24 +10,42 @@ const STORAGE_KEY = 'session';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
     private readonly http = inject(HttpClient);
+    private readonly router = inject(Router);
 
-    //ko je prijavlje 
+    // ko je prijavljen, null ako nije niko
     readonly session = signal<Session | null>(this.loadSession());
 
     login(credentials: Credentials): Observable<Session> {
         return this.http.post<Session>(`${environment.apiHost}/api/auth/login`, credentials);
     }
 
+    // trazi novi token, a ako ni refresh token vise ne vazi, odjavljuje korisnika
+    refresh(refreshToken: string): Observable<Session> {
+        return this.http
+            .post<Session>(`${environment.apiHost}/api/auth/refresh`, { refreshToken })
+            .pipe(
+                tap((session) => this.saveSession(session)),
+                catchError((error: HttpErrorResponse) => {
+                    if (error.status === 401) {
+                        this.logout();
+                        this.router.navigate(['/login']);
+                    }
+                    return throwError(() => error);
+                }),
+            );
+    }
+
     saveSession(session: Session): void {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
         this.session.set(session);
     }
+
     logout(): void {
         localStorage.removeItem(STORAGE_KEY);
         this.session.set(null);
     }
 
-    //ovo cita kada se aplikacija pokrene
+    // čita sacuvanu prijavu kad se aplikacija pokrene
     private loadSession(): Session | null {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (!saved) {
@@ -35,14 +54,14 @@ export class AuthService {
 
         try {
             const session: Session = JSON.parse(saved);
-            if (session.token && session.username && session.role) {
+            if (session.token && session.refreshToken && session.username && session.role) {
                 return session;
             }
         } catch {
             // sacuvani tekst nije ispravan JSON
         }
 
-        // neispravni podaci se brisu, korisnik se prijavljuje ponovo
+        // neispravni podaci se brisu i korisnik se prijavljuje ponovo
         localStorage.removeItem(STORAGE_KEY);
         return null;
     }

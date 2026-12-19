@@ -4,14 +4,12 @@
     <button class="menu-button" (click)="toggleMenu()">☰</button>
 
     <div class="nav-links" [class.open]="menuOpen()">
-        @if(role()==='user'){
         <a routerLink="/" (click)="menuOpen.set(false)">Početna</a>
         <a routerLink="/recipes" (click)="menuOpen.set(false)">Recepti</a>
         <a routerLink="/favorites" (click)="menuOpen.set(false)">Omiljeni</a>
         <a routerLink="/profile" (click)="menuOpen.set(false)">Profil</a>
         <a routerLink="/notifications" (click)="menuOpen.set(false)">Notifikacije</a>
-        }
-        @if(role()==='admin'){
+        @if (session()?.role === 'ADMIN') {
         <a routerLink="/admin" (click)="menuOpen.set(false)">Administracija</a>
         }
         @if (session(); as user) {
@@ -19,11 +17,6 @@
         <button class="logout-btn" type="button" (click)="logout()">Odjavi se</button>
         } @else {
         <a routerLink="/login" (click)="menuOpen.set(false)">Prijavi se</a>
-        }
-        @if (demoMode) {
-        <button type="button" (click)="switchDemoRole()">
-            Demo: {{ role() === 'admin' ? 'Pređi na korisnika' : 'Pređi na administratora' }}
-        </button>
         }
     </div>
 </nav>

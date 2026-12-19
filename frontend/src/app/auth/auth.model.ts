@@ -9,6 +9,7 @@ export interface Credentials {
 //ono sto bek vraca posle uspesne prijave ima polja LoginResponseDTO 
 export interface Session {
     token: string;
+    refreshToken: string;
     id: number;
     username: string;
     role: Role;

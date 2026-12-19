@@ -1,12 +1,13 @@
-import { inject, isDevMode } from '@angular/core';
+import { inject } from '@angular/core';
 import { CanMatchFn, Router } from '@angular/router';
-import { DemoRoleService } from '../core/demo-role.service';
+import { AuthService } from '../auth/auth.service';
 
+// propusta samo administratora, ostale vodi na pocetnu
 export const adminGuard: CanMatchFn = () => {
-  const session = inject(DemoRoleService);
+  const authService = inject(AuthService);
   const router = inject(Router);
 
-  return isDevMode() && session.role() === 'admin'
+  return authService.session()?.role === 'ADMIN'
     ? true
     : router.createUrlTree(['/']);
 };
