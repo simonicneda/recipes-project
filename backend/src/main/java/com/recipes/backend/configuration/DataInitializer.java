@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
+import com.recipes.backend.domain.Role;
 @Configuration
 public class DataInitializer {
 
@@ -16,6 +16,12 @@ public class DataInitializer {
     CommandLineRunner initUsers(UserRepository repo, PasswordEncoder encoder) {
         return args -> {
             if (repo.count() == 0) {
+                // pravi se samo ako već ne postoji, pa nema duplikata
+                if (repo.findByUsername("admin").isEmpty()) {
+                    User admin = new User("admin", "/avatars/korisnik2.jpg", "Srbija", "Administrator aplikacije.");
+                    admin.setRole(Role.ADMIN);
+                    saveUser(repo, encoder, "admin@recepti.rs", true, admin);
+                }
                 saveUser(repo, encoder, "sara@recepti.rs", true,
                         new User("sara_kuvarica", "/avatars/korisnik1.jpg", "Srbija", "Volim domaću kuhinju."));
                 saveUser(repo, encoder, "marko@recepti.rs", true,
