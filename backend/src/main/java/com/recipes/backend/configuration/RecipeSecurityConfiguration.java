@@ -1,0 +1,57 @@
+package com.recipes.backend.configuration;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+@Configuration
+public class RecipeSecurityConfiguration {
+
+    // proverava potpis i rok tokena, istim kljucem kojim ga TokenUtils potpisuje
+    @Bean
+    public JwtDecoder jwtDecoder(@Value("${token.secret}") String secret) {
+        SecretKey key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+    }
+
+    // dodavanje recepta traži prijavljenog korisnika, pregled recepata ostaje javan
+    @Bean
+    @Order(2)
+    public SecurityFilterChain recipeSecurityFilterChain(
+            HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
+        http.securityMatcher(PathPatternRequestMatcher.withDefaults()
+                        .matcher(HttpMethod.POST, "/api/recipes"))
+                .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(request -> frontendCors()))
+                .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.decoder(jwtDecoder)));
+
+        return http.build();
+    }
+
+    // da front moze da procita i odgovor 401
+    private CorsConfiguration frontendCors() {
+        CorsConfiguration cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of("http://localhost:4200"));
+        cors.addAllowedMethod("*");
+        cors.addAllowedHeader("*");
+        return cors;
+    }
+}

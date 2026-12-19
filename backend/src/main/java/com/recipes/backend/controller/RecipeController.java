@@ -1,5 +1,6 @@
 package com.recipes.backend.controller;
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import com.recipes.backend.dto.RecipeSummaryDTO;
 import com.recipes.backend.service.RecipeService;
 import org.springframework.data.domain.Page;
@@ -22,9 +23,6 @@ import org.springframework.web.multipart.MultipartFile;
 public class RecipeController {
 
 
-    // Privremeno dok nema prijave (JWT): autor je korisnik sa id 1
-    private static final Long CURRENT_USER_ID = 1L;
-
     private final RecipeService recipeService;
     private final RecipePhotoService recipePhotoService;
 
@@ -35,10 +33,13 @@ public class RecipeController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public RecipeSummaryDTO createRecipe(@Valid @RequestPart("recipe") CreateRecipeDTO dto,
+    public RecipeSummaryDTO createRecipe(@AuthenticationPrincipal Jwt jwt,
+                                         @Valid @RequestPart("recipe") CreateRecipeDTO dto,
                                          @RequestPart(value = "photo", required = false) MultipartFile photo,
                                          @RequestPart(value = "additionalPhotos", required = false) List<MultipartFile> additionalPhotos) {
-        return recipeService.createRecipe(CURRENT_USER_ID, dto, photo, additionalPhotos);
+        // id prijavljenog korisnika upisan je u token pri prijavi
+        Number authorId = jwt.getClaim("id");
+        return recipeService.createRecipe(authorId.longValue(), dto, photo, additionalPhotos);
     }
 
     @GetMapping("/photos/{fileName}")
