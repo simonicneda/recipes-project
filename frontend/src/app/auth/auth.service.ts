@@ -21,6 +21,10 @@ export class AuthService {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
         this.session.set(session);
     }
+    logout(): void {
+        localStorage.removeItem(STORAGE_KEY);
+        this.session.set(null);
+    }
 
     //ovo cita kada se aplikacija pokrene
     private loadSession(): Session | null {

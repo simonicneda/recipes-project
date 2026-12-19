@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Home } from './home/home/home';
 import { adminGuard } from './admin/admin.guard';
+import { authGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -16,11 +17,13 @@ export const routes: Routes = [
   { path: 'home', redirectTo: '', pathMatch: 'full' },
   {
     path: 'profile',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./user-profile/user-profile/user-profile').then(m => m.UserProfile),
   },
   {
     path: 'profile/edit',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./user-profile/edit-profile/edit-profile').then(m => m.EditProfile),
   },
@@ -31,12 +34,14 @@ export const routes: Routes = [
   },
   {
     path: 'notifications',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./notifications/notifications')
         .then(m => m.Notifications),
   },
   {
     path: 'recipes/new',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
   },

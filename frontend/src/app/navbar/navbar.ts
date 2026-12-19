@@ -12,7 +12,8 @@ import { AuthService } from '../auth/auth.service';
 export class Navbar {
   menuOpen = signal(false);
   readonly role = inject(DemoRoleService).role;
-  readonly session = inject(AuthService).session;
+  private readonly authService = inject(AuthService);
+  readonly session = this.authService.session;
   readonly demoMode = isDevMode();
   private readonly router = inject(Router);
 
@@ -27,6 +28,12 @@ export class Navbar {
     } else {
       this.role.set('admin');
     }
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.menuOpen.set(false);
+    this.router.navigate(['/login']);
   }
 
   toggleMenu(): void {

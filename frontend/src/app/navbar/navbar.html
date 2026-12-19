@@ -16,6 +16,7 @@
         }
         @if (session(); as user) {
         <span class="username">{{ user.username }}</span>
+        <button class="logout-btn" type="button" (click)="logout()">Odjavi se</button>
         } @else {
         <a routerLink="/login" (click)="menuOpen.set(false)">Prijavi se</a>
         }
