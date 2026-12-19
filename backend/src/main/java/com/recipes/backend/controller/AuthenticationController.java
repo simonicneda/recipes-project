@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import com.recipes.backend.security.TokenUtils;
+import com.recipes.backend.dto.RefreshTokenDTO;
+import com.recipes.backend.service.RefreshTokenService;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/auth")
@@ -28,13 +30,16 @@ public class AuthenticationController {
     private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
     private final TokenUtils tokenUtils;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthenticationController(AuthenticationManager authenticationManager,
                                     UserRepository userRepository,
-                                    TokenUtils tokenUtils) {
+                                    TokenUtils tokenUtils,
+                                    RefreshTokenService refreshTokenService) {
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
         this.tokenUtils = tokenUtils;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @PostMapping("/login")
@@ -48,11 +53,22 @@ public class AuthenticationController {
             User user = userRepository.findById(securityUser.getId())
                     .orElseThrow(() -> new NotFoundException("Korisnik ne postoji"));
 
-            return new LoginResponseDTO(tokenUtils.generateToken(user),user.getId(), user.getUsername(), user.getRole());
+            return createResponse(user, refreshTokenService.create(user));
         } catch (BadCredentialsException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Pogrešno korisničko ime ili lozinka");
         } catch (DisabledException e) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nalog nije aktiviran");
         }
+    }
+    // daje nov JWT bez ponovne prijave
+    @PostMapping("/refresh")
+    public LoginResponseDTO refresh(@Valid @RequestBody RefreshTokenDTO dto) {
+        User user = refreshTokenService.findUser(dto.refreshToken());
+        return createResponse(user, dto.refreshToken());
+    }
+
+    private LoginResponseDTO createResponse(User user, String refreshToken) {
+        return new LoginResponseDTO(tokenUtils.generateToken(user), refreshToken,
+                user.getId(), user.getUsername(), user.getRole());
     }
 }
