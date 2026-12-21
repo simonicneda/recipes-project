@@ -1,0 +1,261 @@
+.proposals-page {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 24px;
+  color: #253b30;
+}
+
+.page-header,
+.toolbar,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+h1, h2 {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: 30px;
+}
+
+h2 {
+  color: #376c4e;
+  font-size: 23px;
+}
+
+.form-card,
+.list-card {
+  background: white;
+  border: 1px solid #dfe8e1;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 26px;
+  box-shadow: 0 3px 12px #00000009;
+}
+
+.description,
+.processed {
+  color: #67776c;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+input,
+textarea {
+  padding: 12px;
+  border: 1px solid #ccd9d0;
+  border-radius: 8px;
+  font: inherit;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid #80b494;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+form button {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+
+.primary {
+  background: #397452;
+  color: white;
+}
+
+.primary:hover {
+  background: #28583c;
+}
+
+.secondary {
+  background: #e9f2ec;
+  color: #28583c;
+}
+
+.secondary:hover {
+  background: #d4e9da;
+}
+
+.danger {
+  background: #fce7e7;
+  color: #ab2929;
+}
+
+.danger:hover {
+  background: #f7cece;
+}
+
+.toolbar {
+  margin-bottom: 20px;
+}
+
+.toolbar input {
+  max-width: 350px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  background: #edf5ef;
+  color: #316447;
+}
+
+th,
+td {
+  padding: 14px 10px;
+  border-bottom: 1px solid #e4eae5;
+  vertical-align: middle;
+}
+
+td {
+  overflow-wrap: anywhere;
+  min-width: 90px;
+}
+
+tbody tr:hover {
+  background: #f8fbf8;
+}
+
+.status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pending {
+  background: #fff2cc;
+  color: #805b00;
+}
+
+.accepted {
+  background: #dcf5e3;
+  color: #236a39;
+}
+
+.rejected {
+  background: #ffe0e0;
+  color: #a32525;
+}
+
+.alternative {
+  background: #e2edff;
+  color: #2455a4;
+}
+
+.alternative-text {
+  margin: 8px 0 0;
+  color: #2455a4;
+}
+
+.actions,
+.alternative-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 170px;
+}
+
+.actions button,
+.alternative-form button {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.alternative-form {
+  margin-top: 12px;
+}
+
+.success-message,
+.error-message {
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.success-message {
+  background: #e1f4e7;
+  color: #24613b;
+}
+
+.error-message {
+  background: #ffe7e7;
+  color: #9d2626;
+}
+
+.empty {
+  text-align: center;
+  color: #66766b;
+  padding: 30px;
+}
+
+.pagination {
+  justify-content: center;
+  margin-top: 24px;
+}
+
+@media (max-width: 700px) {
+  .proposals-page {
+    padding: 0 12px;
+    margin-top: 24px;
+  }
+
+  .form-card,
+  .list-card {
+    padding: 15px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+  }
+}
