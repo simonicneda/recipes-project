@@ -41,6 +41,14 @@ public class RecipeController {
         Number authorId = jwt.getClaim("id");
         return recipeService.createRecipe(authorId.longValue(), dto, photo, additionalPhotos);
     }
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public RecipeDetailsDTO updateRecipe(@AuthenticationPrincipal Jwt jwt,
+                                         @PathVariable Long id,
+                                         @Valid @RequestPart("recipe") CreateRecipeDTO dto,
+                                         @RequestPart(value = "photo", required = false) MultipartFile photo) {
+        Number userId = jwt.getClaim("id");
+        return recipeService.updateRecipe(userId.longValue(), id, dto, photo);
+    }
     @GetMapping("/{id}")
     public RecipeDetailsDTO getRecipe(@PathVariable Long id) {
         return recipeService.getRecipe(id);

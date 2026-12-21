@@ -18,7 +18,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 @Configuration
 public class RecipeSecurityConfiguration {
 
@@ -29,13 +29,18 @@ public class RecipeSecurityConfiguration {
         return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
-    // dodavanje recepta traži prijavljenog korisnika, pregled recepata ostaje javan
+    // ovi zahtevi traže prijavljenog korisnika, pregled recepata i profila ostaje javan
     @Bean
     @Order(2)
     public SecurityFilterChain recipeSecurityFilterChain(
             HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
-        http.securityMatcher(PathPatternRequestMatcher.withDefaults()
-                        .matcher(HttpMethod.POST, "/api/recipes"))
+        PathPatternRequestMatcher.Builder path = PathPatternRequestMatcher.withDefaults();
+
+        http.securityMatcher(new OrRequestMatcher(
+                        path.matcher(HttpMethod.POST, "/api/recipes"),
+                        path.matcher(HttpMethod.PUT, "/api/users/{id}"),
+                        path.matcher(HttpMethod.PUT, "/api/recipes/{id}"),
+                        path.matcher(HttpMethod.POST, "/api/users/{id}/profile-image")))
                 .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

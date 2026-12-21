@@ -34,6 +34,7 @@ import com.recipes.backend.domain.RecipePhoto;
 import com.recipes.backend.dto.RecipeOriginDTO;
 import com.recipes.backend.dto.RecipeDetailsDTO;
 import org.springframework.transaction.annotation.Transactional;
+import com.recipes.backend.exceptions.ForbiddenException;
 @Service
 public class RecipeService {
     private static final int MAX_ADDITIONAL_PHOTOS = 5;
@@ -63,6 +64,36 @@ public class RecipeService {
 
         Recipe recipe = new Recipe();
         recipe.setAuthor(author);
+        fillRecipe(recipe, dto);
+        // fotografije idu poslednje, da se ne sačuvaju na disk ako neki podatak nije ispravan
+        recipe.setMainPhoto(recipePhotoService.save(photo));
+        addAdditionalPhotos(recipe, additionalPhotos);
+
+        return new RecipeSummaryDTO(recipeRepository.save(recipe));
+    }
+
+    @Transactional
+    public RecipeDetailsDTO updateRecipe(Long userId, Long recipeId, CreateRecipeDTO dto, MultipartFile photo) {
+        Recipe recipe = recipeRepository.findById(recipeId)
+                .orElseThrow(() -> new NotFoundException("Recept ne postoji"));
+
+        if (!recipe.getAuthor().getId().equals(userId)) {
+            throw new ForbiddenException("Možeš da menjaš samo svoj recept");
+        }
+
+        // stare namirnice se brisu, a fillRecipe dodaje nove
+        recipe.getIngredients().clear();
+        fillRecipe(recipe, dto);
+
+        // ako nova slika nije poslata, ostaje stara
+        if (photo != null && !photo.isEmpty()) {
+            recipe.setMainPhoto(recipePhotoService.save(photo));
+        }
+        return new RecipeDetailsDTO(recipeRepository.save(recipe));
+    }
+
+    // podaci koji se isto popunjavaju pri dodavanju i pri izmeni
+    private void fillRecipe(Recipe recipe, CreateRecipeDTO dto) {
         recipe.setName(dto.name().trim());
         recipe.setMealType(findType(dto.mealTypeId(), RecipeTypeCategory.MEAL));
         recipe.setDishType(findType(dto.dishTypeId(), RecipeTypeCategory.DISH));
@@ -73,11 +104,6 @@ public class RecipeService {
         recipe.setVideoUrl(emptyToNull(dto.videoUrl()));
         recipe.setStory(emptyToNull(dto.story()));
         recipe.setOrigin(toOrigin(dto.origin()));
-        // fotografije idu poslednje, da se ne sačuvaju na disk ako neki podatak nije ispravan
-        recipe.setMainPhoto(recipePhotoService.save(photo));
-        addAdditionalPhotos(recipe, additionalPhotos);
-
-        return new RecipeSummaryDTO(recipeRepository.save(recipe));
     }
     private void addAdditionalPhotos(Recipe recipe, List<MultipartFile> photos) {
         if (photos == null) return;

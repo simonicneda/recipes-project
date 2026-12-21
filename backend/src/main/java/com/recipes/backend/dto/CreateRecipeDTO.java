@@ -30,8 +30,7 @@ public record CreateRecipeDTO(
         @Positive(message = "Vreme pripreme mora biti pozitivno")
         Integer preparationTime,
 
-        @Valid
-        List<RecipeIngredientDTO> ingredients,
+        List<@Valid RecipeIngredientDTO> ingredients,
 
         @Size(max = 255, message = "Link ka videu može imati najviše 255 karaktera")
         @Pattern(regexp = "^$|^https?://.+", message = "Link ka videu mora početi sa http:// ili https://")
