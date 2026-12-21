@@ -8,7 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.recipes.backend.dto.RecipeDetailsDTO;
 import java.util.List;
 import com.recipes.backend.dto.CreateRecipeDTO;
 import com.recipes.backend.service.RecipePhotoService;
@@ -40,6 +40,10 @@ public class RecipeController {
         // id prijavljenog korisnika upisan je u token pri prijavi
         Number authorId = jwt.getClaim("id");
         return recipeService.createRecipe(authorId.longValue(), dto, photo, additionalPhotos);
+    }
+    @GetMapping("/{id}")
+    public RecipeDetailsDTO getRecipe(@PathVariable Long id) {
+        return recipeService.getRecipe(id);
     }
 
     @GetMapping("/photos/{fileName}")

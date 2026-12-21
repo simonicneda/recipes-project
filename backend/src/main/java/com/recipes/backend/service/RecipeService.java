@@ -32,6 +32,8 @@ import com.recipes.backend.repository.IngredientRepository;
 import com.recipes.backend.domain.RecipeOrigin;
 import com.recipes.backend.domain.RecipePhoto;
 import com.recipes.backend.dto.RecipeOriginDTO;
+import com.recipes.backend.dto.RecipeDetailsDTO;
+import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RecipeService {
     private static final int MAX_ADDITIONAL_PHOTOS = 5;
@@ -122,6 +124,12 @@ public class RecipeService {
         return recipeTypeRepository.findById(id)
                 .filter(type -> type.getCategory() == category)
                 .orElseThrow(() -> new BadRequestException("Izabrani tip recepta nije ispravan"));
+    }
+    @Transactional(readOnly = true)
+    public RecipeDetailsDTO getRecipe(Long id) {
+        Recipe recipe = recipeRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Recept ne postoji"));
+        return new RecipeDetailsDTO(recipe);
     }
 
     public Page<RecipeSummaryDTO> searchRecipes(String name, Long mealTypeId, Long dishTypeId, Long dietTypeId,
