@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CreateRecipe, Recipe, PageResponse } from './recipe.model';
 import { environment } from '../../env/environment';
-
+import { CreateRecipe, Recipe, RecipeDetails, PageResponse } from './recipe.model';
 @Injectable({
   providedIn: 'root'
 })
@@ -20,6 +19,10 @@ export class RecipeService {
     return this.http.post<Recipe>(this.apiUrl, formData);
   }
 
+  // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
+  getRecipe(id: number): Observable<RecipeDetails> {
+    return this.http.get<RecipeDetails>(`${this.apiUrl}/${id}`);
+  }
   // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
   imageUrl(path: string): string {
     return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;

@@ -1,0 +1,63 @@
+<div class="details-container">
+    @if (errorMessage()) {
+    <p class="message">{{ errorMessage() }}</p>
+    } @else if (recipe(); as recipe) {
+    <article class="details-card">
+        <div class="details-header">
+            <img class="main-photo" [src]="imageUrl(recipe.mainPhoto)" [alt]="recipe.name" />
+
+            <div class="details-info">
+                <h1>{{ recipe.name }}</h1>
+                <p class="author">
+                    Autor: <a [routerLink]="['/profile', recipe.authorId]">{{ recipe.author }}</a>
+                </p>
+
+                <div class="tags">
+                    <span>{{ recipe.mealType }}</span>
+                    <span>{{ recipe.dishType }}</span>
+                    <span>{{ recipe.dietType }}</span>
+                </div>
+
+                <div class="facts">
+                    <span>Priprema: {{ recipe.preparationTime }} min</span>
+                    <span>Broj porcija: {{ recipe.servings }}</span>
+                    <span>★ {{ recipe.averageRating | number:'1.1-1' }} ({{ recipe.ratingCount }})</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-content">
+            <section>
+                <h2>Alergeni</h2>
+                @for (allergen of recipe.allergens; track allergen) {
+                <span class="allergen-tag">{{ allergen }}</span>
+                } @empty {
+                <p class="empty">Namirnice u receptu nemaju označene alergene.</p>
+                }
+            </section>
+
+            <section>
+                <h2>Namirnice</h2>
+                <ul class="ingredients">
+                    @for (item of recipe.ingredients; track item.ingredientId) {
+                    <li>
+                        <span [class.branded]="item.type === BRANDED">{{ item.name }}</span>
+                        <span class="quantity">
+                            @if (item.quantity) {
+                            {{ item.quantity }} {{ unitLabel(item.unit ?? '') }}
+                            } @else {
+                            po ukusu
+                            }
+                        </span>
+                    </li>
+                    } @empty {
+                    <li class="empty">Recept nema unete namirnice.</li>
+                    }
+                </ul>
+            </section>
+        </div>
+    </article>
+    } @else {
+    <p class="message">Učitavanje...</p>
+    }
+</div>

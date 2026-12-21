@@ -46,6 +46,11 @@ export const routes: Routes = [
       import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
   },
   {
+    path: 'recipes/:id',
+    loadComponent: () =>
+      import('./recipe/recipe-details/recipe-details').then(m => m.RecipeDetailsPage),
+  },
+  {
     path: 'login',
     loadComponent: () =>
       import('./auth/login/login').then(m => m.Login),
