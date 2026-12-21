@@ -14,6 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.recipes.backend.domain.CategoryProposalStatus;
+import com.recipes.backend.domain.IngredientCategory;
+
+import com.recipes.backend.dto.CategoryDecisionDTO;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -109,5 +114,134 @@ public class CategoryProposalService {
         }
 
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryProposalDTO> getAllProposals() {
+
+        List<CategoryProposal> proposals =
+                proposalRepository
+                        .findAllByOrderByCreatedAtDescIdDesc();
+
+        List<CategoryProposalDTO> result =
+                new ArrayList<>();
+
+        for (CategoryProposal proposal : proposals) {
+
+            result.add(new CategoryProposalDTO(proposal));
+        }
+
+        return result;
+    }
+
+    @Transactional
+    public CategoryProposalDTO processProposal(
+            Long id,
+            CategoryDecisionDTO dto) {
+
+        CategoryProposal proposal =
+                proposalRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Predlog nije pronađen."
+                                ));
+
+        if (proposal.getStatus()
+                != CategoryProposalStatus.PENDING) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Predlog je već obrađen."
+            );
+        }
+
+        String message;
+
+        if (dto.getStatus()
+                == CategoryProposalStatus.ACCEPTED) {
+
+            if (categoryRepository.existsByNameIgnoreCase(
+                    proposal.getProposedName())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Kategorija već postoji."
+                );
+            }
+
+            IngredientCategory category =
+                    new IngredientCategory(
+                            proposal.getProposedName());
+
+            categoryRepository.save(category);
+
+            proposal.setStatus(
+                    CategoryProposalStatus.ACCEPTED);
+
+            message = "Vaš predlog kategorije "
+                    + proposal.getProposedName()
+                    + " je prihvaćen.";
+
+        } else if (dto.getStatus()
+                == CategoryProposalStatus.REJECTED) {
+
+            proposal.setStatus(
+                    CategoryProposalStatus.REJECTED);
+
+            message = "Vaš predlog kategorije "
+                    + proposal.getProposedName()
+                    + " je odbijen.";
+
+        } else if (dto.getStatus()
+                == CategoryProposalStatus.ALTERNATIVE) {
+
+            String alternative = dto.getAlternativeCategory();
+
+            if (alternative == null || alternative.isBlank()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Unesite alternativnu kategoriju."
+                );
+            }
+
+            alternative = alternative.trim();
+
+            if (alternative.equalsIgnoreCase(
+                    proposal.getProposedName())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Unesite drugačiju kategoriju."
+                );
+            }
+
+            proposal.setStatus(
+                    CategoryProposalStatus.ALTERNATIVE);
+
+            proposal.setAlternativeCategory(alternative);
+
+            message = "Za namirnicu "
+                    + proposal.getIngredientName()
+                    + " administrator predlaže kategoriju "
+                    + alternative + ".";
+
+        } else {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Neispravna odluka."
+            );
+        }
+
+        proposalRepository.save(proposal);
+
+        notificationService.createNotification(
+                proposal.getAuthor().getUsername(),
+                message
+        );
+
+        return new CategoryProposalDTO(proposal);
     }
 }

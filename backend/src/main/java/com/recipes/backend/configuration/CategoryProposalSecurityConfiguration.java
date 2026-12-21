@@ -36,7 +36,15 @@ public class CategoryProposalSecurityConfiguration {
                                 HttpMethod.GET,
                                 "/api/category-proposals/mine")
                         .hasRole("USER")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/category-proposals")
+                        .hasRole("ADMIN")
 
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/category-proposals/*")
+                        .hasRole("ADMIN")
                         .anyRequest().denyAll()
                 )
 

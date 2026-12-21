@@ -11,4 +11,6 @@ public interface CategoryProposalRepository
     List<CategoryProposal>
     findByAuthorUsernameOrderByCreatedAtDescIdDesc(
             String username);
+
+    List<CategoryProposal> findAllByOrderByCreatedAtDescIdDesc();
 }

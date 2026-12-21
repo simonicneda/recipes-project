@@ -1,5 +1,6 @@
 package com.recipes.backend.controller;
 
+import com.recipes.backend.dto.CategoryDecisionDTO;
 import com.recipes.backend.dto.CategoryProposalDTO;
 import com.recipes.backend.dto.CreateCategoryProposalDTO;
 import com.recipes.backend.service.CategoryProposalService;
@@ -48,5 +49,24 @@ public class CategoryProposalController {
                 proposalService.getMyProposals(
                         principal.getName())
         );
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CategoryProposalDTO>>
+    getAllProposals() {
+
+        return ResponseEntity.ok(
+                proposalService.getAllProposals());
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<CategoryProposalDTO> processProposal(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody CategoryDecisionDTO dto) {
+
+        CategoryProposalDTO result =
+                proposalService.processProposal(id, dto);
+
+        return ResponseEntity.ok(result);
     }
 }
