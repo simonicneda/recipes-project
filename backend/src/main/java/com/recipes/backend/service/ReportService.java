@@ -62,8 +62,8 @@ public class ReportService {
     private void validateContent(CreateReportDTO dto){
         switch (dto.getContentType()){
             case RECIPE:
-                if(!reportRepository.existsById(dto.getContentId())){
-                    throw new RuntimeException("recept ne postoji.");
+                if(!recipeRepository.existsById(dto.getContentId())){
+                    throw new RuntimeException("Recept ne postoji.");
                 }
                 if (dto.getPhotoType() != null) {
                     throw new IllegalArgumentException("Tip fotografije se ne salje.");
@@ -79,14 +79,13 @@ public class ReportService {
 
                     if (recipe.getMainPhoto() == null || recipe.getMainPhoto().isBlank()) {
                         throw new RuntimeException("Glavna fotografija ne postoji.");
-                    }else if (dto.getPhotoType() == PhotoType.ADDITIONAL) {
-                        if (!recipePhotoRepository.existsById(dto.getContentId())) {
-                            throw new RuntimeException("Dodatna fotografija ne postoji.");
-                        }
-                    }
 
-                    break;
+                }}else if (dto.getPhotoType() == PhotoType.ADDITIONAL) {
+                    if (!recipePhotoRepository.existsById(dto.getContentId())) {
+                        throw new RuntimeException("Dodatna fotografija ne postoji.");
+                    }
                 }
+                break;
             case COMMENT:
                 if (!commentRepository.existsById(dto.getContentId())) {
                     throw new RuntimeException("Komentar ne postoji.");
