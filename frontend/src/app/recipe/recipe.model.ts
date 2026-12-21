@@ -1,4 +1,4 @@
-import { RecipeIngredient } from "../ingredient/recipe-ingredient";
+import { IngredientType } from "../ingredient/ingredient.model";
 
 export interface Recipe {
   id: number;
@@ -13,6 +13,27 @@ export interface Recipe {
   allergens: string[];
   averageRating: number;
   ratingCount: number;
+}
+export interface RecipeIngredientDetails {
+  ingredientId: number;
+  name: string;
+  type: IngredientType;
+  quantity: number | null;
+  unit: string | null;
+}
+export interface RecipeOrigin {
+  country: string | null;
+  region: string | null;
+  city: string | null;
+}
+// sve što ima kartica recepta, plus podaci za stranicu recepta
+export interface RecipeDetails extends Recipe {
+  authorId: number;
+  ingredients: RecipeIngredientDetails[];
+  additionalPhotos: string[];
+  videoUrl: string | null;
+  story: string | null;
+  origin: RecipeOrigin | null;
 }
 export interface CreateRecipeIngredient {
   ingredientId: number;
