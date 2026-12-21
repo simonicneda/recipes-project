@@ -31,7 +31,7 @@
       @if (recipes().length) {
       <div class="recipe-grid">
         @for (recipe of recipes(); track recipe.id) {
-        <article class="recipe-card">
+        <article class="recipe-card" [routerLink]="['/recipes', recipe.id]">
           <div class="image-container">
             <img [src]="imageUrl(recipe.mainPhoto)" [alt]="recipe.name" />
             <span class="meal-badge">{{ recipe.mealType }}</span>

@@ -53,7 +53,7 @@
 
     <div class="recipe-grid">
       @for (recipe of displayedRecipes(); track recipe.id) {
-      <article class="recipe-card">
+      <article class="recipe-card" [routerLink]="['/recipes', recipe.id]">
 
         <div class="image-container">
           <img [src]="imageUrl(recipe.mainPhoto)" [alt]="recipe.name" loading="lazy" />
@@ -88,7 +88,7 @@
             <span>({{ recipe.ratingCount }})</span>
           </div>
 
-          <button class="report-button" (click)="openReportDialog(recipe)">
+          <button class="report-button" (click)="$event.stopPropagation(); openReportDialog(recipe)">
             Prijavi sadrzaj
           </button>
         </div>
@@ -98,82 +98,69 @@
     </div>
 
     @if(showReportDialog()){
-      <div class="modal-overlay" (click)="closeReportDialog()">
-          <div class="report-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-overlay" (click)="closeReportDialog()">
+      <div class="report-dialog" (click)="$event.stopPropagation()">
 
-              <div class="dialog-header">
-                  <h2>Prijavi sadržaj</h2>
-                  <button class="close-button" (click)="closeReportDialog()">✕</button>
-              </div>
+        <div class="dialog-header">
+          <h2>Prijavi sadržaj</h2>
+          <button class="close-button" (click)="closeReportDialog()">✕</button>
+        </div>
 
-              @if(!reportSuccess()) {
+        @if(!reportSuccess()) {
 
-                  <div class="form-group">
-                      <label for="reportReason">Razlog prijave</label>
+        <div class="form-group">
+          <label for="reportReason">Razlog prijave</label>
 
-                      <textarea
-                          id="reportReason"
-                          placeholder="Opišite razlog prijave"
-                          required
-                          rows="4"
-                          [value]="reportReason()"
-                          (input)="reportReason.set($any($event.target).value)">
+          <textarea id="reportReason" placeholder="Opišite razlog prijave" required rows="4" [value]="reportReason()"
+            (input)="reportReason.set($any($event.target).value)">
                       </textarea>
-                  </div>
+        </div>
 
-                  <div class="form-group">
-                      <label for="contentType">Šta želite da prijavite?</label>
+        <div class="form-group">
+          <label for="contentType">Šta želite da prijavite?</label>
 
-                      <select
-                          id="contentType"
-                          (change)="selectedContentType.set($any($event.target).value)">
+          <select id="contentType" (change)="selectedContentType.set($any($event.target).value)">
 
-                          <option value="RECIPE">Recept</option>
-                          <option value="PHOTO">Slika</option>
-                          <option value="COMMENT">Komentar</option>
+            <option value="RECIPE">Recept</option>
+            <option value="PHOTO">Slika</option>
+            <option value="COMMENT">Komentar</option>
 
-                      </select>
-                  </div>
+          </select>
+        </div>
 
-                  @if(reportError()) {
-                      <p class="error-message">{{ reportError() }}</p>
-                  }
+        @if(reportError()) {
+        <p class="error-message">{{ reportError() }}</p>
+        }
 
-                  <div class="dialog-actions">
+        <div class="dialog-actions">
 
-                      <button
-                          class="cancel-button"
-                          (click)="closeReportDialog()">
-                          Otkaži
-                      </button>
+          <button class="cancel-button" (click)="closeReportDialog()">
+            Otkaži
+          </button>
 
-                      <button
-                          class="submit-report-button"
-                          [disabled]="!reportReason().trim() || reportPending()"
-                          (click)="submitReport()">
+          <button class="submit-report-button" [disabled]="!reportReason().trim() || reportPending()"
+            (click)="submitReport()">
 
-                          {{ reportPending() ? 'Slanje...' : 'Pošalji prijavu' }}
+            {{ reportPending() ? 'Slanje...' : 'Pošalji prijavu' }}
 
-                      </button>
+          </button>
 
-                  </div>
+        </div>
 
-              } @else {
+        } @else {
 
-                  <div class="report-success">
-                      <h3>Prijava je uspešno poslata!</h3>
+        <div class="report-success">
+          <h3>Prijava je uspešno poslata!</h3>
 
-                      <button
-                          class="submit-report-button"
-                          (click)="closeReportDialog()">
-                          U redu
-                      </button>
-                  </div>
+          <button class="submit-report-button" (click)="closeReportDialog()">
+            U redu
+          </button>
+        </div>
 
-              }
+        }
 
-          </div>
       </div>
+    </div>
     }
 
     <div class="pagination">

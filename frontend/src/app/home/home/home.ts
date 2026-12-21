@@ -8,10 +8,11 @@ import { ReportService } from '../../report/report.service';
 import { CreateReportDTO } from '../../report/report.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../auth/auth.service';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-home',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, RouterLink],
   standalone: true,
   styleUrl: './home.css',
   templateUrl: './home.html',
@@ -40,8 +41,8 @@ export class Home {
   protected readonly totalPages = signal(0);
 
   protected readonly showReportDialog = signal(false);
-  protected readonly selectedContentType=signal("RECIPE");
-  protected readonly selectedRecipe=signal<Recipe|null>(null);
+  protected readonly selectedContentType = signal("RECIPE");
+  protected readonly selectedRecipe = signal<Recipe | null>(null);
 
   protected readonly reportReason = signal('');
   protected readonly reportPending = signal(false);
@@ -190,7 +191,7 @@ export class Home {
     }
   });
 
-  openReportDialog(recipe:Recipe):void{
+  openReportDialog(recipe: Recipe): void {
     this.selectedRecipe.set(recipe);
     this.selectedContentType.set("RECIPE");
     this.showReportDialog.set(true);
@@ -198,7 +199,7 @@ export class Home {
     this.reportError.set('');
     this.reportSuccess.set(false);
   }
-  closeReportDialog():void{
+  closeReportDialog(): void {
     this.selectedRecipe.set(null);
     this.showReportDialog.set(false);
     this.reportReason.set('');
@@ -206,40 +207,40 @@ export class Home {
     this.reportSuccess.set(false);
   }
 
-  protected submitReport():void{
-    if(!this.reportReason().trim() || !this.selectedRecipe()){
+  protected submitReport(): void {
+    if (!this.reportReason().trim() || !this.selectedRecipe()) {
       return;
     }
 
     const session = this.authService.session();
     if (!session) {
-        this.reportError.set('Morate biti ulogovani.');
-        return;
+      this.reportError.set('Morate biti ulogovani.');
+      return;
     }
 
     this.reportPending.set(true);
     this.reportError.set('');
     const contentType = this.selectedContentType() as 'RECIPE' | 'PHOTO' | 'COMMENT';
 
-    const dto: CreateReportDTO={
-      reason:this.reportReason(),
-      reporterId:session.id,
-      contentType:contentType,
-      contentId:this.selectedRecipe()!.id,
-      photoType: contentType==='PHOTO'?'MAIN':null
+    const dto: CreateReportDTO = {
+      reason: this.reportReason(),
+      reporterId: session.id,
+      contentType: contentType,
+      contentId: this.selectedRecipe()!.id,
+      photoType: contentType === 'PHOTO' ? 'MAIN' : null
     };
 
     this.reportService.createReport(dto).subscribe({
-      next:()=>{
+      next: () => {
         this.reportSuccess.set(true);
         this.reportPending.set(false);
       },
 
-      error:(err: HttpErrorResponse) => {
-            this.reportError.set(typeof err.error === 'string'
-                    ? err.error: 'Greska prilikom slanja prijave.');
-            this.reportPending.set(false);
-        }
+      error: (err: HttpErrorResponse) => {
+        this.reportError.set(typeof err.error === 'string'
+          ? err.error : 'Greska prilikom slanja prijave.');
+        this.reportPending.set(false);
+      }
     });
   }
 
