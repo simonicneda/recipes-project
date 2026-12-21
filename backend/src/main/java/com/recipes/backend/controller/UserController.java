@@ -13,6 +13,9 @@ import com.recipes.backend.dto.RecipeSummaryDTO;
 import com.recipes.backend.service.RecipeService;
 import com.recipes.backend.exceptions.BadRequestException;
 import org.springframework.data.domain.Page;
+import com.recipes.backend.exceptions.ForbiddenException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 @CrossOrigin
 @RestController
@@ -33,13 +36,18 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserProfileDTO updateProfile(@PathVariable Long id,
+    public UserProfileDTO updateProfile(@AuthenticationPrincipal Jwt jwt,
+                                        @PathVariable Long id,
                                         @Valid @RequestBody UpdateProfileDTO dto) {
+        checkOwner(jwt, id);
         return userService.updateProfile(id, dto);
     }
+
     @PostMapping(value = "/{id}/profile-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public UserProfileDTO updateProfileImage(@PathVariable Long id,
+    public UserProfileDTO updateProfileImage(@AuthenticationPrincipal Jwt jwt,
+                                             @PathVariable Long id,
                                              @RequestParam("file") MultipartFile file) {
+        checkOwner(jwt, id);
         return userService.updateProfileImage(id, file);
     }
 
@@ -59,5 +67,12 @@ public class UserController {
         if (size < 1 || size > 100) throw new BadRequestException("Size mora biti između 1 i 100");
         userService.getProfile(id); // baca NotFoundException ako korisnik ne postoji
         return recipeService.getRecipesByAuthor(id, page, size);
+    }
+    // korisnik moze da menja samo svoj profil
+    private void checkOwner(Jwt jwt, Long profileId) {
+        Number userId = jwt.getClaim("id");
+        if (userId.longValue() != profileId) {
+            throw new ForbiddenException("Možeš da menjaš samo svoj profil");
+        }
     }
 }
