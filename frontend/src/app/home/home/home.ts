@@ -4,6 +4,10 @@ import { PageResponse, Recipe } from '../../recipe/recipe.model';
 import { DecimalPipe } from '@angular/common';
 import { IngredientService } from '../../ingredient/ingredient.service';
 import { RecipeAvailability } from '../../ingredient/ingredient-search-filter';
+import { ReportService } from '../../report/report.service';
+import { CreateReportDTO } from '../../report/report.model';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -14,7 +18,9 @@ import { RecipeAvailability } from '../../ingredient/ingredient-search-filter';
 })
 export class Home {
   private recipeService = inject(RecipeService);
-  private ingredientService = inject(IngredientService)
+  private ingredientService = inject(IngredientService);
+  private reportService = inject(ReportService);
+  private authService = inject(AuthService);
 
   protected readonly popularRecipes = signal<Recipe[]>([]);
   protected readonly latestRecipes = signal<Recipe[]>([]);
@@ -36,6 +42,11 @@ export class Home {
   protected readonly showReportDialog = signal(false);
   protected readonly selectedContentType=signal("RECIPE");
   protected readonly selectedRecipe=signal<Recipe|null>(null);
+
+  protected readonly reportReason = signal('');
+  protected readonly reportPending = signal(false);
+  protected readonly reportError = signal('');
+  protected readonly reportSuccess = signal(false);
 
 
   private mockAvailableIngredientIds: number[] = [1, 2, 3];
@@ -183,10 +194,53 @@ export class Home {
     this.selectedRecipe.set(recipe);
     this.selectedContentType.set("RECIPE");
     this.showReportDialog.set(true);
+    this.reportReason.set('');
+    this.reportError.set('');
+    this.reportSuccess.set(false);
   }
   closeReportDialog():void{
     this.selectedRecipe.set(null);
     this.showReportDialog.set(false);
+    this.reportReason.set('');
+    this.reportError.set('');
+    this.reportSuccess.set(false);
+  }
+
+  protected submitReport():void{
+    if(!this.reportReason().trim() || !this.selectedRecipe()){
+      return;
+    }
+
+    const session = this.authService.session();
+    if (!session) {
+        this.reportError.set('Morate biti ulogovani.');
+        return;
+    }
+
+    this.reportPending.set(true);
+    this.reportError.set('');
+    const contentType = this.selectedContentType() as 'RECIPE' | 'PHOTO' | 'COMMENT';
+
+    const dto: CreateReportDTO={
+      reason:this.reportReason(),
+      reporterId:session.id,
+      contentType:contentType,
+      contentId:this.selectedRecipe()!.id,
+      photoType: contentType==='PHOTO'?'MAIN':null
+    };
+
+    this.reportService.createReport(dto).subscribe({
+      next:()=>{
+        this.reportSuccess.set(true);
+        this.reportPending.set(false);
+      },
+
+      error:(err: HttpErrorResponse) => {
+            this.reportError.set(typeof err.error === 'string'
+                    ? err.error: 'Greska prilikom slanja prijave.');
+            this.reportPending.set(false);
+        }
+    });
   }
 
 }

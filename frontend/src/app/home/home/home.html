@@ -99,42 +99,80 @@
 
     @if(showReportDialog()){
       <div class="modal-overlay" (click)="closeReportDialog()">
-        <div class="report-dialog" (click)="$event.stopPropagation()">
-          
-          <div class="dialog-header">
-            <h2>Prijavi sadržaj</h2>
-            <button class="close-button" (click)="closeReportDialog()">✕</button>
+          <div class="report-dialog" (click)="$event.stopPropagation()">
+
+              <div class="dialog-header">
+                  <h2>Prijavi sadržaj</h2>
+                  <button class="close-button" (click)="closeReportDialog()">✕</button>
+              </div>
+
+              @if(!reportSuccess()) {
+
+                  <div class="form-group">
+                      <label for="reportReason">Razlog prijave</label>
+
+                      <textarea
+                          id="reportReason"
+                          placeholder="Opišite razlog prijave"
+                          required
+                          rows="4"
+                          [value]="reportReason()"
+                          (input)="reportReason.set($any($event.target).value)">
+                      </textarea>
+                  </div>
+
+                  <div class="form-group">
+                      <label for="contentType">Šta želite da prijavite?</label>
+
+                      <select
+                          id="contentType"
+                          (change)="selectedContentType.set($any($event.target).value)">
+
+                          <option value="RECIPE">Recept</option>
+                          <option value="PHOTO">Slika</option>
+                          <option value="COMMENT">Komentar</option>
+
+                      </select>
+                  </div>
+
+                  @if(reportError()) {
+                      <p class="error-message">{{ reportError() }}</p>
+                  }
+
+                  <div class="dialog-actions">
+
+                      <button
+                          class="cancel-button"
+                          (click)="closeReportDialog()">
+                          Otkaži
+                      </button>
+
+                      <button
+                          class="submit-report-button"
+                          [disabled]="!reportReason().trim() || reportPending()"
+                          (click)="submitReport()">
+
+                          {{ reportPending() ? 'Slanje...' : 'Pošalji prijavu' }}
+
+                      </button>
+
+                  </div>
+
+              } @else {
+
+                  <div class="report-success">
+                      <h3>Prijava je uspešno poslata!</h3>
+
+                      <button
+                          class="submit-report-button"
+                          (click)="closeReportDialog()">
+                          U redu
+                      </button>
+                  </div>
+
+              }
+
           </div>
-
-          <div class="form-group">
-            <label for="reportReason">Razlog prijave</label>
-            <textarea id="reportReason" 
-              placeholder="Opisite razlog prijave"
-              required
-              rows="4">
-            </textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="reportReason">Sta zelite da prijavite</label>
-            <select id="contentType" (change)="selectedContentType.set($any($event.target).value)">
-              <option value="RECIPE">Recept</option>
-              <option value="PHOTO">Slika</option>
-              <option value="COMMENT">Komentar</option>
-            </select>
-          </div>
-
-          <div class="dialog-actions">
-            <button class="cancel-button" (click)="closeReportDialog()">
-              Otkazi
-            </button>
-
-            <button class="submit-report-button" disabled>
-              Posalji prijavu
-            </button>
-          </div>
-
-        </div>
       </div>
     }
 
