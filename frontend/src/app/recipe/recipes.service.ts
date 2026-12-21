@@ -18,10 +18,12 @@ export class RecipeService {
     formData.append('photo', photo);
     return this.http.post<Recipe>(this.apiUrl, formData);
   }
+
+  // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
   getRecipe(id: number): Observable<RecipeDetails> {
     return this.http.get<RecipeDetails>(`${this.apiUrl}/${id}`);
   }
-  // /api/... slike dolaze sa beka, a ostale već imaju punu adresu
+  // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
   imageUrl(path: string): string {
     return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;
   }
