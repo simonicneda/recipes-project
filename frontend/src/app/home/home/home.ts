@@ -182,7 +182,7 @@ export class Home {
   });
 
   protected readonly sectionTitle = computed(() => {
-    if (this.isSearchActive()) return `Rezultati za "${this.search()}"`;
+    if (this.isSearchActive()) return 'Rezultati za ' + this.search();
     switch (this.selected()) {
       case 'popular': return 'Popularni recepti';
       case 'latest': return 'Najnoviji recepti';

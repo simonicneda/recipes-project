@@ -6,7 +6,7 @@
     <div class="nav-links" [class.open]="menuOpen()">
         <a routerLink="/" (click)="menuOpen.set(false)">Početna</a>
         <a routerLink="/recipes" (click)="menuOpen.set(false)">Recepti</a>
-        <a routerLink="/favorites" (click)="menuOpen.set(false)">Omiljeni</a>
+        <a routerLink="/my-reports" (click)="menuOpen.set(false)">Moje prijave</a>
         <a routerLink="/profile" (click)="menuOpen.set(false)">Profil</a>
         <a routerLink="/notifications" (click)="menuOpen.set(false)">Notifikacije</a>
         @if (session()?.role === 'ADMIN') {

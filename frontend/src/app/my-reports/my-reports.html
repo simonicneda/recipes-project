@@ -1,0 +1,77 @@
+<div class="my-reports-container">
+
+    <div class="page-header">
+        <h1>Moje prijave</h1>
+        <p>Pregled svih prijava koje si poslala.</p>
+    </div>
+
+    @if (isLoading()) {
+        <div class="message">
+            Učitavanje prijava...
+        </div>
+    }
+
+    @else if (errorMessage()) {
+        <div class="message error">
+            {{ errorMessage() }}
+        </div>
+    }
+
+    @else if (reports().length === 0) {
+        <div class="empty-state">
+            <h2>Nema prijava</h2>
+            <p>Još uvek nisi poslala nijednu prijavu.</p>
+        </div>
+    }
+
+    @else {
+        <div class="reports-list">
+
+            @for (report of reports(); track report.id) {
+                <div class="report-card">
+                    <div class="report-header">
+                        <div>
+                            <span class="report-label">PRIJAVA #{{ report.id }}</span>
+                            <h3>{{ getContentTypeLabel(report.contentType) }}</h3>
+                        </div>
+
+                        <span
+                            class="status"
+                            [class.new]="report.status === 'NEW'"
+                            [class.accepted]="report.status === 'ACCEPTED'"
+                            [class.rejected]="report.status === 'REJECTED'"
+                            [class.withdrawn]="report.status === 'WITHDRAWN'">
+                            {{ getStatusLabel(report.status) }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="report-details">
+                        <div class="detail">
+                            <span class="detail-label">Identifikator sadrzaja</span>
+                            <span>{{ report.contentId }}</span>
+                        </div>
+
+                        @if (report.photoType) {
+                            <div class="detail">
+                                <span class="detail-label">Tip fotografije</span>
+                                <span>{{ report.photoType }}</span>
+                            </div>
+                        }
+                        <div class="detail">
+                            <span class="detail-label">Datum prijave</span>
+                            <span>{{ report.createdAt | date:'dd.MM.yyyy. HH:mm' }}</span>
+                        </div>
+
+                    </div>
+                    <div class="report-reason">
+                        <span class="detail-label">Razlog prijave</span>
+                        <p>{{ report.reason }}</p>
+                    </div>
+
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -20,7 +20,7 @@ export class RecipeService {
     return this.http.post<Recipe>(this.apiUrl, formData);
   }
 
-  // /api/... slike dolaze sa beka, a ostale već imaju punu adresu
+  // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
   imageUrl(path: string): string {
     return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;
   }
