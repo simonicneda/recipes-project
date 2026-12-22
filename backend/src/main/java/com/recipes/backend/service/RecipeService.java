@@ -35,6 +35,8 @@ import com.recipes.backend.dto.RecipeOriginDTO;
 import com.recipes.backend.dto.RecipeDetailsDTO;
 import org.springframework.transaction.annotation.Transactional;
 import com.recipes.backend.exceptions.ForbiddenException;
+import com.recipes.backend.repository.CommentRepository;
+import com.recipes.backend.repository.RecipeRatingRepository;
 @Service
 public class RecipeService {
     private static final int MAX_ADDITIONAL_PHOTOS = 5;
@@ -43,15 +45,20 @@ public class RecipeService {
     private final UserRepository userRepository;
     private final RecipePhotoService recipePhotoService;
     private final IngredientRepository ingredientRepository;
+    private final RecipeRatingRepository ratingRepository;
+    private final CommentRepository commentRepository;
 
     public RecipeService(RecipeRepository recipeRepository, RecipeTypeRepository recipeTypeRepository,
                          UserRepository userRepository, RecipePhotoService recipePhotoService,
-                         IngredientRepository ingredientRepository){
+                         IngredientRepository ingredientRepository, RecipeRatingRepository ratingRepository,
+                         CommentRepository commentRepository){
         this.recipeRepository=recipeRepository;
         this.recipeTypeRepository=recipeTypeRepository;
         this.userRepository=userRepository;
         this.recipePhotoService=recipePhotoService;
         this.ingredientRepository=ingredientRepository;
+        this.ratingRepository=ratingRepository;
+        this.commentRepository=commentRepository;
     }
 
     public RecipeSummaryDTO createRecipe(Long authorId, CreateRecipeDTO dto, MultipartFile photo,
@@ -117,6 +124,20 @@ public class RecipeService {
         }
     }
 
+    @Transactional
+    public void deleteRecipe(Long userId, Long recipeId) {
+        Recipe recipe = recipeRepository.findById(recipeId)
+                .orElseThrow(() -> new NotFoundException("Recept ne postoji"));
+        if (!recipe.getAuthor().getId().equals(userId)) {
+            throw new ForbiddenException("Možeš da obrišeš samo svoj recept");
+        }
+        //prvo sve sto pokazuje na recept, pa onda sam recept
+        ratingRepository.deleteByRecipeId(recipeId);
+        commentRepository.deleteByRecipeId(recipeId);
+        recipeRepository.removeOriginalLink(recipeId);
+        // namirnice, slike i koraci se brisu sami jer je cascade
+        recipeRepository.delete(recipe);
+    }
     private RecipeOrigin toOrigin(RecipeOriginDTO dto) {
         if (dto == null) return null;
 
