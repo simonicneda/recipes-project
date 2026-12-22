@@ -1,9 +1,6 @@
 package com.recipes.backend.service;
 
-import com.recipes.backend.domain.PhotoType;
-import com.recipes.backend.domain.Recipe;
-import com.recipes.backend.domain.Report;
-import com.recipes.backend.domain.User;
+import com.recipes.backend.domain.*;
 import com.recipes.backend.dto.CreateReportDTO;
 import com.recipes.backend.dto.ReportDTO;
 import com.recipes.backend.event.ReportCreatedEvent;
@@ -108,5 +105,15 @@ public class ReportService {
     public void withdrawReport(Long id,Long reporterId){
         Report report=reportRepository.findByIdAndReporter_Id(id,reporterId).orElseThrow(()->new RuntimeException("Ne postoji ta prijava."));
         report.withdraw();
+    }
+
+    public List<ReportDTO> getAllReports() {
+        return reportRepository.findAllByStatusNotOrderByCreatedAtDesc(ReportStatus.WITHDRAWN)
+                .stream().map(ReportDTO::new).toList();
+    }
+    public ReportDTO getReportDetails(Long reportId) {
+        Report report = reportRepository.findByIdAndStatusNot(reportId, ReportStatus.WITHDRAWN)
+                .orElseThrow(() -> new RuntimeException("Prijava ne postoji."));
+        return new ReportDTO(report);
     }
 }

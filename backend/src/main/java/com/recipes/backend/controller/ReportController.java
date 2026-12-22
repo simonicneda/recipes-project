@@ -56,4 +56,21 @@ public class ReportController {
         }
     }
 
+    @GetMapping("/admin")
+    public ResponseEntity<List<ReportDTO>> getAllReports() {
+        List<ReportDTO> reports = reportService.getAllReports();
+        return new ResponseEntity<>(reports, HttpStatus.OK);
+    }
+
+    @GetMapping("/admin/{reportId}")
+    public ResponseEntity<?> getReportDetails(@PathVariable Long reportId) {
+        try {
+            ReportDTO report = reportService.getReportDetails(reportId);
+            return new ResponseEntity<>(report, HttpStatus.OK);
+
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
+    }
+
 }
