@@ -111,6 +111,20 @@
     color: #b8641f;
 }
 
+.edit-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 8px 16px;
+    border: 1px solid #6c8b55;
+    border-radius: 6px;
+    color: #6c8b55;
+    text-decoration: none;
+}
+
+.edit-btn:hover {
+    background: #eef2e9;
+}
+
 /* na telefonu slika ide iznad naziva */
 @media (max-width: 650px) {
     .details-header {

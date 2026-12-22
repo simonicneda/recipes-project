@@ -12,6 +12,9 @@ import java.util.List;
 public class RecipeDetailsDTO extends RecipeSummaryDTO {
 
     private final Long authorId;
+    private final Long mealTypeId;
+    private final Long dishTypeId;
+    private final Long dietTypeId;
     private final List<RecipeIngredientDetailsDTO> ingredients = new ArrayList<>();
     private final List<String> additionalPhotos = new ArrayList<>();
     private final String videoUrl;
@@ -21,6 +24,10 @@ public class RecipeDetailsDTO extends RecipeSummaryDTO {
     public RecipeDetailsDTO(Recipe recipe) {
         super(recipe);
         this.authorId = recipe.getAuthor().getId();
+        // forma za izmenu bira tipove po id-ju
+        this.mealTypeId = recipe.getMealType().getId();
+        this.dishTypeId = recipe.getDishType().getId();
+        this.dietTypeId = recipe.getDietType().getId();
         this.videoUrl = recipe.getVideoUrl();
         this.story = recipe.getStory();
 
@@ -42,4 +49,7 @@ public class RecipeDetailsDTO extends RecipeSummaryDTO {
     public String getVideoUrl() { return videoUrl; }
     public String getStory() { return story; }
     public RecipeOriginDTO getOrigin() { return origin; }
+    public Long getMealTypeId() { return mealTypeId; }
+    public Long getDishTypeId() { return dishTypeId; }
+    public Long getDietTypeId() { return dietTypeId; }
 }

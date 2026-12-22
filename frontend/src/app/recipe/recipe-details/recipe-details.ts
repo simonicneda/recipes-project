@@ -1,4 +1,3 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,6 +5,8 @@ import { IngredientType } from '../../ingredient/ingredient.model';
 import { unitLabel } from '../../ingredient/measurement-unit';
 import { RecipeDetails } from '../recipe.model';
 import { RecipeService } from '../recipes.service';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
     selector: 'app-recipe-details',
@@ -16,11 +17,13 @@ import { RecipeService } from '../recipes.service';
 export class RecipeDetailsPage implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly recipeService = inject(RecipeService);
-
+    private readonly authService = inject(AuthService);
     protected readonly recipe = signal<RecipeDetails | null>(null);
     protected readonly errorMessage = signal('');
-
-    // koristi ih HTML
+    // dugme za izmenu vidi samo autor recepta
+    protected readonly isAuthor = computed(
+        () => this.recipe()?.authorId === this.authService.session()?.id,
+    );
     protected readonly unitLabel = unitLabel;
     protected readonly BRANDED = IngredientType.BRANDED;
 

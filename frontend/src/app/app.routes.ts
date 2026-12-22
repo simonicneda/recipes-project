@@ -46,6 +46,12 @@ export const routes: Routes = [
       import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
   },
   {
+    path: 'recipes/:id/edit',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
+  },
+  {
     path: 'recipes/:id',
     loadComponent: () =>
       import('./recipe/recipe-details/recipe-details').then(m => m.RecipeDetailsPage),
@@ -56,9 +62,9 @@ export const routes: Routes = [
       import('./auth/login/login').then(m => m.Login),
   },
   {
-    path:'my-reports',
-    canActivate:[authGuard],
-    loadComponent:()=>import('./my-reports/my-reports').then(m=>m.MyReports),
+    path: 'my-reports',
+    canActivate: [authGuard],
+    loadComponent: () => import('./my-reports/my-reports').then(m => m.MyReports),
   },
   {
     path: 'category-proposals',
