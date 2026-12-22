@@ -40,6 +40,7 @@ public class RecipeSecurityConfiguration {
                         path.matcher(HttpMethod.POST, "/api/recipes"),
                         path.matcher(HttpMethod.PUT, "/api/users/{id}"),
                         path.matcher(HttpMethod.PUT, "/api/recipes/{id}"),
+                        path.matcher(HttpMethod.DELETE, "/api/recipes/{id}"),
                         path.matcher(HttpMethod.POST, "/api/users/{id}/profile-image")))
                 .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
                 .sessionManagement(session ->

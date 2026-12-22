@@ -5,10 +5,7 @@ import com.recipes.backend.dto.PopularRecipeDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
@@ -51,4 +48,8 @@ public interface RecipeRepository extends JpaRepository<Recipe,Long> , JpaSpecif
 
     @EntityGraph(attributePaths = {"author", "mealType", "dishType", "dietType", "ingredients.ingredient", "ingredients.ingredient.allergens", "ratings"})
     List<Recipe> findAllByIdIn(List<Long> ids);
+    // modifikacije obrisanog recepta ostaju, samo gube vezu ka originalu
+    @Modifying
+    @Query("UPDATE Recipe r SET r.originalRecipe = null WHERE r.originalRecipe.id = :id")
+    void removeOriginalLink(@Param("id") Long id);
 }

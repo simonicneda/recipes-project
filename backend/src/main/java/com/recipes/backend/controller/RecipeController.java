@@ -30,7 +30,12 @@ public class RecipeController {
         this.recipeService=recipeService;
         this.recipePhotoService=recipePhotoService;
     }
-
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteRecipe(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        Number userId = jwt.getClaim("id");
+        recipeService.deleteRecipe(userId.longValue(), id);
+    }
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public RecipeSummaryDTO createRecipe(@AuthenticationPrincipal Jwt jwt,
