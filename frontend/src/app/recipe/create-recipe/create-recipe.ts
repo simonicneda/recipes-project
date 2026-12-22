@@ -10,13 +10,14 @@ import { IngredientPicker } from '../../shared/ingredient-picker/ingredient-pick
 import { IngredientService } from '../../ingredient/ingredient.service';
 import { AuthService } from '../../auth/auth.service';
 import { CreateRecipe as CreateRecipeData, Recipe, RecipeDetails } from '../recipe.model';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
     selector: 'app-create-recipe',
-    imports: [FormField, RouterLink, IngredientPicker],
+    imports: [FormField, RouterLink, IngredientPicker, ConfirmDialog],
     templateUrl: './create-recipe.html',
     styleUrl: './create-recipe.css',
 })
@@ -81,9 +82,10 @@ export class CreateRecipe implements OnDestroy {
     protected readonly photoPreview = signal<string | null>(null);
     protected readonly photoError = signal<string | null>(null);
 
-    // čuvanje recepta
+    //cuvanje recepta
     protected readonly saving = signal(false);
     protected readonly saveError = signal<string | null>(null);
+    protected readonly showSaveDialog = signal(false);
 
     constructor() {
         if (this.recipeId) {
@@ -137,10 +139,18 @@ export class CreateRecipe implements OnDestroy {
             return;
         }
 
-        if (this.recipeId && !confirm('Da li želiš da sačuvaš izmene recepta?')) {
+        // pri izmeni se prvo traži potvrda, a čuva se tek u save()
+        if (this.recipeId) {
+            this.showSaveDialog.set(true);
             return;
         }
 
+        this.save();
+    }
+
+    protected save(): void {
+        this.showSaveDialog.set(false);
+        const photo = this.photo();
         const values = this.model();
         const recipe: CreateRecipeData = {
             name: values.name.trim(),

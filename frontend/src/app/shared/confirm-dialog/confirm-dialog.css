@@ -1,0 +1,63 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 1000;
+}
+
+.dialog {
+    width: 100%;
+    max-width: 440px;
+    padding: 28px;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.dialog h2 {
+    margin: 0 0 10px;
+    color: #24382c;
+    font-size: 22px;
+}
+
+.dialog p {
+    margin: 0;
+    color: #555;
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.cancel-btn,
+.confirm-btn {
+    padding: 11px 18px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancel-btn {
+    border: 1px solid #ccc;
+    background: white;
+    color: #555;
+}
+
+.confirm-btn {
+    border: none;
+    background: #346447;
+    color: white;
+}
+
+.confirm-btn.danger {
+    background: #c0564b;
+}

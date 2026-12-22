@@ -134,4 +134,8 @@
         </form>
         }
     </div>
+    @if (showSaveDialog()) {
+    <app-confirm-dialog heading="Čuvanje izmena" message="Da li želiš da sačuvaš izmene recepta?" confirmText="Sačuvaj"
+        (confirmed)="save()" (cancelled)="showSaveDialog.set(false)" />
+    }
 </div>
