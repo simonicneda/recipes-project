@@ -4,9 +4,17 @@ Content-Type: application/json
 {
   "reason": "Recept sadrži neprikladan sadržaj.",
   "reporterId": 1,
-  "contentType": "RECIPE",
-  "contentId": 2
+  "contentType": "COMMENT",
+  "contentId": 1
 }
 
-### Povlacenje prijave
-PATCH http://localhost:8080/api/reports/1/withdraw?reporterId=1
+### odobravanje prijave
+PATCH http://localhost:8080/api/reports/1/accept
+
+### odbijanje prijave
+PATCH http://localhost:8080/api/reports/2/reject
+Content-Type: application/json
+
+{
+  "rejectionReason": "Prijavljeni sadržaj ne krši pravila platforme."
+}

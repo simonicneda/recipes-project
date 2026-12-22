@@ -34,6 +34,29 @@ public class Report {
     @Enumerated(EnumType.STRING)
     private PhotoType photoType;
 
+    @Column(columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setStatus(ReportStatus status) {
+        this.status = status;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
+    }
+
     public Report() {}
 
     @PrePersist
