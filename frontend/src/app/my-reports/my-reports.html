@@ -69,6 +69,13 @@
                         <span class="detail-label">Razlog prijave</span>
                         <p>{{ report.reason }}</p>
                     </div>
+                    @if (report.status === 'NEW') {
+                        <button
+                            class="withdraw-button"
+                            (click)="withdrawReport(report.id)">
+                            Povuci prijavu
+                        </button>
+                    }
 
                 </div>
             }

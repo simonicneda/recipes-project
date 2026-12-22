@@ -26,7 +26,8 @@ export class MyReports {
   private loadReports(): void {
     const session=this.authService.session();
     if(!session){
-      this.errorMessage.set("Morate biti ulogovani");        this.isLoading.set(false);
+      this.errorMessage.set("Morate biti ulogovani");        
+      this.isLoading.set(false);
       return;
     }
 
@@ -39,6 +40,27 @@ export class MyReports {
         this.errorMessage.set("Greska pri ucitavanju");
         this.isLoading.set(false);
       }
+    });
+  }
+
+  protected withdrawReport(reportId: number): void {
+    const session = this.authService.session();
+    if (!session) {
+        this.errorMessage.set('Morate biti ulogovani.');
+        return;
+    }
+
+    this.reportService.withdrawReport(reportId, session.id).subscribe({
+        next: () => {
+            this.reports.update(reports =>
+              reports.map(report =>report.id === reportId ? { ...report, status: 'WITHDRAWN' } : report)
+            );
+        },
+        error: (error) => {
+            this.errorMessage.set(
+                error.error || 'Greška pri povlačenju prijave.'
+            );
+        }
     });
   }
 

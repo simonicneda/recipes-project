@@ -16,4 +16,13 @@ export class ReportService{
         return this.http.get<ReportDTO[]>(this.apiurl+'/my',{params:{"reporterId":reporterId}});
     }
 
+    withdrawReport(reportId: number, reporterId: number): Observable<string> {
+    return this.http.patch(this.apiurl+'/'+reportId+'/withdraw',null,
+        {
+            params: { reporterId: reporterId },
+            responseType: 'text'
+        }
+    );
+}
+
 }
