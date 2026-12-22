@@ -5,6 +5,7 @@ import com.recipes.backend.dto.CreateReportDTO;
 import com.recipes.backend.dto.RejectReportDTO;
 import com.recipes.backend.dto.ReportDTO;
 import com.recipes.backend.event.ReportCreatedEvent;
+import com.recipes.backend.event.ReportDecisionEvent;
 import com.recipes.backend.repository.*;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class ReportService {
     private final ApplicationEventPublisher eventPublisher;
     private final RecipeRatingRepository recipeRatingRepository;
 
+
     public ReportService(ReportRepository reportRepository, UserRepository userRepository, RecipeRepository recipeRepository, RecipePhotoRepository recipePhotoRepository, CommentRepository commentRepository, ApplicationEventPublisher eventPublisher, RecipeRatingRepository recipeRatingRepository){
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
@@ -31,7 +33,7 @@ public class ReportService {
         this.eventPublisher = eventPublisher;
         this.recipeRatingRepository = recipeRatingRepository;
     }
-
+    @Transactional
     public Report createReport(CreateReportDTO dto){
         if(dto.getReason()==null || dto.getReason().trim().isEmpty()){
             throw new IllegalArgumentException("Razlog prijave je obavezan");
@@ -123,16 +125,9 @@ public class ReportService {
     @Transactional
     public void rejectReport(Long reportId, RejectReportDTO dto){
         Report report=reportRepository.findById(reportId).orElseThrow(()->new RuntimeException("Prijava ne postoji."));
+        report.reject(dto.getRejectionReason());
 
-        if(report.getStatus()!=ReportStatus.NEW){
-            throw new IllegalStateException("Prijava je vec obradjena.");
-        }
-        if(dto.getRejectionReason()==null||dto.getRejectionReason().trim().isEmpty()){
-            throw new IllegalArgumentException("Razlog odbijanja je obavezan.");
-        }
-
-        report.setRejectionReason(dto.getRejectionReason().trim());
-        report.setStatus(ReportStatus.REJECTED);
+        eventPublisher.publishEvent(new ReportDecisionEvent(report.getId(),report.getReporter().getId(),report.getStatus(),report.getRejectionReason()));
     }
 
     private void removeReportedContent(Report report){
@@ -162,12 +157,9 @@ public class ReportService {
     @Transactional
     public void acceptReport(Long reportId) {
         Report report=reportRepository.findById(reportId).orElseThrow(()->new RuntimeException("Prijava ne postoji"));
-        if(report.getStatus()!=ReportStatus.NEW){
-            throw new IllegalStateException("Prijava je vec obradjena.");
-
-        }
-
+        report.accept();
         removeReportedContent(report);
-        report.setStatus(ReportStatus.ACCEPTED);
+
+        eventPublisher.publishEvent(new ReportDecisionEvent(report.getId(),report.getReporter().getId(),report.getStatus(),null));
     }
 }
