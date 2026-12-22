@@ -4,6 +4,7 @@ import com.recipes.backend.domain.Notification;
 import com.recipes.backend.dto.NotificationDTO;
 import com.recipes.backend.repository.NotificationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ public class NotificationService {
         this.notificationRepository = notificationRepository;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public NotificationDTO createNotification(
             String recipient, String message) {
 

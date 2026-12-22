@@ -122,4 +122,24 @@ public class Report {
         }
         this.status=ReportStatus.WITHDRAWN;
     }
+
+    public void accept() {
+        if (this.status != ReportStatus.NEW) {
+            throw new IllegalStateException("Prijava je vec obradjena.");
+        }
+        this.status = ReportStatus.ACCEPTED;
+    }
+
+    public void reject(String rejectionReason) {
+        if (this.status != ReportStatus.NEW) {
+            throw new IllegalStateException("Prijava je vec obradjena.");
+        }
+
+        if (rejectionReason == null || rejectionReason.isBlank()) {
+            throw new IllegalArgumentException("Razlog odbijanja je obavezan.");
+        }
+
+        this.rejectionReason = rejectionReason.trim();
+        this.status = ReportStatus.REJECTED;
+    }
 }
