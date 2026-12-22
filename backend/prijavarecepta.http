@@ -4,8 +4,8 @@ Content-Type: application/json
 {
   "reason": "Recept sadrži neprikladan sadržaj.",
   "reporterId": 1,
-  "contentType": "COMMENT",
-  "contentId": 1
+  "contentType": "RECIPE",
+  "contentId": 2
 }
 
 ### Povlacenje prijave
