@@ -19,6 +19,7 @@ export interface RecipeIngredientDetails {
   name: string;
   type: IngredientType;
   quantity: number | null;
+  allergenIds: number[];
   unit: string | null;
 }
 export interface RecipeOrigin {
@@ -29,6 +30,9 @@ export interface RecipeOrigin {
 // sve što ima kartica recepta, plus podaci za stranicu recepta
 export interface RecipeDetails extends Recipe {
   authorId: number;
+  mealTypeId: number;
+  dishTypeId: number;
+  dietTypeId: number;
   ingredients: RecipeIngredientDetails[];
   additionalPhotos: string[];
   videoUrl: string | null;

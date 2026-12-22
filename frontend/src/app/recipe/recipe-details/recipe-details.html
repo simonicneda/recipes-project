@@ -23,6 +23,9 @@
                     <span>Broj porcija: {{ recipe.servings }}</span>
                     <span>★ {{ recipe.averageRating | number:'1.1-1' }} ({{ recipe.ratingCount }})</span>
                 </div>
+                @if (isAuthor()) {
+                <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'edit']">Izmeni recept</a>
+                }
             </div>
         </div>
 

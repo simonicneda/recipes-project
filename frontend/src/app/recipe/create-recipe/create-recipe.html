@@ -1,8 +1,10 @@
 <div class="create-container">
     <div class="create-card">
-        <h2>Novi recept</h2>
+        <h2>{{ recipeId ? 'Izmena recepta' : 'Novi recept' }}</h2>
 
-        @if (types.isLoading()) {
+        @if (loadError()) {
+        <p class="error load-error">{{ loadError() }}</p>
+        } @else if (types.isLoading()) {
         <p>Učitavanje tipova...</p>
         } @else if (types.error()) {
         <p class="error">Tipove nije moguće učitati. Proveri da li je bekend pokrenut.</p>
@@ -95,6 +97,8 @@
                 }
                 @if (photoPreview()) {
                 <img class="photo-preview" [src]="photoPreview()" alt="Pregled glavne fotografije" />
+                } @else if (existingPhoto(); as existing) {
+                <img class="photo-preview" [src]="imageUrl(existing)" alt="Trenutna glavna fotografija" />
                 }
             </div>
             <div class="ingredients">
@@ -118,13 +122,14 @@
 
             @if (saveError()) {
             <p class="error save-error">{{ saveError() }}</p>
+
             }
 
             <div class="actions">
                 <button class="save-btn" type="submit" [disabled]="saving()">
                     {{ saving() ? 'Čuvanje...' : 'Sačuvaj' }}
                 </button>
-                <a class="cancel-btn" routerLink="/profile">Odustani</a>
+                <a class="cancel-btn" [routerLink]="recipeId ? ['/recipes', recipeId] : ['/profile']">Odustani</a>
             </div>
         </form>
         }

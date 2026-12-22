@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import { FormField, form, min, pattern, required, validate } from '@angular/forms/signals';
 import { RecipeTypeService } from '../recipe-type.service';
 import { RecipeTypeCategory } from '../recipe-type.model';
@@ -7,6 +8,8 @@ import { RecipeService } from '../recipes.service';
 import { RecipeIngredient } from '../../ingredient/recipe-ingredient';
 import { IngredientPicker } from '../../shared/ingredient-picker/ingredient-picker';
 import { IngredientService } from '../../ingredient/ingredient.service';
+import { AuthService } from '../../auth/auth.service';
+import { CreateRecipe as CreateRecipeData, Recipe, RecipeDetails } from '../recipe.model';
 
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -22,6 +25,13 @@ export class CreateRecipe implements OnDestroy {
     private readonly recipeService = inject(RecipeService);
     private readonly ingredientService = inject(IngredientService);
     private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
+    private readonly authService = inject(AuthService);
+
+    // id iz adrese /recipes/5/edit, a kod novog recepta ga nema
+    protected readonly recipeId = Number(this.route.snapshot.paramMap.get('id')) || null;
+    protected readonly existingPhoto = signal<string | null>(null);
+    protected readonly loadError = signal<string | null>(null);
 
     private readonly model = signal({
         name: '',
@@ -75,6 +85,16 @@ export class CreateRecipe implements OnDestroy {
     protected readonly saving = signal(false);
     protected readonly saveError = signal<string | null>(null);
 
+    constructor() {
+        if (this.recipeId) {
+            this.loadRecipe(this.recipeId);
+        }
+    }
+
+    protected imageUrl(path: string): string {
+        return this.recipeService.imageUrl(path);
+    }
+
     protected onPhotoSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
         const file = input.files?.[0];
@@ -107,20 +127,22 @@ export class CreateRecipe implements OnDestroy {
         // prikazuje poruke i pored polja koja korisnik nije ni otvorio
         this.form().markAsTouched();
 
-        if (!this.photo() && !this.photoError()) {
+        // pri izmeni fotografija nije obavezna, ostaje stara
+        if (!this.recipeId && !this.photo() && !this.photoError()) {
             this.photoError.set('Glavna fotografija je obavezna.');
         }
 
         const photo = this.photo();
-        if (!this.form().valid() || !photo || this.saving()) {
+        if (!this.form().valid() || (!photo && !this.recipeId) || this.saving()) {
+            return;
+        }
+
+        if (this.recipeId && !confirm('Da li želiš da sačuvaš izmene recepta?')) {
             return;
         }
 
         const values = this.model();
-        this.saving.set(true);
-        this.saveError.set(null);
-
-        this.recipeService.createRecipe({
+        const recipe: CreateRecipeData = {
             name: values.name.trim(),
             mealTypeId: Number(values.mealTypeId),
             dishTypeId: Number(values.dishTypeId),
@@ -133,8 +155,18 @@ export class CreateRecipe implements OnDestroy {
                 quantity: item.quantity,
                 unit: item.unit,
             })),
-        }, photo).subscribe({
-            next: () => this.router.navigate(['/profile']),
+        };
+
+        this.saving.set(true);
+        this.saveError.set(null);
+
+        const request: Observable<Recipe> = this.recipeId
+            ? this.recipeService.updateRecipe(this.recipeId, recipe, photo)
+            : this.recipeService.createRecipe(recipe, photo!);
+
+        request.subscribe({
+            // posle izmene se otvaraju detalji, pa se odmah vide novi podaci
+            next: () => this.router.navigate(this.recipeId ? ['/recipes', this.recipeId] : ['/profile']),
             error: () => {
                 this.saving.set(false);
                 this.saveError.set('Recept nije sačuvan. Proveri podatke i pokušaj ponovo.');
@@ -144,6 +176,49 @@ export class CreateRecipe implements OnDestroy {
 
     ngOnDestroy(): void {
         this.clearPhoto();
+    }
+
+    private loadRecipe(id: number): void {
+        this.recipeService.getRecipe(id).subscribe({
+            next: (recipe) => {
+                // recept menja samo autor, bek to proverava i vraća 403
+                if (recipe.authorId !== this.authService.session()?.id) {
+                    this.loadError.set('Možeš da menjaš samo svoje recepte.');
+                    return;
+                }
+                this.fillForm(recipe);
+            },
+            error: () => this.loadError.set('Recept nije moguće učitati.'),
+        });
+    }
+
+    // forma se popunjava postojećim podacima recepta
+    private fillForm(recipe: RecipeDetails): void {
+        this.model.set({
+            name: recipe.name,
+            // select radi sa tekstom, zato String
+            mealTypeId: String(recipe.mealTypeId),
+            dishTypeId: String(recipe.dishTypeId),
+            dietTypeId: String(recipe.dietTypeId),
+            servings: recipe.servings,
+            preparationTime: recipe.preparationTime,
+        });
+
+        // namirnice se pretvaraju u oblik koji koristi birač namirnica
+        this.ingredients.set(recipe.ingredients.map((item) => ({
+            ingredient: {
+                id: item.ingredientId,
+                name: item.name,
+                category: '',
+                unit: item.unit ?? 'GRAM',
+                type: item.type,
+                allergenIds: item.allergenIds,
+            },
+            quantity: item.quantity ?? undefined,
+            unit: item.unit ?? 'GRAM',
+        })));
+
+        this.existingPhoto.set(recipe.mainPhoto);
     }
 
     private clearPhoto(): void {

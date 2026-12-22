@@ -18,6 +18,15 @@ export class RecipeService {
     formData.append('photo', photo);
     return this.http.post<Recipe>(this.apiUrl, formData);
   }
+  // fotografija nije obavezna, ako je nema ostaje stara
+  updateRecipe(id: number, recipe: CreateRecipe, photo: File | null): Observable<RecipeDetails> {
+    const formData = new FormData();
+    formData.append('recipe', new Blob([JSON.stringify(recipe)], { type: 'application/json' }));
+    if (photo) {
+      formData.append('photo', photo);
+    }
+    return this.http.put<RecipeDetails>(`${this.apiUrl}/${id}`, formData);
+  }
 
   // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
   getRecipe(id: number): Observable<RecipeDetails> {
