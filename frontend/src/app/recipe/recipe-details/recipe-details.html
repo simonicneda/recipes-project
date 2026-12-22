@@ -26,7 +26,7 @@
                 @if (isAuthor()) {
                 <div class="author-actions">
                     <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'edit']">Izmeni recept</a>
-                    <button class="delete-btn" type="button" (click)="deleteRecipe(recipe)">Obriši recept</button>
+                    <button class="delete-btn" type="button" (click)="showDeleteDialog.set(true)">Obriši recept</button>
                 </div>
                 }
             </div>
@@ -63,6 +63,13 @@
             </section>
         </div>
     </article>
+
+    @if (showDeleteDialog()) {
+    <app-confirm-dialog heading="Brisanje recepta"
+        [message]="'Da li želiš da obrišeš recept „' + recipe.name + '“? Ovo ne može da se poništi.'"
+        confirmText=" Obriši" [danger]="true" (confirmed)="deleteRecipe(recipe)"
+        (cancelled)="showDeleteDialog.set(false)" />
+    }
     } @else {
     <p class="message">Učitavanje...</p>
     }
