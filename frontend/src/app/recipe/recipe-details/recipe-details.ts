@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IngredientType } from '../../ingredient/ingredient.model';
 import { unitLabel } from '../../ingredient/measurement-unit';
 import { RecipeDetails } from '../recipe.model';
@@ -18,6 +18,7 @@ export class RecipeDetailsPage implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly recipeService = inject(RecipeService);
     private readonly authService = inject(AuthService);
+    private readonly router = inject(Router);
     protected readonly recipe = signal<RecipeDetails | null>(null);
     protected readonly errorMessage = signal('');
     // dugme za izmenu vidi samo autor recepta
@@ -29,6 +30,17 @@ export class RecipeDetailsPage implements OnInit {
 
     ngOnInit(): void {
         this.route.paramMap.subscribe((params) => this.loadRecipe(Number(params.get('id'))));
+    }
+    protected deleteRecipe(recipe: RecipeDetails): void {
+        if (!confirm(`Da li želiš da obrišeš recept "${recipe.name}"? Ovo ne može da se poništi.`)) {
+            return;
+        }
+
+        this.recipeService.deleteRecipe(recipe.id).subscribe({
+            //na profilu se lista ponovo ucitava, pa obrisanog recepta vise nema
+            next: () => this.router.navigate(['/profile']),
+            error: () => this.errorMessage.set('Recept nije obrisan. Pokušaj ponovo.'),
+        });
     }
 
     protected imageUrl(path: string): string {

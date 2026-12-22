@@ -113,7 +113,6 @@
 
 .edit-btn {
     display: inline-block;
-    margin-top: 6px;
     padding: 8px 16px;
     border: 1px solid #6c8b55;
     border-radius: 6px;
@@ -123,6 +122,26 @@
 
 .edit-btn:hover {
     background: #eef2e9;
+}
+
+.author-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.delete-btn {
+    padding: 8px 16px;
+    border: 1px solid #c0564b;
+    border-radius: 6px;
+    background: white;
+    color: #c0564b;
+    font: inherit;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: #faeae7;
 }
 
 /* na telefonu slika ide iznad naziva */
