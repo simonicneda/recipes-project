@@ -27,7 +27,9 @@ export class RecipeService {
     }
     return this.http.put<RecipeDetails>(`${this.apiUrl}/${id}`, formData);
   }
-
+  deleteRecipe(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
   // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
   getRecipe(id: number): Observable<RecipeDetails> {
     return this.http.get<RecipeDetails>(`${this.apiUrl}/${id}`);

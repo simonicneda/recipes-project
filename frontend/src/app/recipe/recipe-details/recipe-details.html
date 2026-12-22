@@ -24,7 +24,10 @@
                     <span>★ {{ recipe.averageRating | number:'1.1-1' }} ({{ recipe.ratingCount }})</span>
                 </div>
                 @if (isAuthor()) {
-                <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'edit']">Izmeni recept</a>
+                <div class="author-actions">
+                    <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'edit']">Izmeni recept</a>
+                    <button class="delete-btn" type="button" (click)="deleteRecipe(recipe)">Obriši recept</button>
+                </div>
                 }
             </div>
         </div>
