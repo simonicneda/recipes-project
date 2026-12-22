@@ -2,6 +2,7 @@ package com.recipes.backend.service;
 
 import com.recipes.backend.domain.*;
 import com.recipes.backend.dto.CreateReportDTO;
+import com.recipes.backend.dto.RejectReportDTO;
 import com.recipes.backend.dto.ReportDTO;
 import com.recipes.backend.event.ReportCreatedEvent;
 import com.recipes.backend.repository.*;
@@ -19,14 +20,16 @@ public class ReportService {
     private final RecipePhotoRepository recipePhotoRepository;
     private final CommentRepository commentRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final RecipeRatingRepository recipeRatingRepository;
 
-    public ReportService(ReportRepository reportRepository,UserRepository userRepository,RecipeRepository recipeRepository,RecipePhotoRepository recipePhotoRepository,CommentRepository commentRepository,ApplicationEventPublisher eventPublisher){
+    public ReportService(ReportRepository reportRepository, UserRepository userRepository, RecipeRepository recipeRepository, RecipePhotoRepository recipePhotoRepository, CommentRepository commentRepository, ApplicationEventPublisher eventPublisher, RecipeRatingRepository recipeRatingRepository){
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.recipeRepository = recipeRepository;
         this.recipePhotoRepository = recipePhotoRepository;
         this.commentRepository=commentRepository;
         this.eventPublisher = eventPublisher;
+        this.recipeRatingRepository = recipeRatingRepository;
     }
 
     public Report createReport(CreateReportDTO dto){
@@ -115,5 +118,56 @@ public class ReportService {
         Report report = reportRepository.findByIdAndStatusNot(reportId, ReportStatus.WITHDRAWN)
                 .orElseThrow(() -> new RuntimeException("Prijava ne postoji."));
         return new ReportDTO(report);
+    }
+
+    @Transactional
+    public void rejectReport(Long reportId, RejectReportDTO dto){
+        Report report=reportRepository.findById(reportId).orElseThrow(()->new RuntimeException("Prijava ne postoji."));
+
+        if(report.getStatus()!=ReportStatus.NEW){
+            throw new IllegalStateException("Prijava je vec obradjena.");
+        }
+        if(dto.getRejectionReason()==null||dto.getRejectionReason().trim().isEmpty()){
+            throw new IllegalArgumentException("Razlog odbijanja je obavezan.");
+        }
+
+        report.setRejectionReason(dto.getRejectionReason().trim());
+        report.setStatus(ReportStatus.REJECTED);
+    }
+
+    private void removeReportedContent(Report report){
+        switch (report.getContentType()){
+            case RECIPE :
+                Long recipeId=report.getContentId();
+                commentRepository.deleteByRecipeId(recipeId);
+                recipeRatingRepository.deleteByRecipeId(recipeId);
+                recipeRepository.removeOriginalLink(recipeId);
+                recipeRepository.deleteById(recipeId);
+                break;
+            case PHOTO:
+                if (report.getPhotoType()==PhotoType.MAIN) {
+                    Recipe recipe = recipeRepository.findById(report.getContentId())
+                            .orElseThrow(() -> new RuntimeException("Recept ne postoji."));
+                    recipe.setMainPhoto(null);
+                }else if (report.getPhotoType()==PhotoType.ADDITIONAL) {
+                    recipePhotoRepository.deleteById(report.getContentId());
+                }
+                break;
+            case COMMENT:
+                commentRepository.deleteById(report.getContentId());
+                break;
+        }
+    }
+
+    @Transactional
+    public void acceptReport(Long reportId) {
+        Report report=reportRepository.findById(reportId).orElseThrow(()->new RuntimeException("Prijava ne postoji"));
+        if(report.getStatus()!=ReportStatus.NEW){
+            throw new IllegalStateException("Prijava je vec obradjena.");
+
+        }
+
+        removeReportedContent(report);
+        report.setStatus(ReportStatus.ACCEPTED);
     }
 }

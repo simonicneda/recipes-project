@@ -2,6 +2,7 @@ package com.recipes.backend.controller;
 
 import com.recipes.backend.domain.Report;
 import com.recipes.backend.dto.CreateReportDTO;
+import com.recipes.backend.dto.RejectReportDTO;
 import com.recipes.backend.dto.ReportDTO;
 import com.recipes.backend.service.ReportService;
 import org.springframework.http.HttpStatus;
@@ -70,6 +71,36 @@ public class ReportController {
 
         } catch (RuntimeException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PatchMapping("/{reportId}/reject")
+    public ResponseEntity<String> rejectReport(@PathVariable Long reportId, @RequestBody RejectReportDTO dto) {
+        try {
+            reportService.rejectReport(reportId, dto);
+            return new ResponseEntity<String>("Prijava je odbijena.",HttpStatus.OK);
+
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<String>(e.getMessage(),HttpStatus.BAD_REQUEST);
+
+        } catch (IllegalStateException e) {
+            return new ResponseEntity<String>(e.getMessage(),HttpStatus.CONFLICT);
+
+        } catch (RuntimeException e) {
+            return new ResponseEntity<String>(e.getMessage(),HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PatchMapping("/{reportId}/accept")
+    public ResponseEntity<String> acceptReport(@PathVariable Long reportId) {
+        try {
+            reportService.acceptReport(reportId);
+            return new ResponseEntity<String>("Prijava je prihvacena.",HttpStatus.OK);
+
+        } catch (IllegalStateException e) {
+            return new ResponseEntity<String>(e.getMessage(),HttpStatus.CONFLICT);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<String>(e.getMessage(),HttpStatus.NOT_FOUND);
         }
     }
 
