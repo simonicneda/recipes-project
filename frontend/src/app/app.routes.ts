@@ -60,5 +60,12 @@ export const routes: Routes = [
     canActivate:[authGuard],
     loadComponent:()=>import('./my-reports/my-reports').then(m=>m.MyReports),
   },
+  {
+    path: 'category-proposals',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./category-proposals/category-proposal')
+        .then(m => m.CategoryProposals),
+  },
   { path: '**', redirectTo: '' }
 ];

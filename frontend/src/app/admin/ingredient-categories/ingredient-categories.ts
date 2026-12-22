@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 interface IngredientCategory {
   id: number;
   name: string;
@@ -8,7 +9,7 @@ interface IngredientCategory {
 @Component({
   selector: 'app-ingredient-categories',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './ingredient-categories.html',
   styleUrl: './ingredient-categories.css',
 })
@@ -24,16 +25,8 @@ export class IngredientCategories {
     { id: 8, name: 'Orašasti plodovi' },
   ];
   private nextId = 9;
-  
-  readonly proposal = 'Mahunarke';
-  proposalSelected = false;
-  proposalAccepted = false;
 
-  useProposal(): void {
-    this.resetForm();
-    this.name = this.proposal;
-    this.proposalSelected = true;
-  }
+
   name = '';
   editingCategory: IngredientCategory | null = null;
   error = '';
@@ -106,10 +99,8 @@ export class IngredientCategories {
       this.nextId++;
       this.categories.push(savedCategory);
     }
-    
-    if (this.proposalSelected) {
-      this.proposalAccepted = true;
-    }
+
+
     this.search = '';
     const savedIndex = this.filteredCategories.indexOf(savedCategory);
     this.page = Math.floor(savedIndex / this.pageSize) + 1;
@@ -117,7 +108,6 @@ export class IngredientCategories {
   }
 
   resetForm(): void {
-    this.proposalSelected = false;
     this.name = '';
     this.editingCategory = null;
     this.error = '';

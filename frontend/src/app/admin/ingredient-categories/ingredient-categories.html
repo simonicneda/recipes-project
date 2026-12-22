@@ -2,10 +2,11 @@
   <h1>Kategorije namirnica</h1>
   <a routerLink="/admin">Nazad na administraciju</a>
 
-  @if (!proposalAccepted) {
-    <p>Probni predlog za sočivo: <strong>{{ proposal }}</strong></p>
-    <button type="button" (click)="useProposal()">Iskoristi predlog</button>
-  }
+  <p>
+    <a routerLink="/category-proposals">
+      Pregledaj predloge korisnika
+    </a>
+  </p>
 
   <form class="category-form" (ngSubmit)="saveCategory()">
     <label for="category-name">Naziv kategorije</label>
@@ -20,15 +21,13 @@
 
     <button type="submit">
       @if (editingCategory) {
-        Sačuvaj izmenu
-      } @else if (proposalSelected) {
-        Dodaj iz predloga
+      Sačuvaj izmenu
       } @else {
-        Dodaj kategoriju
+      Dodaj kategoriju
       }
     </button>
 
-    @if (editingCategory || proposalSelected) {
+    @if (editingCategory) {
       <button type="button" (click)="resetForm()">Otkaži</button>
     }
   </form>

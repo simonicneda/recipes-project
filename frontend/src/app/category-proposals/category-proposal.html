@@ -1,0 +1,298 @@
+<section class="proposals-page">
+
+  <div class="page-header">
+    <h1>Predlozi kategorija</h1>
+
+    <button
+      type="button"
+      class="primary"
+      (click)="loadProposals()"
+      [disabled]="loading() || saving()">
+      Osveži
+    </button>
+  </div>
+
+  @if (error()) {
+  <p class="error-message" role="alert">
+    {{ error() }}
+  </p>
+  }
+
+  @if (success()) {
+  <p class="success-message" role="status">
+    {{ success() }}
+  </p>
+  }
+
+  @if (!isAdmin) {
+
+  <div class="form-card">
+
+    <h2>Predložite novu kategoriju</h2>
+
+    <p class="description">
+      Ukoliko postojeće kategorije ne odgovaraju vašoj
+      namirnici, možete predložiti novu kategoriju.
+    </p>
+
+    <form (ngSubmit)="submitProposal()">
+
+      <label for="ingredientName">
+        Naziv namirnice *
+      </label>
+
+      <input
+        id="ingredientName"
+        name="ingredientName"
+        [(ngModel)]="ingredientName"
+        placeholder="Npr. Sočivo"
+        maxlength="255"
+        required>
+
+      <label for="proposedName">
+        Predloženi naziv kategorije *
+      </label>
+
+      <input
+        id="proposedName"
+        name="proposedName"
+        [(ngModel)]="proposedName"
+        placeholder="Npr. Mahunarke"
+        maxlength="255"
+        required>
+
+      <label for="explanation">
+        Objašnjenje (opciono)
+      </label>
+
+      <textarea
+        id="explanation"
+        name="explanation"
+        [(ngModel)]="explanation"
+        placeholder="Objasnite zašto je potrebna nova kategorija..."
+        maxlength="1000"
+        rows="4">
+        </textarea>
+
+      <button
+        type="submit"
+        class="primary"
+        [disabled]="saving() || loading()">
+
+        {{ saving() ? 'Slanje...' : 'Pošalji predlog' }}
+
+      </button>
+
+    </form>
+  </div>
+  }
+
+  <div class="list-card">
+
+    <h2>
+      {{ isAdmin ? 'Svi predlozi' : 'Moji predlozi' }}
+    </h2>
+
+    <div class="toolbar">
+
+      <input
+        type="search"
+        placeholder="Pretraži predloge..."
+        aria-label="Pretraži predloge"
+        [ngModel]="search"
+        (ngModelChange)="changeSearch($event)">
+
+      <button
+        type="button"
+        class="secondary"
+        (click)="changeSort()">
+
+        Datum {{ ascending ? '↑' : '↓' }}
+
+      </button>
+
+    </div>
+
+    @if (loading()) {
+
+    <p class="empty">Učitavanje predloga...</p>
+
+    } @else if (filteredProposals.length === 0) {
+
+    <p class="empty">
+      {{ search ? 'Nema rezultata pretrage.' : 'Nema predloga.' }}
+    </p>
+
+    } @else {
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>Namirnica</th>
+          <th>Kategorija</th>
+          <th>Objašnjenje</th>
+
+          @if (isAdmin) {
+          <th>Korisnik</th>
+          }
+
+          <th>Datum</th>
+          <th>Status</th>
+
+          @if (isAdmin) {
+          <th>Akcije</th>
+          }
+        </tr>
+        </thead>
+
+        <tbody>
+
+        @for (proposal of visibleProposals; track proposal.id) {
+
+        <tr>
+
+          <td>{{ proposal.ingredientName }}</td>
+
+          <td>{{ proposal.proposedName }}</td>
+
+          <td>{{ proposal.explanation || '—' }}</td>
+
+          @if (isAdmin) {
+          <td>{{ proposal.author }}</td>
+          }
+
+          <td>
+            {{ proposal.createdAt | date:'dd.MM.yyyy. HH:mm' }}
+          </td>
+
+          <td>
+
+                  <span
+                    class="status"
+                    [class.pending]="proposal.status === 'PENDING'"
+                    [class.accepted]="proposal.status === 'ACCEPTED'"
+                    [class.rejected]="proposal.status === 'REJECTED'"
+                    [class.alternative]="proposal.status === 'ALTERNATIVE'">
+
+                    {{ getStatusLabel(proposal.status) }}
+
+                  </span>
+
+            @if (proposal.alternativeCategory) {
+            <p class="alternative-text">
+              {{ proposal.alternativeCategory }}
+            </p>
+            }
+
+          </td>
+
+          @if (isAdmin) {
+
+          <td>
+
+            @if (proposal.status === 'PENDING') {
+
+            <div class="actions">
+
+              <button
+                type="button"
+                class="primary"
+                [disabled]="saving()"
+                (click)="acceptProposal(proposal.id)">
+                Prihvati
+              </button>
+
+              <button
+                type="button"
+                class="danger"
+                [disabled]="saving()"
+                (click)="rejectProposal(proposal.id)">
+                Odbij
+              </button>
+
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="saving()"
+                (click)="openAlternative(proposal.id)">
+                Druga kategorija
+              </button>
+
+            </div>
+
+            @if (selectedProposalId === proposal.id) {
+
+            <div class="alternative-form">
+
+              <input
+                [(ngModel)]="alternativeCategory"
+                placeholder="Nova kategorija"
+                aria-label="Alternativna kategorija"
+                maxlength="255">
+
+              <button
+                type="button"
+                class="primary"
+                [disabled]="saving()"
+                (click)="submitAlternative(proposal)">
+                Pošalji
+              </button>
+
+              <button
+                type="button"
+                class="secondary"
+                [disabled]="saving()"
+                (click)="cancelAlternative()">
+                Otkaži
+              </button>
+
+            </div>
+            }
+
+            } @else {
+            <span class="processed">Obrađeno</span>
+            }
+
+          </td>
+          }
+
+        </tr>
+
+        }
+
+        </tbody>
+
+      </table>
+    </div>
+
+    @if (totalPages > 1) {
+
+    <div class="pagination">
+
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="page === 1"
+        (click)="previousPage()">
+        Prethodna
+      </button>
+
+      <span>{{ page }} / {{ totalPages }}</span>
+
+      <button
+        type="button"
+        class="secondary"
+        [disabled]="page >= totalPages"
+        (click)="nextPage()">
+        Sledeća
+      </button>
+
+    </div>
+    }
+    }
+  </div>
+
+</section>
