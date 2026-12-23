@@ -144,6 +144,39 @@
     background: #faeae7;
 }
 
+.origin {
+    margin: 0 0 14px;
+    color: #555;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.gallery img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.video-link {
+    color: #587442;
+}
+
+.story p {
+    margin: 0;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f7faf4;
+    color: #444;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
 /* na telefonu slika ide iznad naziva */
 @media (max-width: 650px) {
     .details-header {

@@ -23,6 +23,10 @@ export class RecipeDetailsPage implements OnInit {
     protected readonly recipe = signal<RecipeDetails | null>(null);
     protected readonly errorMessage = signal('');
     protected readonly showDeleteDialog = signal(false);
+    protected readonly originText = computed(() => {
+        const origin = this.recipe()?.origin;
+        return origin ? [origin.country, origin.region, origin.city].filter(Boolean).join(', ') : '';
+    });
     // dugme za izmenu vidi samo autor recepta
     protected readonly isAuthor = computed(
         () => this.recipe()?.authorId === this.authService.session()?.id,

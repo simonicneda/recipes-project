@@ -23,6 +23,9 @@
                     <span>Broj porcija: {{ recipe.servings }}</span>
                     <span>★ {{ recipe.averageRating | number:'1.1-1' }} ({{ recipe.ratingCount }})</span>
                 </div>
+                @if (originText()) {
+                <p class="origin">Poreklo: {{ originText() }}</p>
+                }
                 @if (isAuthor()) {
                 <div class="author-actions">
                     <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'edit']">Izmeni recept</a>
@@ -61,13 +64,39 @@
                     }
                 </ul>
             </section>
+
+            @if (recipe.additionalPhotos.length) {
+            <section>
+                <h2>Fotografije</h2>
+                <div class="gallery">
+                    @for (path of recipe.additionalPhotos; track path) {
+                    <img [src]="imageUrl(path)" [alt]="recipe.name" />
+                    }
+                </div>
+            </section>
+            }
+
+            @if (recipe.videoUrl) {
+            <section>
+                <h2>Video</h2>
+                <a class="video-link" [href]="recipe.videoUrl" target="_blank" rel="noopener">Pogledaj video
+                    pripreme</a>
+            </section>
+            }
+
+            @if (recipe.story) {
+            <section class="story">
+                <h2>Priča o receptu</h2>
+                <p>{{ recipe.story }}</p>
+            </section>
+            }
         </div>
     </article>
 
     @if (showDeleteDialog()) {
     <app-confirm-dialog heading="Brisanje recepta"
         [message]="'Da li želiš da obrišeš recept „' + recipe.name + '“? Ovo ne može da se poništi.'"
-        confirmText=" Obriši" [danger]="true" (confirmed)="deleteRecipe(recipe)"
+        confirmText="Obriši" [danger]="true" (confirmed)="deleteRecipe(recipe)"
         (cancelled)="showDeleteDialog.set(false)" />
     }
     } @else {

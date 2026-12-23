@@ -80,7 +80,8 @@ public class RecipeService {
     }
 
     @Transactional
-    public RecipeDetailsDTO updateRecipe(Long userId, Long recipeId, CreateRecipeDTO dto, MultipartFile photo) {
+    public RecipeDetailsDTO updateRecipe(Long userId, Long recipeId, CreateRecipeDTO dto, MultipartFile photo,
+                                         List<MultipartFile> additionalPhotos) {
         Recipe recipe = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recept ne postoji"));
 
@@ -95,6 +96,14 @@ public class RecipeService {
         // ako nova slika nije poslata, ostaje stara
         if (photo != null && !photo.isEmpty()) {
             recipe.setMainPhoto(recipePhotoService.save(photo));
+        }
+
+        // nove dodatne fotografije zamenjuju stare, a ako ih nema ostaju stare
+        if (additionalPhotos != null && !additionalPhotos.isEmpty()) {
+            if (additionalPhotos.size() > MAX_ADDITIONAL_PHOTOS)
+                throw new BadRequestException("Dozvoljeno je najviše " + MAX_ADDITIONAL_PHOTOS + " dodatnih fotografija");
+            recipe.getAdditionalPhotos().clear();
+            addAdditionalPhotos(recipe, additionalPhotos);
         }
         return new RecipeDetailsDTO(recipeRepository.save(recipe));
     }

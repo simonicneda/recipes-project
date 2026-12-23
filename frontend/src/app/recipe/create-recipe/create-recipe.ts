@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
-import { FormField, form, min, pattern, required, validate } from '@angular/forms/signals';
+import { FormField, form, maxLength, min, pattern, required, validate } from '@angular/forms/signals';
 import { RecipeTypeService } from '../recipe-type.service';
 import { RecipeTypeCategory } from '../recipe-type.model';
 import { RecipeService } from '../recipes.service';
@@ -14,6 +14,13 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_ADDITIONAL_PHOTOS = 5;
+
+// izabran fajl i adresa za pregled u pregledaču
+interface SelectedPhoto {
+    file: File;
+    preview: string;
+}
 
 @Component({
     selector: 'app-create-recipe',
@@ -41,6 +48,12 @@ export class CreateRecipe implements OnDestroy {
         dietTypeId: '',
         servings: 1,
         preparationTime: 30,
+        // dodatni sadržaj, sve je opciono
+        videoUrl: '',
+        country: '',
+        region: '',
+        city: '',
+        story: '',
     });
 
     protected readonly form = form(this.model, (path) => {
@@ -57,6 +70,9 @@ export class CreateRecipe implements OnDestroy {
         required(path.preparationTime, { message: 'Vreme pripreme je obavezno.' });
         min(path.preparationTime, 1, { message: 'Vreme pripreme mora biti pozitivno.' });
         validate(path.preparationTime, ({ value }) => this.wholeNumber(value()));
+
+        pattern(path.videoUrl, /^$|^https?:\/\/.+/, { message: 'Link mora početi sa http:// ili https://.' });
+        maxLength(path.story, 5000, { message: 'Priča može imati najviše 5000 karaktera.' });
     });
 
     // tipovi iz API-ja
@@ -82,7 +98,16 @@ export class CreateRecipe implements OnDestroy {
     protected readonly photoPreview = signal<string | null>(null);
     protected readonly photoError = signal<string | null>(null);
 
-    //cuvanje recepta
+    // dodatne fotografije
+    protected readonly additionalPhotos = signal<SelectedPhoto[]>([]);
+    protected readonly existingAdditionalPhotos = signal<string[]>([]);
+    protected readonly additionalError = signal<string | null>(null);
+    protected readonly maxAdditionalPhotos = MAX_ADDITIONAL_PHOTOS;
+
+    // koje polje je trenutno ispod prevučenog fajla, da se oboji
+    protected readonly dragTarget = signal<'main' | 'additional' | null>(null);
+
+    // čuvanje recepta
     protected readonly saving = signal(false);
     protected readonly saveError = signal<string | null>(null);
     protected readonly showSaveDialog = signal(false);
@@ -100,27 +125,44 @@ export class CreateRecipe implements OnDestroy {
     protected onPhotoSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
         const file = input.files?.[0];
-
-        if (!file) {
-            return;
+        if (file) {
+            this.setMainPhoto(file);
         }
+        // isti fajl može ponovo da se izabere
+        input.value = '';
+    }
 
-        this.clearPhoto();
+    protected onAdditionalSelected(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        this.addAdditionalPhotos(Array.from(input.files ?? []));
+        input.value = '';
+    }
 
-        if (!PHOTO_TYPES.includes(file.type)) {
-            this.photoError.set('Neispravan format. Dozvoljeni su JPG, PNG i WEBP.');
-            input.value = '';
-            return;
+    // bez preventDefault pregledač bi sam otvorio prevučenu sliku
+    protected onDragOver(event: DragEvent, target: 'main' | 'additional'): void {
+        event.preventDefault();
+        this.dragTarget.set(target);
+    }
+
+    protected onMainPhotoDrop(event: DragEvent): void {
+        event.preventDefault();
+        this.dragTarget.set(null);
+        const file = event.dataTransfer?.files[0];
+        if (file) {
+            this.setMainPhoto(file);
         }
+    }
 
-        if (file.size > PHOTO_MAX_BYTES) {
-            this.photoError.set('Fotografija je prevelika. Najviše je dozvoljeno 10 MB.');
-            input.value = '';
-            return;
-        }
+    protected onAdditionalDrop(event: DragEvent): void {
+        event.preventDefault();
+        this.dragTarget.set(null);
+        this.addAdditionalPhotos(Array.from(event.dataTransfer?.files ?? []));
+    }
 
-        this.photo.set(file);
-        this.photoPreview.set(URL.createObjectURL(file));
+    protected removeAdditionalPhoto(index: number): void {
+        URL.revokeObjectURL(this.additionalPhotos()[index].preview);
+        this.additionalPhotos.update((photos) => photos.filter((_, i) => i !== index));
+        this.additionalError.set(null);
     }
 
     protected submit(event: Event): void {
@@ -150,8 +192,14 @@ export class CreateRecipe implements OnDestroy {
 
     protected save(): void {
         this.showSaveDialog.set(false);
+
         const photo = this.photo();
         const values = this.model();
+        const origin = {
+            country: values.country.trim() || null,
+            region: values.region.trim() || null,
+            city: values.city.trim() || null,
+        };
         const recipe: CreateRecipeData = {
             name: values.name.trim(),
             mealTypeId: Number(values.mealTypeId),
@@ -165,14 +213,19 @@ export class CreateRecipe implements OnDestroy {
                 quantity: item.quantity,
                 unit: item.unit,
             })),
+            videoUrl: values.videoUrl.trim() || null,
+            story: values.story.trim() || null,
+            // poreklo se šalje samo ako je bar nešto upisano
+            origin: origin.country || origin.region || origin.city ? origin : null,
         };
+        const additional = this.additionalPhotos().map((selected) => selected.file);
 
         this.saving.set(true);
         this.saveError.set(null);
 
         const request: Observable<Recipe> = this.recipeId
-            ? this.recipeService.updateRecipe(this.recipeId, recipe, photo)
-            : this.recipeService.createRecipe(recipe, photo!);
+            ? this.recipeService.updateRecipe(this.recipeId, recipe, photo, additional)
+            : this.recipeService.createRecipe(recipe, photo!, additional);
 
         request.subscribe({
             // posle izmene se otvaraju detalji, pa se odmah vide novi podaci
@@ -186,6 +239,7 @@ export class CreateRecipe implements OnDestroy {
 
     ngOnDestroy(): void {
         this.clearPhoto();
+        this.additionalPhotos().forEach((selected) => URL.revokeObjectURL(selected.preview));
     }
 
     private loadRecipe(id: number): void {
@@ -212,6 +266,11 @@ export class CreateRecipe implements OnDestroy {
             dietTypeId: String(recipe.dietTypeId),
             servings: recipe.servings,
             preparationTime: recipe.preparationTime,
+            videoUrl: recipe.videoUrl ?? '',
+            country: recipe.origin?.country ?? '',
+            region: recipe.origin?.region ?? '',
+            city: recipe.origin?.city ?? '',
+            story: recipe.story ?? '',
         });
 
         // namirnice se pretvaraju u oblik koji koristi birač namirnica
@@ -229,6 +288,47 @@ export class CreateRecipe implements OnDestroy {
         })));
 
         this.existingPhoto.set(recipe.mainPhoto);
+        this.existingAdditionalPhotos.set(recipe.additionalPhotos);
+    }
+
+    private setMainPhoto(file: File): void {
+        this.clearPhoto();
+        const error = this.checkPhoto(file);
+        if (error) {
+            this.photoError.set(error);
+            return;
+        }
+        this.photo.set(file);
+        this.photoPreview.set(URL.createObjectURL(file));
+    }
+
+    private addAdditionalPhotos(files: File[]): void {
+        this.additionalError.set(null);
+
+        if (this.additionalPhotos().length + files.length > MAX_ADDITIONAL_PHOTOS) {
+            this.additionalError.set(`Dozvoljeno je najviše ${MAX_ADDITIONAL_PHOTOS} dodatnih fotografija.`);
+            return;
+        }
+        for (const file of files) {
+            const error = this.checkPhoto(file);
+            if (error) {
+                this.additionalError.set(error);
+                return;
+            }
+        }
+        const selected = files.map((file) => ({ file, preview: URL.createObjectURL(file) }));
+        this.additionalPhotos.update((photos) => [...photos, ...selected]);
+    }
+
+    // ista pravila za glavnu i dodatne fotografije
+    private checkPhoto(file: File): string | null {
+        if (!PHOTO_TYPES.includes(file.type)) {
+            return 'Neispravan format. Dozvoljeni su JPG, PNG i WEBP.';
+        }
+        if (file.size > PHOTO_MAX_BYTES) {
+            return 'Fotografija je prevelika. Najviše je dozvoljeno 10 MB.';
+        }
+        return null;
     }
 
     private clearPhoto(): void {
