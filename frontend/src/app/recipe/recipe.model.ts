@@ -52,6 +52,9 @@ export interface CreateRecipe {
   servings: number;
   preparationTime: number;
   ingredients: CreateRecipeIngredient[];
+  videoUrl: string | null;
+  story: string | null;
+  origin: RecipeOrigin | null;
 }
 export interface PageResponse<T> {
   content: T[];

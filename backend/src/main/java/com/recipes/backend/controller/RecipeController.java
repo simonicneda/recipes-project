@@ -50,9 +50,10 @@ public class RecipeController {
     public RecipeDetailsDTO updateRecipe(@AuthenticationPrincipal Jwt jwt,
                                          @PathVariable Long id,
                                          @Valid @RequestPart("recipe") CreateRecipeDTO dto,
-                                         @RequestPart(value = "photo", required = false) MultipartFile photo) {
+                                         @RequestPart(value = "photo", required = false) MultipartFile photo,
+                                         @RequestPart(value = "additionalPhotos", required = false) List<MultipartFile> additionalPhotos) {
         Number userId = jwt.getClaim("id");
-        return recipeService.updateRecipe(userId.longValue(), id, dto, photo);
+        return recipeService.updateRecipe(userId.longValue(), id, dto, photo, additionalPhotos);
     }
     @GetMapping("/{id}")
     public RecipeDetailsDTO getRecipe(@PathVariable Long id) {

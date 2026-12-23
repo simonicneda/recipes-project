@@ -29,13 +29,15 @@
     margin-bottom: 20px;
 }
 
-.field label {
+.field label,
+.field-label {
     font-weight: 500;
     color: #333;
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
     width: 100%;
     box-sizing: border-box;
     padding: 10px;
@@ -135,4 +137,82 @@
 .load-error {
     font-size: 16px;
     margin-top: 8px;
+}
+
+/* zona za prevlačenje fotografija */
+.drop-zone {
+    padding: 22px;
+    border: 2px dashed #b9c9ad;
+    border-radius: 8px;
+    background: #f7faf4;
+    color: #666;
+    text-align: center;
+    cursor: pointer;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+    border-color: #6c8b55;
+    background: #eef2e9;
+}
+
+/* pravo polje za fajl je skriveno, otvara ga klik na zonu */
+.file-input {
+    display: none;
+}
+
+.extra {
+    margin: 10px 0 20px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.extra h3 {
+    margin: 0 0 16px;
+    color: #333;
+}
+
+.optional {
+    color: #888;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+
+.thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.thumb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.thumb img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.thumb button {
+    border: none;
+    background: none;
+    color: #c0564b;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.hint {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+}
+
+.field textarea {
+    resize: none;
 }

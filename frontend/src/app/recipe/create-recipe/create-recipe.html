@@ -89,8 +89,13 @@
             </div>
 
             <div class="field">
-                <label for="photo">Glavna fotografija</label>
-                <input id="photo" type="file" accept="image/jpeg,image/png,image/webp"
+                <span class="field-label">Glavna fotografija</span>
+                <label class="drop-zone" for="photo" [class.drag-over]="dragTarget() === 'main'"
+                    (dragover)="onDragOver($event, 'main')" (dragleave)="dragTarget.set(null)"
+                    (drop)="onMainPhotoDrop($event)">
+                    Prevuci fotografiju ovde ili klikni da izabereš
+                </label>
+                <input id="photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp"
                     (change)="onPhotoSelected($event)" />
                 @if (photoError()) {
                 <p class="error">{{ photoError() }}</p>
@@ -101,10 +106,12 @@
                 <img class="photo-preview" [src]="imageUrl(existing)" alt="Trenutna glavna fotografija" />
                 }
             </div>
+
             <div class="ingredients">
                 <h3>Namirnice</h3>
                 <app-ingredient-picker [(ingredients)]="ingredients" />
             </div>
+
             @if (ingredients().length) {
             <div class="allergens">
                 <h3>Alergeni</h3>
@@ -120,9 +127,82 @@
             </div>
             }
 
+            <div class="extra">
+                <h3>Dodatni sadržaj <span class="optional">(opciono)</span></h3>
+
+                <div class="field">
+                    <span class="field-label">Dodatne fotografije (najviše {{ maxAdditionalPhotos }})</span>
+                    <label class="drop-zone" for="additionalPhotos" [class.drag-over]="dragTarget() === 'additional'"
+                        (dragover)="onDragOver($event, 'additional')" (dragleave)="dragTarget.set(null)"
+                        (drop)="onAdditionalDrop($event)">
+                        Prevuci fotografije ovde ili klikni da izabereš
+                    </label>
+                    <input id="additionalPhotos" class="file-input" type="file" multiple
+                        accept="image/jpeg,image/png,image/webp" (change)="onAdditionalSelected($event)" />
+                    @if (additionalError()) {
+                    <p class="error">{{ additionalError() }}</p>
+                    }
+                    @if (additionalPhotos().length) {
+                    <div class="thumbs">
+                        @for (selected of additionalPhotos(); track selected.preview) {
+                        <div class="thumb">
+                            <img [src]="selected.preview" alt="Dodatna fotografija" />
+                            <button type="button" (click)="removeAdditionalPhoto($index)">Ukloni</button>
+                        </div>
+                        }
+                    </div>
+                    @if (existingAdditionalPhotos().length) {
+                    <p class="hint">Nove fotografije zamenjuju trenutne dodatne fotografije.</p>
+                    }
+                    } @else if (existingAdditionalPhotos().length) {
+                    <div class="thumbs">
+                        @for (path of existingAdditionalPhotos(); track path) {
+                        <div class="thumb">
+                            <img [src]="imageUrl(path)" alt="Trenutna dodatna fotografija" />
+                        </div>
+                        }
+                    </div>
+                    }
+                </div>
+
+                <div class="field">
+                    <label for="videoUrl">Link ka videu</label>
+                    <input id="videoUrl" type="url" placeholder="https://..." [formField]="form.videoUrl" />
+                    @if (form.videoUrl().touched()) {
+                    @for (error of form.videoUrl().errors(); track $index) {
+                    <p class="error">{{ error.message }}</p>
+                    }
+                    }
+                </div>
+
+                <div class="row">
+                    <div class="field">
+                        <label for="country">Država</label>
+                        <input id="country" type="text" [formField]="form.country" />
+                    </div>
+                    <div class="field">
+                        <label for="region">Region</label>
+                        <input id="region" type="text" [formField]="form.region" />
+                    </div>
+                    <div class="field">
+                        <label for="city">Grad</label>
+                        <input id="city" type="text" [formField]="form.city" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="story">Priča o receptu</label>
+                    <textarea id="story" rows="5" [formField]="form.story"></textarea>
+                    @if (form.story().touched()) {
+                    @for (error of form.story().errors(); track $index) {
+                    <p class="error">{{ error.message }}</p>
+                    }
+                    }
+                </div>
+            </div>
+
             @if (saveError()) {
             <p class="error save-error">{{ saveError() }}</p>
-
             }
 
             <div class="actions">
@@ -134,6 +214,7 @@
         </form>
         }
     </div>
+
     @if (showSaveDialog()) {
     <app-confirm-dialog heading="Čuvanje izmena" message="Da li želiš da sačuvaš izmene recepta?" confirmText="Sačuvaj"
         (confirmed)="save()" (cancelled)="showSaveDialog.set(false)" />
