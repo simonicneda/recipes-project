@@ -46,14 +46,31 @@
             </section>
 
             <section>
-                <h2>Namirnice</h2>
+                <div class="ingredients-header">
+                    <h2>Namirnice</h2>
+                    <div class="servings-box">
+                        <!-- dugme je uvek tu, samo se sakrije, da stranica ne skače -->
+                        <button class="reset-btn" type="button" (click)="resetServings(recipe)"
+                            [style.visibility]="servings() !== recipe.servings ? 'visible' : 'hidden'">
+                            Vrati na {{ recipe.servings }}
+                        </button>
+                        <div class="servings">
+                            <span>Broj osoba:</span>
+                            <button type="button" (click)="changeServings(-1)"
+                                [disabled]="servings() <= minServings">−</button>
+                            <span class="servings-value">{{ servings() }}</span>
+                            <button type="button" (click)="changeServings(1)"
+                                [disabled]="servings() >= maxServings">+</button>
+                        </div>
+                    </div>
+                </div>
                 <ul class="ingredients">
                     @for (item of recipe.ingredients; track item.ingredientId) {
                     <li>
                         <span [class.branded]="item.type === BRANDED">{{ item.name }}</span>
                         <span class="quantity">
                             @if (item.quantity) {
-                            {{ item.quantity }} {{ unitLabel(item.unit ?? '') }}
+                            {{ scaledQuantity(item.quantity, item.unit, recipe) }} {{ unitLabel(item.unit ?? '') }}
                             } @else {
                             po ukusu
                             }

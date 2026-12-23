@@ -41,3 +41,20 @@ export function unitsFor(ingredientUnit: string) {
 
     return MEASUREMENT_UNITS.filter((unit) => allowed.includes(unit.value));
 }
+
+// komadi idu na ceo broj, kasike na pola, grami i mililitri na ceo broj
+export function roundQuantity(value: number, unit: string | null): number {
+    switch (unit) {
+        case 'PIECE':
+            return Math.max(1, Math.round(value));
+        case 'TEASPOON':
+        case 'TABLESPOON':
+            return Math.max(0.5, Math.round(value * 2) / 2);
+        case 'GRAM':
+        case 'MILLIGRAM':
+        case 'MILLILITER':
+            return Math.max(1, Math.round(value));
+        default:
+            return Math.round(value * 100) / 100;
+    }
+}
