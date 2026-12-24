@@ -7,7 +7,7 @@ import com.recipes.backend.domain.RecipePhoto;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import com.recipes.backend.domain.PreparationStep;
 // sve sto ima kartica recepta, plus podaci koji se vide tek na stranici recepta
 public class RecipeDetailsDTO extends RecipeSummaryDTO {
 
@@ -17,6 +17,7 @@ public class RecipeDetailsDTO extends RecipeSummaryDTO {
     private final Long dietTypeId;
     private final List<RecipeIngredientDetailsDTO> ingredients = new ArrayList<>();
     private final List<String> additionalPhotos = new ArrayList<>();
+    private final List<PreparationStepDetailsDTO> steps = new ArrayList<>();
     private final String videoUrl;
     private final String story;
     private final RecipeOriginDTO origin;
@@ -41,11 +42,15 @@ public class RecipeDetailsDTO extends RecipeSummaryDTO {
         for (RecipePhoto photo : recipe.getAdditionalPhotos()) {
             additionalPhotos.add(photo.getPhotoUrl());
         }
+        for (PreparationStep step : recipe.getPreparationSteps()) {
+            steps.add(new PreparationStepDetailsDTO(step));
+        }
     }
 
     public Long getAuthorId() { return authorId; }
     public List<RecipeIngredientDetailsDTO> getIngredients() { return ingredients; }
     public List<String> getAdditionalPhotos() { return additionalPhotos; }
+    public List<PreparationStepDetailsDTO> getSteps() { return steps; }
     public String getVideoUrl() { return videoUrl; }
     public String getStory() { return story; }
     public RecipeOriginDTO getOrigin() { return origin; }

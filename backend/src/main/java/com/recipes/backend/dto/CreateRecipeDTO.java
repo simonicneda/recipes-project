@@ -40,5 +40,7 @@ public record CreateRecipeDTO(
         String story,
 
         @Valid
-        RecipeOriginDTO origin
+        RecipeOriginDTO origin,
+
+        List<@Valid PreparationStepDTO> steps
 ) {}
