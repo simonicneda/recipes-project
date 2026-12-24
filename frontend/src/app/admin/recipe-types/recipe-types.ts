@@ -1,70 +1,140 @@
-import { Component } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  signal
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+
+import {
+  RecipeType,
+  RecipeTypeCategory,
+  RecipeTypesService
+} from './recipe-types.service';
+
 interface RecipeTypeGroup {
   label: string;
-  names: string[];
+  category: RecipeTypeCategory;
 }
 
 @Component({
   selector: 'app-recipe-types',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './recipe-types.html',
-  styleUrl: './recipe-types.css',
+  styleUrl: './recipe-types.css'
 })
-export class RecipeTypes {
+export class RecipeTypes implements OnInit {
+
+  private readonly service = inject(RecipeTypesService);
+
   readonly groups: RecipeTypeGroup[] = [
     {
       label: 'Tipovi obroka',
-      names: ['Doručak', 'Ručak', 'Večera', 'Glavna jela', 'Predjela', 'Salate', 'Deserti', 'Pića'],
+      category: 'MEAL'
     },
     {
       label: 'Tipovi jela',
-      names: [
-        'Supa', 'Čorba', 'Testenina', 'Pica', 'Sendvič', 'Burger', 'Rižoto', 'Jelo od mesa',
-        'Jelo od ribe', 'Jelo od povrća', 'Pekarski proizvod', 'Kolač', 'Torta', 'Palačinke',
-      ],
+      category: 'DISH'
     },
     {
       label: 'Tipovi ishrane',
-      names: ['Vegetarijanska', 'Veganska', 'Posna', 'Mrsna', 'Hrono', 'Pesketarijanska'],
-    },
+      category: 'DIET'
+    }
   ];
 
+  readonly types = signal<RecipeType[]>([]);
+
+  readonly loading = signal(false);
+  readonly saving = signal(false);
+
+  readonly error = signal('');
+  readonly success = signal('');
+
   selectedGroup = this.groups[0];
+
+  name = '';
+  editingType: RecipeType | null = null;
+
   search = '';
   ascending = true;
+
   page = 1;
   readonly pageSize = 5;
-  name = '';
-  editingName: string | null = null;
-  error = '';
 
-  get filteredNames(): string[] {
-    const search = this.search.trim().toLocaleLowerCase('sr-Latn');
-
-    return this.selectedGroup.names
-      .filter(name => name.toLocaleLowerCase('sr-Latn').includes(search))
-      .sort((first, second) => {
-        const comparison = first.localeCompare(second, 'sr-Latn');
-        return this.ascending ? comparison : -comparison;
-      });
+  ngOnInit(): void {
+    this.loadTypes();
   }
 
-  get visibleNames(): string[] {
-    const start = (this.page - 1) * this.pageSize;
-    return this.filteredNames.slice(start, start + this.pageSize);
-  }
+  loadTypes(): void {
+    this.loading.set(true);
+    this.error.set('');
 
-  get pageCount(): number {
-    return Math.max(1, Math.ceil(this.filteredNames.length / this.pageSize));
+    this.service.getAll().subscribe({
+      next: (data) => {
+        this.types.set(data);
+        this.page = 1;
+        this.loading.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.loading.set(false);
+        this.handleError(err, 'load');
+      }
+    });
   }
 
   selectGroup(group: RecipeTypeGroup): void {
     this.selectedGroup = group;
+
     this.search = '';
     this.page = 1;
+    this.ascending = true;
+
     this.resetForm();
+    this.success.set('');
+  }
+
+  get filteredTypes(): RecipeType[] {
+    const query = this.search
+      .trim()
+      .toLocaleLowerCase('sr-Latn');
+
+    return this.types()
+      .filter(type =>
+        type.category === this.selectedGroup.category
+      )
+      .filter(type =>
+        type.name
+          .toLocaleLowerCase('sr-Latn')
+          .includes(query)
+      )
+      .sort((first, second) => {
+        const order = first.name.localeCompare(
+          second.name,
+          'sr-Latn'
+        );
+
+        return this.ascending ? order : -order;
+      });
+  }
+
+  get visibleTypes(): RecipeType[] {
+    const start = (this.page - 1) * this.pageSize;
+
+    return this.filteredTypes.slice(
+      start,
+      start + this.pageSize
+    );
+  }
+
+  get pageCount(): number {
+    return Math.max(
+      1,
+      Math.ceil(this.filteredTypes.length / this.pageSize)
+    );
   }
 
   changeSearch(value: string): void {
@@ -77,63 +147,204 @@ export class RecipeTypes {
     this.page = 1;
   }
 
-  editType(name: string): void {
-  this.editingName = name;
-  this.name = name;
-  this.error = '';
+  editType(type: RecipeType): void {
+    this.editingType = type;
+    this.name = type.name;
+
+    this.error.set('');
+    this.success.set('');
   }
 
   saveType(): void {
-    const name = this.name.trim();
-    const names = this.selectedGroup.names;
-
-    if (!name) {
-      this.error = 'Unesi naziv tipa.';
+    if (this.saving() || this.loading()) {
       return;
     }
 
-    const normalizedName = name.toLocaleLowerCase('sr-Latn');
-    const duplicate = names.some(existingName =>
-      existingName !== this.editingName &&
-      existingName.toLocaleLowerCase('sr-Latn') === normalizedName
+    this.error.set('');
+    this.success.set('');
+
+    const name = this.name.trim();
+
+    if (!name) {
+      this.error.set('Unesite naziv tipa.');
+      return;
+    }
+
+    if (name.length > 255) {
+      this.error.set(
+        'Naziv tipa može imati najviše 255 karaktera.'
+      );
+      return;
+    }
+
+    const duplicate = this.types().some(type =>
+      type.category === this.selectedGroup.category &&
+      type.id !== this.editingType?.id &&
+      type.name.toLocaleLowerCase('sr-Latn') ===
+      name.toLocaleLowerCase('sr-Latn')
     );
 
     if (duplicate) {
-      this.error = 'Tip sa tim nazivom već postoji u ovoj grupi.';
+      this.error.set(
+        'Tip sa tim nazivom već postoji u ovoj grupi.'
+      );
       return;
     }
 
-    if (this.editingName === null) {
-      names.push(name);
-    } else {
-      const index = names.indexOf(this.editingName);
-      names[index] = name;
-    }
+    this.saving.set(true);
 
-    this.search = '';
-    const savedIndex = this.filteredNames.indexOf(name);
-    this.page = Math.floor(savedIndex / this.pageSize) + 1;
-    this.resetForm();
+    const editing = this.editingType !== null;
+
+    const request = this.editingType
+      ? this.service.update(this.editingType.id, name)
+      : this.service.create(
+        name,
+        this.selectedGroup.category
+      );
+
+    request.subscribe({
+      next: (savedType) => {
+
+        if (editing) {
+          this.types.update(items =>
+            items.map(item =>
+              item.id === savedType.id ? savedType : item
+            )
+          );
+        } else {
+          this.types.update(items => [
+            ...items,
+            savedType
+          ]);
+        }
+
+        this.search = '';
+
+        const index = this.filteredTypes.findIndex(
+          type => type.id === savedType.id
+        );
+
+        this.page = index >= 0
+          ? Math.floor(index / this.pageSize) + 1
+          : 1;
+
+        this.resetForm();
+
+        this.success.set(
+          editing
+            ? 'Tip recepta je uspešno izmenjen.'
+            : 'Tip recepta je uspešno dodat.'
+        );
+
+        this.saving.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.handleError(err, 'save');
+      }
+    });
   }
 
-  deleteType(name: string): void {
-    const names = this.selectedGroup.names;
-    const index = names.indexOf(name);
+  deleteType(type: RecipeType): void {
 
-    if (index === -1 || !window.confirm('Obrisati tip „' + name + '“?')) {
+    if (this.saving() || this.loading()) {
       return;
     }
 
-    names.splice(index, 1);
-    this.page = Math.min(this.page, this.pageCount);
+    const confirmed = window.confirm(
+      'Da li ste sigurni da želite da obrišete tip „'
+      + type.name + '“?'
+    );
 
-    if (this.editingName === name) {
-      this.resetForm();
+    if (!confirmed) {
+      return;
     }
+
+    this.error.set('');
+    this.success.set('');
+    this.saving.set(true);
+
+    this.service.delete(type.id).subscribe({
+      next: () => {
+
+        this.types.update(items =>
+          items.filter(item => item.id !== type.id)
+        );
+
+        if (this.editingType?.id === type.id) {
+          this.resetForm();
+        }
+
+        if (this.page > this.pageCount) {
+          this.page = this.pageCount;
+        }
+
+        this.success.set(
+          'Tip recepta je uspešno obrisan.'
+        );
+
+        this.saving.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.handleError(err, 'delete');
+      }
+    });
   }
+
   resetForm(): void {
     this.name = '';
-    this.editingName = null;
-    this.error = '';
+    this.editingType = null;
+    this.error.set('');
+  }
+
+  private handleError(
+    err: HttpErrorResponse,
+    action: 'load' | 'save' | 'delete'
+  ): void {
+
+    this.success.set('');
+
+    switch (err.status) {
+
+      case 400:
+        this.error.set('Proverite unesene podatke.');
+        break;
+
+      case 401:
+        this.error.set(
+          'Potrebno je da se ponovo prijavite.'
+        );
+        break;
+
+      case 403:
+        this.error.set(
+          'Nemate administratorske privilegije.'
+        );
+        break;
+
+      case 404:
+        this.error.set(
+          'Traženi tip recepta nije pronađen.'
+        );
+        break;
+
+      case 409:
+        if (action === 'delete') {
+          this.error.set(
+            'Ovaj tip se koristi u receptima i ne može se obrisati.'
+          );
+        } else {
+          this.error.set(
+            'Tip sa tim nazivom već postoji u ovoj grupi.'
+          );
+        }
+        break;
+
+      default:
+        this.error.set(
+          'Došlo je do greške prilikom komunikacije sa serverom.'
+        );
+    }
   }
 }
