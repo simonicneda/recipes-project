@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IngredientType } from '../../ingredient/ingredient.model';
-import { unitLabel } from '../../ingredient/measurement-unit';
+import { roundQuantity, unitLabel } from '../../ingredient/measurement-unit';
 import { RecipeDetails } from '../recipe.model';
 import { RecipeService } from '../recipes.service';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
@@ -31,6 +31,10 @@ export class RecipeDetailsPage implements OnInit {
     protected readonly isAuthor = computed(
         () => this.recipe()?.authorId === this.authService.session()?.id,
     );
+    // broj osoba koji korisnik izabere, original se ne menja
+    protected readonly servings = signal(1);
+    protected readonly minServings = 1;
+    protected readonly maxServings = 50;
     protected readonly unitLabel = unitLabel;
     protected readonly BRANDED = IngredientType.BRANDED;
 
@@ -48,6 +52,25 @@ export class RecipeDetailsPage implements OnInit {
         });
     }
 
+    protected changeServings(change: number): void {
+        const next = this.servings() + change;
+        if (next >= this.minServings && next <= this.maxServings) {
+            this.servings.set(next);
+        }
+    }
+
+    protected resetServings(recipe: RecipeDetails): void {
+        this.servings.set(recipe.servings);
+    }
+
+    // nova količina se računa iz originalne i zaokružuje prema jedinici
+    protected scaledQuantity(quantity: number, unit: string | null, recipe: RecipeDetails): number {
+        if (this.servings() === recipe.servings) {
+            return quantity;
+        }
+        return roundQuantity((quantity * this.servings()) / recipe.servings, unit);
+    }
+
     protected imageUrl(path: string): string {
         return this.recipeService.imageUrl(path);
     }
@@ -57,7 +80,10 @@ export class RecipeDetailsPage implements OnInit {
         this.errorMessage.set('');
 
         this.recipeService.getRecipe(id).subscribe({
-            next: (recipe) => this.recipe.set(recipe),
+            next: (recipe) => {
+                this.recipe.set(recipe);
+                this.servings.set(recipe.servings);
+            },
             error: (error: HttpErrorResponse) =>
                 this.errorMessage.set(
                     error.status === 404

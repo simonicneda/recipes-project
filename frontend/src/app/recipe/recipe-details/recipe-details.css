@@ -177,6 +177,69 @@
     overflow-wrap: anywhere;
 }
 
+.ingredients-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 10px 0 10px;
+}
+
+/* razmak je sad na zaglavlju, da naslov i dugmad budu u istoj liniji */
+.details-content .ingredients-header h2 {
+    margin: 0;
+}
+
+.servings-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.servings {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #555;
+    font-size: 14px;
+}
+
+.servings button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #6c8b55;
+    border-radius: 50%;
+    background: white;
+    color: #6c8b55;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.servings button:disabled {
+    border-color: #ccc;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.servings-value {
+    min-width: 20px;
+    text-align: center;
+    font-weight: 600;
+    color: #333;
+}
+
+.reset-btn {
+    padding: 4px 10px;
+    border: 1px solid #6c8b55;
+    border-radius: 14px;
+    background: white;
+    color: #6c8b55;
+    font-size: 13px;
+    cursor: pointer;
+}
+
 /* na telefonu slika ide iznad naziva */
 @media (max-width: 650px) {
     .details-header {
