@@ -1,6 +1,10 @@
 <section class="ingredient-categories">
+
   <h1>Kategorije namirnica</h1>
-  <a routerLink="/admin">Nazad na administraciju</a>
+
+  <a routerLink="/admin">
+    Nazad na administraciju
+  </a>
 
   <p>
     <a routerLink="/category-proposals">
@@ -8,64 +12,189 @@
     </a>
   </p>
 
-  <form class="category-form" (ngSubmit)="saveCategory()">
-    <label for="category-name">Naziv kategorije</label>
-    <input id="category-name" name="categoryName" [(ngModel)]="name"
-           (ngModelChange)="error = ''" required
-           [attr.aria-invalid]="error ? 'true' : null"
-           [attr.aria-describedby]="error ? 'category-error' : null">
+  <form
+    class="category-form"
+    (ngSubmit)="saveCategory()">
 
-    @if (error) {
-      <p id="category-error" class="form-error" role="alert">{{ error }}</p>
+    <label for="category-name">
+      Naziv kategorije
+    </label>
+
+    <input
+      id="category-name"
+      name="categoryName"
+      [(ngModel)]="name"
+      (ngModelChange)="error.set(''); success.set('')"
+      [disabled]="saving() || loading()"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="error() ? 'category-error' : null"
+      maxlength="255"
+      required>
+
+    @if (error()) {
+
+      <p
+        id="category-error"
+        class="form-error"
+        role="alert">
+
+        {{ error() }}
+
+      </p>
+
     }
 
-    <button type="submit">
+    @if (success()) {
+
+      <p style="color: #287a43;" role="status">
+        {{ success() }}
+      </p>
+
+    }
+
+    <button
+      type="submit"
+      [disabled]="saving() || loading()">
+
       @if (editingCategory) {
-      Sačuvaj izmenu
+        Sačuvaj izmenu
       } @else {
-      Dodaj kategoriju
+        Dodaj kategoriju
       }
+
     </button>
 
     @if (editingCategory) {
-      <button type="button" (click)="resetForm()">Otkaži</button>
+
+      <button
+        type="button"
+        [disabled]="saving()"
+        (click)="resetForm()">
+
+        Otkaži
+
+      </button>
+
     }
+
   </form>
 
-  <label for="category-search">Pretraga po nazivu</label>
-  <input id="category-search" type="search" #searchInput [value]="search"
-         (input)="changeSearch(searchInput.value)">
+  <label for="category-search">
+    Pretraga po nazivu
+  </label>
 
-  <table>
-    <thead>
+  <input
+    id="category-search"
+    type="search"
+    #searchInput
+    [value]="search"
+    (input)="changeSearch(searchInput.value)">
+
+  @if (loading()) {
+
+    <p>Učitavanje kategorija...</p>
+
+  } @else {
+
+    <table>
+
+      <thead>
+
       <tr>
-        <th scope="col" [attr.aria-sort]="ascending ? 'ascending' : 'descending'">
-          <button type="button" (click)="changeSort()">
-            Naziv {{ ascending ? '↑' : '↓' }}
-          </button>
-        </th>
-        <th scope="col">Radnje</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (category of visibleCategories; track category.id) {
-        <tr>
-          <td>{{ category.name }}</td>
-          <td><button type="button" (click)="editCategory(category)">Izmeni</button></td>
-        </tr>
-      } @empty {
-        <tr><td colspan="2">Nema rezultata.</td></tr>
-      }
-    </tbody>
-  </table>
 
-  <div class="pagination">
-    <button type="button" (click)="page = page - 1" [disabled]="page === 1">
-      Prethodna
-    </button>
-    <span>Strana {{ page }} od {{ pageCount }}</span>
-    <button type="button" (click)="page = page + 1" [disabled]="page >= pageCount">
-      Sledeća
-    </button>
-  </div>
+        <th
+          scope="col"
+          [attr.aria-sort]="ascending ? 'ascending' : 'descending'">
+
+          <button
+            type="button"
+            (click)="changeSort()">
+
+            Naziv {{ ascending ? '↑' : '↓' }}
+
+          </button>
+
+        </th>
+
+        <th scope="col">Radnje</th>
+
+      </tr>
+
+      </thead>
+
+      <tbody>
+
+        @for (
+          category of visibleCategories;
+          track category.id
+          ) {
+
+          <tr>
+
+            <td>{{ category.name }}</td>
+
+            <td>
+
+              <button
+                type="button"
+                [disabled]="saving()"
+                (click)="editCategory(category)">
+
+                Izmeni
+
+              </button>
+
+              <button
+                type="button"
+                [disabled]="saving()"
+                (click)="deleteCategory(category)">
+
+                Obriši
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        } @empty {
+
+          <tr>
+            <td colspan="2">Nema rezultata.</td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+    <div class="pagination">
+
+      <button
+        type="button"
+        (click)="page = page - 1"
+        [disabled]="page === 1">
+
+        Prethodna
+
+      </button>
+
+      <span>
+        Strana {{ page }} od {{ pageCount }}
+      </span>
+
+      <button
+        type="button"
+        (click)="page = page + 1"
+        [disabled]="page >= pageCount">
+
+        Sledeća
+
+      </button>
+
+    </div>
+
+  }
+
 </section>
