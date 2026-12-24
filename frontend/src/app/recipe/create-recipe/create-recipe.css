@@ -216,3 +216,12 @@
 .field textarea {
     resize: none;
 }
+
+.steps {
+    margin-bottom: 20px;
+}
+
+.steps h3 {
+    margin: 0 0 10px;
+    color: #333;
+}

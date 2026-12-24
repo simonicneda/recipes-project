@@ -11,20 +11,15 @@ import { IngredientService } from '../../ingredient/ingredient.service';
 import { AuthService } from '../../auth/auth.service';
 import { CreateRecipe as CreateRecipeData, Recipe, RecipeDetails } from '../recipe.model';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { StepsEditor } from '../steps-editor/steps-editor';
+import { SelectedPhoto, StepForm } from '../preparation-step';
+import { checkPhoto } from '../photo-check';
 
-const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_ADDITIONAL_PHOTOS = 5;
-
-// izabran fajl i adresa za pregled u pregledaču
-interface SelectedPhoto {
-    file: File;
-    preview: string;
-}
 
 @Component({
     selector: 'app-create-recipe',
-    imports: [FormField, RouterLink, IngredientPicker, ConfirmDialog],
+    imports: [FormField, RouterLink, IngredientPicker, ConfirmDialog, StepsEditor],
     templateUrl: './create-recipe.html',
     styleUrl: './create-recipe.css',
 })
@@ -48,7 +43,7 @@ export class CreateRecipe implements OnDestroy {
         dietTypeId: '',
         servings: 1,
         preparationTime: 30,
-        // dodatni sadržaj, sve je opciono
+        // dodatni sadržaj opciono
         videoUrl: '',
         country: '',
         region: '',
@@ -93,6 +88,8 @@ export class CreateRecipe implements OnDestroy {
             : [];
     });
 
+    // koraci pripreme
+    protected readonly steps = signal<StepForm[]>([]);
     // glavna fotografija
     protected readonly photo = signal<File | null>(null);
     protected readonly photoPreview = signal<string | null>(null);
@@ -293,7 +290,7 @@ export class CreateRecipe implements OnDestroy {
 
     private setMainPhoto(file: File): void {
         this.clearPhoto();
-        const error = this.checkPhoto(file);
+        const error = checkPhoto(file);
         if (error) {
             this.photoError.set(error);
             return;
@@ -310,7 +307,7 @@ export class CreateRecipe implements OnDestroy {
             return;
         }
         for (const file of files) {
-            const error = this.checkPhoto(file);
+            const error = checkPhoto(file);
             if (error) {
                 this.additionalError.set(error);
                 return;
@@ -320,16 +317,7 @@ export class CreateRecipe implements OnDestroy {
         this.additionalPhotos.update((photos) => [...photos, ...selected]);
     }
 
-    // ista pravila za glavnu i dodatne fotografije
-    private checkPhoto(file: File): string | null {
-        if (!PHOTO_TYPES.includes(file.type)) {
-            return 'Neispravan format. Dozvoljeni su JPG, PNG i WEBP.';
-        }
-        if (file.size > PHOTO_MAX_BYTES) {
-            return 'Fotografija je prevelika. Najviše je dozvoljeno 10 MB.';
-        }
-        return null;
-    }
+
 
     private clearPhoto(): void {
         const preview = this.photoPreview();
