@@ -37,9 +37,12 @@ import org.springframework.transaction.annotation.Transactional;
 import com.recipes.backend.exceptions.ForbiddenException;
 import com.recipes.backend.repository.CommentRepository;
 import com.recipes.backend.repository.RecipeRatingRepository;
+import com.recipes.backend.domain.PreparationStep;
+import com.recipes.backend.dto.PreparationStepDTO;
 @Service
 public class RecipeService {
     private static final int MAX_ADDITIONAL_PHOTOS = 5;
+    private static final int MAX_STEP_PHOTOS = 3;
     private final RecipeRepository recipeRepository;
     private final RecipeTypeRepository recipeTypeRepository;
     private final UserRepository userRepository;
@@ -62,9 +65,10 @@ public class RecipeService {
     }
 
     public RecipeSummaryDTO createRecipe(Long authorId, CreateRecipeDTO dto, MultipartFile photo,
-                                         List<MultipartFile> additionalPhotos) {
+                                         List<MultipartFile> additionalPhotos, List<MultipartFile> stepPhotos) {
         if (additionalPhotos != null && additionalPhotos.size() > MAX_ADDITIONAL_PHOTOS)
             throw new BadRequestException("Dozvoljeno je najviše " + MAX_ADDITIONAL_PHOTOS + " dodatnih fotografija");
+        checkStepPhotos(dto.steps(), stepPhotos);
 
         User author = userRepository.findById(authorId)
                 .orElseThrow(() -> new NotFoundException("Korisnik ne postoji"));
@@ -75,6 +79,7 @@ public class RecipeService {
         // fotografije idu poslednje, da se ne sačuvaju na disk ako neki podatak nije ispravan
         recipe.setMainPhoto(recipePhotoService.save(photo));
         addAdditionalPhotos(recipe, additionalPhotos);
+        addSteps(recipe, dto.steps(), stepPhotos);
 
         return new RecipeSummaryDTO(recipeRepository.save(recipe));
     }
@@ -130,6 +135,42 @@ public class RecipeService {
             recipePhoto.setPhotoUrl(recipePhotoService.save(photo));
             recipePhoto.setDisplayOrder(order++);
             recipe.addPhoto(recipePhoto);
+        }
+    }
+    // proverava da li se broj slika koraka slaže sa poslatim slikama, pre čuvanja bilo čega
+    private void checkStepPhotos(List<PreparationStepDTO> steps, List<MultipartFile> stepPhotos) {
+        int expected = 0;
+        if (steps != null) {
+            for (PreparationStepDTO step : steps) {
+                int count = step.photoCount() == null ? 0 : step.photoCount();
+                if (count > MAX_STEP_PHOTOS)
+                    throw new BadRequestException("Korak može imati najviše " + MAX_STEP_PHOTOS + " fotografije");
+                expected += count;
+            }
+        }
+        int received = stepPhotos == null ? 0 : stepPhotos.size();
+        if (expected != received)
+            throw new BadRequestException("Broj fotografija koraka ne odgovara poslatim fotografijama");
+    }
+
+    private void addSteps(Recipe recipe, List<PreparationStepDTO> steps, List<MultipartFile> stepPhotos) {
+        if (steps == null) return;
+
+        int photoIndex = 0;
+        int stepNumber = 1;
+        for (PreparationStepDTO dto : steps) {
+            PreparationStep step = new PreparationStep();
+            step.setStepNumber(stepNumber++);
+            step.setTitle(dto.title().trim());
+            step.setDescription(dto.description().trim());
+            step.setPreparationType(dto.preparationType());
+            step.setDuration(dto.duration());
+
+            int count = dto.photoCount() == null ? 0 : dto.photoCount();
+            for (int i = 0; i < count; i++) {
+                step.getPhotos().add(recipePhotoService.save(stepPhotos.get(photoIndex++)));
+            }
+            recipe.addPreparationStep(step);
         }
     }
 

@@ -36,15 +36,17 @@ public class RecipeController {
         Number userId = jwt.getClaim("id");
         recipeService.deleteRecipe(userId.longValue(), id);
     }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public RecipeSummaryDTO createRecipe(@AuthenticationPrincipal Jwt jwt,
                                          @Valid @RequestPart("recipe") CreateRecipeDTO dto,
                                          @RequestPart(value = "photo", required = false) MultipartFile photo,
-                                         @RequestPart(value = "additionalPhotos", required = false) List<MultipartFile> additionalPhotos) {
-        // id prijavljenog korisnika upisan je u token pri prijavi
+                                         @RequestPart(value = "additionalPhotos", required = false) List<MultipartFile> additionalPhotos,
+                                         @RequestPart(value = "stepPhotos", required = false) List<MultipartFile> stepPhotos) {
+        //id prijavljenog korisnika upisan je u token pri prijavi
         Number authorId = jwt.getClaim("id");
-        return recipeService.createRecipe(authorId.longValue(), dto, photo, additionalPhotos);
+        return recipeService.createRecipe(authorId.longValue(), dto, photo, additionalPhotos, stepPhotos);
     }
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public RecipeDetailsDTO updateRecipe(@AuthenticationPrincipal Jwt jwt,
