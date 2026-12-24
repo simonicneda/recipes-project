@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+import java.util.List;
+
 public record PreparationStepDTO(
         @NotBlank(message = "Naslov koraka je obavezan")
         @Size(max = 255, message = "Naslov koraka može imati najviše 255 karaktera")
@@ -24,7 +26,9 @@ public record PreparationStepDTO(
         Integer duration,
 
         @PositiveOrZero(message = "Broj slika ne može biti negativan")
-        Integer photoCount
+        Integer photoCount,
+
+        List<String> existingPhotos
 ) {
     @AssertTrue(message = "Trajanje je obavezno za izabrani tip pripreme")
     public boolean isDurationValid() {
