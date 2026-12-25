@@ -1,5 +1,6 @@
 @for (step of steps(); track step.key; let i = $index, first = $first, last = $last) {
-<div class="step">
+@let errors = stepErrors(step);
+<div class="step" [class.invalid]="showErrors() && hasErrors(step)">
     <div class="step-header">
         <button class="step-toggle" type="button" (click)="toggleStep(step.key)">
             <span class="arrow">{{ openKey() === step.key ? '▾' : '▸' }}</span>
@@ -10,6 +11,9 @@
             @if (step.preparationType) {
             <span class="summary-type">{{ typeLabel(step.preparationType) }}{{ step.duration ? ', ' + step.duration + '
                 min' : '' }}</span>
+            }
+            @if (showErrors() && hasErrors(step)) {
+            <span class="summary-error">nije popunjen</span>
             }
         </button>
         <div class="step-actions">
@@ -23,12 +27,18 @@
     <div class="field">
         <label [for]="'step-title-' + step.key">Naslov</label>
         <input [id]="'step-title-' + step.key" type="text" [value]="step.title" (input)="setText(i, 'title', $event)" />
+        @if (showErrors() && errors.title) {
+        <p class="error">{{ errors.title }}</p>
+        }
     </div>
 
     <div class="field">
         <label [for]="'step-description-' + step.key">Opis</label>
         <textarea [id]="'step-description-' + step.key" rows="3" [value]="step.description"
             (input)="setText(i, 'description', $event)"></textarea>
+        @if (showErrors() && errors.description) {
+        <p class="error">{{ errors.description }}</p>
+        }
     </div>
 
     <div class="row">
@@ -40,12 +50,18 @@
                 <option [value]="type.value">{{ type.label }}</option>
                 }
             </select>
+            @if (showErrors() && errors.preparationType) {
+            <p class="error">{{ errors.preparationType }}</p>
+            }
         </div>
 
         <div class="field">
             <label [for]="'step-duration-' + step.key">Trajanje (min)</label>
             <input [id]="'step-duration-' + step.key" type="number" min="1" [value]="step.duration ?? ''"
                 (input)="setDuration(i, $event)" />
+            @if (showErrors() && errors.duration) {
+            <p class="error">{{ errors.duration }}</p>
+            }
         </div>
     </div>
 
@@ -60,8 +76,14 @@
         @if (photoErrors()[step.key]; as error) {
         <p class="error">{{ error }}</p>
         }
-        @if (step.photos.length) {
+        @if (step.existingPhotos.length || step.photos.length) {
         <div class="thumbs">
+            @for (path of step.existingPhotos; track path) {
+            <div class="thumb">
+                <img [src]="imageUrl(path)" alt="Trenutna fotografija koraka" />
+                <button type="button" (click)="removeExistingPhoto(i, path)">Ukloni</button>
+            </div>
+            }
             @for (photo of step.photos; track photo.preview; let p = $index) {
             <div class="thumb">
                 <img [src]="photo.preview" alt="Fotografija koraka" />

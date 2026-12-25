@@ -29,4 +29,40 @@ export interface StepForm {
     preparationType: PreparationType | '';
     duration: number | null;
     photos: SelectedPhoto[];
+    existingPhotos: string[];
+}
+export interface StepErrors {
+    title?: string;
+    description?: string;
+    preparationType?: string;
+    duration?: string;
+}
+
+// trajanje nije obavezno samo za pripremu bez termičke obrade i ostalo
+export function requiresDuration(type: PreparationType | ''): boolean {
+    return type !== '' && type !== 'NO_HEAT' && type !== 'OTHER';
+}
+
+// iste provere kao na beku, da korisnik odmah vidi šta fali
+export function stepErrors(step: StepForm): StepErrors {
+    const errors: StepErrors = {};
+    if (!step.title.trim()) {
+        errors.title = 'Naslov koraka je obavezan.';
+    }
+    if (!step.description.trim()) {
+        errors.description = 'Opis koraka je obavezan.';
+    }
+    if (!step.preparationType) {
+        errors.preparationType = 'Tip pripreme je obavezan.';
+    }
+    if (step.duration !== null && (step.duration < 1 || !Number.isInteger(step.duration))) {
+        errors.duration = 'Trajanje mora biti pozitivan ceo broj.';
+    } else if (step.duration === null && requiresDuration(step.preparationType)) {
+        errors.duration = 'Trajanje je obavezno za izabrani tip pripreme.';
+    }
+    return errors;
+}
+
+export function hasErrors(step: StepForm): boolean {
+    return Object.keys(stepErrors(step)).length > 0;
 }
