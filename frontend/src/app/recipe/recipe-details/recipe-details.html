@@ -82,6 +82,42 @@
                 </ul>
             </section>
 
+            @if (recipe.steps.length) {
+            <section>
+                <div class="steps-header">
+                    <h2>Koraci pripreme</h2>
+                    <!-- režim kuvanja se pravi u S1.23, do tada je dugme neaktivno -->
+                    <button class="cooking-btn" type="button" disabled title="Režim kuvanja stiže uskoro">
+                        Pokreni režim kuvanja
+                    </button>
+                </div>
+                <ol class="steps">
+                    @for (step of recipe.steps; track step.stepNumber) {
+                    <li class="step">
+                        <span class="step-number">{{ step.stepNumber }}</span>
+                        <div class="step-body">
+                            <h3>{{ step.title }}</h3>
+                            <p class="step-meta">
+                                {{ typeLabel(step.preparationType) }}
+                                @if (step.duration) {
+                                · {{ step.duration }} min
+                                }
+                            </p>
+                            <p class="step-description">{{ step.description }}</p>
+                            @if (step.photos.length) {
+                            <div class="step-photos">
+                                @for (path of step.photos; track path) {
+                                <img [src]="imageUrl(path)" [alt]="step.title" />
+                                }
+                            </div>
+                            }
+                        </div>
+                    </li>
+                    }
+                </ol>
+            </section>
+            }
+
             @if (recipe.additionalPhotos.length) {
             <section>
                 <h2>Fotografije</h2>

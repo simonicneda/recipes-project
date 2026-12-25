@@ -240,6 +240,100 @@
     cursor: pointer;
 }
 
+.steps-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 28px 0 10px;
+}
+
+.details-content .steps-header h2 {
+    margin: 0;
+}
+
+.cooking-btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    background: #6c8b55;
+    color: white;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.cooking-btn:disabled {
+    background: #b9c9ad;
+    cursor: not-allowed;
+}
+
+.steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.step-number {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #eef2e9;
+    color: #587442;
+    font-weight: 600;
+}
+
+.step-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.step-body h3 {
+    margin: 4px 0 4px;
+    font-size: 16px;
+    color: #333;
+}
+
+.step-meta {
+    margin: 0 0 8px;
+    color: #888;
+    font-size: 14px;
+}
+
+.step-description {
+    margin: 0;
+    color: #444;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.step-photos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.step-photos img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
 /* na telefonu slika ide iznad naziva */
 @media (max-width: 650px) {
     .details-header {
