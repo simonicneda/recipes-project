@@ -1,6 +1,7 @@
-import { Component, model, OnDestroy, signal } from '@angular/core';
-import { MAX_STEP_PHOTOS, PREPARATION_TYPES, PreparationType, StepForm } from '../preparation-step';
+import { Component, inject, input, model, OnDestroy, signal } from '@angular/core';
+import { hasErrors, MAX_STEP_PHOTOS, PREPARATION_TYPES, PreparationType, StepForm, stepErrors } from '../preparation-step';
 import { checkPhoto } from '../photo-check';
+import { RecipeService } from '../recipes.service';
 
 @Component({
     selector: 'app-steps-editor',
@@ -8,18 +9,24 @@ import { checkPhoto } from '../photo-check';
     styleUrl: './steps-editor.css',
 })
 export class StepsEditor implements OnDestroy {
+    private readonly recipeService = inject(RecipeService);
+
     readonly steps = model<StepForm[]>([]);
+    // roditelj ga uključi posle klika na Sačuvaj
+    readonly showErrors = input(false);
+
     protected readonly types = PREPARATION_TYPES;
     protected readonly maxPhotos = MAX_STEP_PHOTOS;
+    protected readonly stepErrors = stepErrors;
+    protected readonly hasErrors = hasErrors;
     protected readonly photoErrors = signal<Record<number, string>>({});
     protected readonly dragKey = signal<number | null>(null);
     // otvoren je samo jedan korak, ostali su zatvoreni u jedan red
     protected readonly openKey = signal<number | null>(null);
 
-    private nextKey = 1;
-
     protected addStep(): void {
-        const key = this.nextKey++;
+        // novi korak dobija broj veći od svih postojećih
+        const key = Math.max(0, ...this.steps().map((step) => step.key)) + 1;
         this.steps.update((steps) => [...steps, {
             key,
             title: '',
@@ -27,6 +34,7 @@ export class StepsEditor implements OnDestroy {
             preparationType: '',
             duration: null,
             photos: [],
+            existingPhotos: [],
         }]);
         // novi korak se odmah otvara za popunjavanje
         this.openKey.set(key);
@@ -93,6 +101,15 @@ export class StepsEditor implements OnDestroy {
         this.setPhotoError(step.key, null);
     }
 
+    protected imageUrl(path: string): string {
+        return this.recipeService.imageUrl(path);
+    }
+
+    protected removeExistingPhoto(index: number, path: string): void {
+        const step = this.steps()[index];
+        this.updateStep(index, { existingPhotos: step.existingPhotos.filter((photo) => photo !== path) });
+        this.setPhotoError(step.key, null);
+    }
     ngOnDestroy(): void {
         this.steps().forEach((step) => step.photos.forEach((photo) => URL.revokeObjectURL(photo.preview)));
     }
@@ -101,7 +118,7 @@ export class StepsEditor implements OnDestroy {
         const step = this.steps()[index];
         this.setPhotoError(step.key, null);
 
-        if (step.photos.length + files.length > MAX_STEP_PHOTOS) {
+        if (step.existingPhotos.length + step.photos.length + files.length > MAX_STEP_PHOTOS) {
             this.setPhotoError(step.key, `Korak može imati najviše ${MAX_STEP_PHOTOS} fotografije.`);
             return;
         }

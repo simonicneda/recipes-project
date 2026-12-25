@@ -12,19 +12,20 @@ export class RecipeService {
 
   constructor(private http: HttpClient) { }
 
-  createRecipe(recipe: CreateRecipe, photo: File, additionalPhotos: File[]): Observable<Recipe> {
-    const formData = this.toFormData(recipe, photo, additionalPhotos);
+  createRecipe(recipe: CreateRecipe, photo: File, additionalPhotos: File[], stepPhotos: File[]): Observable<Recipe> {
+    const formData = this.toFormData(recipe, photo, additionalPhotos, stepPhotos);
     return this.http.post<Recipe>(this.apiUrl, formData);
   }
 
   // fotografije nisu obavezne, ako se ne pošalju ostaju stare
-  updateRecipe(id: number, recipe: CreateRecipe, photo: File | null, additionalPhotos: File[]): Observable<RecipeDetails> {
-    const formData = this.toFormData(recipe, photo, additionalPhotos);
+  updateRecipe(id: number, recipe: CreateRecipe, photo: File | null, additionalPhotos: File[],
+    stepPhotos: File[]): Observable<RecipeDetails> {
+    const formData = this.toFormData(recipe, photo, additionalPhotos, stepPhotos);
     return this.http.put<RecipeDetails>(`${this.apiUrl}/${id}`, formData);
   }
 
   // recept ide kao JSON, a fotografije kao fajlovi
-  private toFormData(recipe: CreateRecipe, photo: File | null, additionalPhotos: File[]): FormData {
+  private toFormData(recipe: CreateRecipe, photo: File | null, additionalPhotos: File[], stepPhotos: File[]): FormData {
     const formData = new FormData();
     formData.append('recipe', new Blob([JSON.stringify(recipe)], { type: 'application/json' }));
     if (photo) {
@@ -32,6 +33,10 @@ export class RecipeService {
     }
     for (const file of additionalPhotos) {
       formData.append('additionalPhotos', file);
+    }
+    // slike svih koraka redom; bek ih deli prema photoCount svakog koraka
+    for (const file of stepPhotos) {
+      formData.append('stepPhotos', file);
     }
     return formData;
   }

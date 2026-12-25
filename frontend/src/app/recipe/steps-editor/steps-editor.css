@@ -6,6 +6,17 @@
     background: #fbfcf9;
 }
 
+.step.invalid {
+    border-color: #e0a39c;
+}
+
+.summary-error {
+    margin-left: auto;
+    color: #d9534f;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
 .step-header {
     display: flex;
     align-items: center;

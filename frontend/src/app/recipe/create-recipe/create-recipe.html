@@ -128,7 +128,7 @@
             }
             <div class="steps">
                 <h3>Koraci pripreme</h3>
-                <app-steps-editor [(steps)]="steps" />
+                <app-steps-editor [(steps)]="steps" [showErrors]="showStepErrors()" />
             </div>
             <div class="extra">
                 <h3>Dodatni sadržaj <span class="optional">(opciono)</span></h3>

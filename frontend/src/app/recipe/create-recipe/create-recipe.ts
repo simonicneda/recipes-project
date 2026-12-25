@@ -12,7 +12,7 @@ import { AuthService } from '../../auth/auth.service';
 import { CreateRecipe as CreateRecipeData, Recipe, RecipeDetails } from '../recipe.model';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { StepsEditor } from '../steps-editor/steps-editor';
-import { SelectedPhoto, StepForm } from '../preparation-step';
+import { hasErrors, PreparationType, SelectedPhoto, StepForm } from '../preparation-step';
 import { checkPhoto } from '../photo-check';
 
 const MAX_ADDITIONAL_PHOTOS = 5;
@@ -35,6 +35,7 @@ export class CreateRecipe implements OnDestroy {
     protected readonly recipeId = Number(this.route.snapshot.paramMap.get('id')) || null;
     protected readonly existingPhoto = signal<string | null>(null);
     protected readonly loadError = signal<string | null>(null);
+
 
     private readonly model = signal({
         name: '',
@@ -90,6 +91,8 @@ export class CreateRecipe implements OnDestroy {
 
     // koraci pripreme
     protected readonly steps = signal<StepForm[]>([]);
+    // greške koraka se prikazuju tek posle prvog klika na Sačuvaj
+    protected readonly showStepErrors = signal(false);
     // glavna fotografija
     protected readonly photo = signal<File | null>(null);
     protected readonly photoPreview = signal<string | null>(null);
@@ -167,6 +170,7 @@ export class CreateRecipe implements OnDestroy {
 
         // prikazuje poruke i pored polja koja korisnik nije ni otvorio
         this.form().markAsTouched();
+        this.showStepErrors.set(true);
 
         // pri izmeni fotografija nije obavezna, ostaje stara
         if (!this.recipeId && !this.photo() && !this.photoError()) {
@@ -174,7 +178,8 @@ export class CreateRecipe implements OnDestroy {
         }
 
         const photo = this.photo();
-        if (!this.form().valid() || (!photo && !this.recipeId) || this.saving()) {
+        const stepsValid = this.steps().every((step) => !hasErrors(step));
+        if (!this.form().valid() || !stepsValid || (!photo && !this.recipeId) || this.saving()) {
             return;
         }
 
@@ -214,15 +219,24 @@ export class CreateRecipe implements OnDestroy {
             story: values.story.trim() || null,
             // poreklo se šalje samo ako je bar nešto upisano
             origin: origin.country || origin.region || origin.city ? origin : null,
+            steps: this.steps().map((step) => ({
+                title: step.title.trim(),
+                description: step.description.trim(),
+                preparationType: step.preparationType as PreparationType,
+                duration: step.duration,
+                photoCount: step.photos.length,
+                existingPhotos: step.existingPhotos,
+            })),
         };
         const additional = this.additionalPhotos().map((selected) => selected.file);
-
+        // nove slike svih koraka redom, kako ih bek ocekuje
+        const stepPhotos = this.steps().flatMap((step) => step.photos.map((selected) => selected.file));
         this.saving.set(true);
         this.saveError.set(null);
 
         const request: Observable<Recipe> = this.recipeId
-            ? this.recipeService.updateRecipe(this.recipeId, recipe, photo, additional)
-            : this.recipeService.createRecipe(recipe, photo!, additional);
+            ? this.recipeService.updateRecipe(this.recipeId, recipe, photo, additional, stepPhotos)
+            : this.recipeService.createRecipe(recipe, photo!, additional, stepPhotos);
 
         request.subscribe({
             // posle izmene se otvaraju detalji, pa se odmah vide novi podaci
@@ -286,6 +300,15 @@ export class CreateRecipe implements OnDestroy {
 
         this.existingPhoto.set(recipe.mainPhoto);
         this.existingAdditionalPhotos.set(recipe.additionalPhotos);
+        this.steps.set(recipe.steps.map((step, index) => ({
+            key: index + 1,
+            title: step.title,
+            description: step.description,
+            preparationType: step.preparationType,
+            duration: step.duration,
+            photos: [],
+            existingPhotos: step.photos,
+        })));
     }
 
     private setMainPhoto(file: File): void {

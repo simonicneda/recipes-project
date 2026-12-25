@@ -1,4 +1,5 @@
 import { IngredientType } from "../ingredient/ingredient.model";
+import { PreparationType } from "./preparation-step";
 
 export interface Recipe {
   id: number;
@@ -38,6 +39,24 @@ export interface RecipeDetails extends Recipe {
   videoUrl: string | null;
   story: string | null;
   origin: RecipeOrigin | null;
+  steps: RecipeStepDetails[];
+}
+export interface RecipeStepDetails {
+  stepNumber: number;
+  title: string;
+  description: string;
+  preparationType: PreparationType;
+  duration: number | null;
+  photos: string[];
+}
+// korak kako ga bek prima; nove slike idu posebno, u delu stepPhotos
+export interface CreateRecipeStep {
+  title: string;
+  description: string;
+  preparationType: PreparationType;
+  duration: number | null;
+  photoCount: number;
+  existingPhotos: string[];
 }
 export interface CreateRecipeIngredient {
   ingredientId: number;
@@ -55,6 +74,7 @@ export interface CreateRecipe {
   videoUrl: string | null;
   story: string | null;
   origin: RecipeOrigin | null;
+  steps: CreateRecipeStep[];
 }
 export interface PageResponse<T> {
   content: T[];
