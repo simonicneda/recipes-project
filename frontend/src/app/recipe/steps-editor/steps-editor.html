@@ -1,0 +1,80 @@
+@for (step of steps(); track step.key; let i = $index, first = $first, last = $last) {
+<div class="step">
+    <div class="step-header">
+        <button class="step-toggle" type="button" (click)="toggleStep(step.key)">
+            <span class="arrow">{{ openKey() === step.key ? '▾' : '▸' }}</span>
+            <strong>Korak {{ i + 1 }}</strong>
+            @if (step.title) {
+            <span class="summary">– {{ step.title }}</span>
+            }
+            @if (step.preparationType) {
+            <span class="summary-type">{{ typeLabel(step.preparationType) }}{{ step.duration ? ', ' + step.duration + '
+                min' : '' }}</span>
+            }
+        </button>
+        <div class="step-actions">
+            <button type="button" title="Pomeri gore" [disabled]="first" (click)="moveStep(i, -1)">↑</button>
+            <button type="button" title="Pomeri dole" [disabled]="last" (click)="moveStep(i, 1)">↓</button>
+            <button class="remove-btn" type="button" (click)="removeStep(i)">Ukloni</button>
+        </div>
+    </div>
+
+    @if (openKey() === step.key) {
+    <div class="field">
+        <label [for]="'step-title-' + step.key">Naslov</label>
+        <input [id]="'step-title-' + step.key" type="text" [value]="step.title" (input)="setText(i, 'title', $event)" />
+    </div>
+
+    <div class="field">
+        <label [for]="'step-description-' + step.key">Opis</label>
+        <textarea [id]="'step-description-' + step.key" rows="3" [value]="step.description"
+            (input)="setText(i, 'description', $event)"></textarea>
+    </div>
+
+    <div class="row">
+        <div class="field">
+            <label [for]="'step-type-' + step.key">Tip pripreme</label>
+            <select [id]="'step-type-' + step.key" [value]="step.preparationType" (change)="setType(i, $event)">
+                <option value="" disabled hidden>Izaberi tip</option>
+                @for (type of types; track type.value) {
+                <option [value]="type.value">{{ type.label }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="field">
+            <label [for]="'step-duration-' + step.key">Trajanje (min)</label>
+            <input [id]="'step-duration-' + step.key" type="number" min="1" [value]="step.duration ?? ''"
+                (input)="setDuration(i, $event)" />
+        </div>
+    </div>
+
+    <div class="field">
+        <span class="field-label">Fotografije koraka (najviše {{ maxPhotos }})</span>
+        <label class="drop-zone" [for]="'step-photos-' + step.key" [class.drag-over]="dragKey() === step.key"
+            (dragover)="onDragOver($event, step.key)" (dragleave)="dragKey.set(null)" (drop)="onDrop(i, $event)">
+            Prevuci fotografije ovde ili klikni da izabereš
+        </label>
+        <input [id]="'step-photos-' + step.key" class="file-input" type="file" multiple
+            accept="image/jpeg,image/png,image/webp" (change)="onPhotosSelected(i, $event)" />
+        @if (photoErrors()[step.key]; as error) {
+        <p class="error">{{ error }}</p>
+        }
+        @if (step.photos.length) {
+        <div class="thumbs">
+            @for (photo of step.photos; track photo.preview; let p = $index) {
+            <div class="thumb">
+                <img [src]="photo.preview" alt="Fotografija koraka" />
+                <button type="button" (click)="removePhoto(i, p)">Ukloni</button>
+            </div>
+            }
+        </div>
+        }
+    </div>
+    }
+</div>
+} @empty {
+<p class="empty">Recept još nema korake pripreme.</p>
+}
+
+<button class="add-step-btn" type="button" (click)="addStep()">+ Dodaj korak</button>

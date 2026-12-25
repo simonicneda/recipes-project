@@ -1,0 +1,187 @@
+.step {
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border: 1px solid #e3e8dc;
+    border-radius: 8px;
+    background: #fbfcf9;
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* razmak ispod zaglavlja samo kad je korak otvoren */
+.step-header:has(+ .field) {
+    margin-bottom: 12px;
+}
+
+.step-toggle {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #333;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.arrow {
+    color: #6c8b55;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.summary {
+    overflow: hidden;
+    color: #555;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.summary-type {
+    color: #888;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.step-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.step-actions button {
+    padding: 4px 10px;
+    border: 1px solid #6c8b55;
+    border-radius: 6px;
+    background: white;
+    color: #6c8b55;
+    cursor: pointer;
+}
+
+.step-actions button:disabled {
+    border-color: #ccc;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.step-actions .remove-btn {
+    border-color: #c0564b;
+    color: #c0564b;
+}
+
+.row {
+    display: flex;
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.field label,
+.field-label {
+    font-weight: 500;
+    color: #333;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.field textarea {
+    resize: none;
+}
+
+.drop-zone {
+    padding: 16px;
+    border: 2px dashed #b9c9ad;
+    border-radius: 8px;
+    background: #f7faf4;
+    color: #666;
+    text-align: center;
+    cursor: pointer;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+    border-color: #6c8b55;
+    background: #eef2e9;
+}
+
+.file-input {
+    display: none;
+}
+
+.thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.thumb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.thumb img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.thumb button {
+    border: none;
+    background: none;
+    color: #c0564b;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.error {
+    margin: 0;
+    color: #d9534f;
+    font-size: 13px;
+}
+
+.empty {
+    margin: 0 0 12px;
+    color: #777;
+    font-size: 14px;
+}
+
+.add-step-btn {
+    padding: 8px 16px;
+    border: 1px dashed #6c8b55;
+    border-radius: 6px;
+    background: white;
+    color: #6c8b55;
+    cursor: pointer;
+}
+
+.add-step-btn:hover {
+    background: #eef2e9;
+}
