@@ -1,8 +1,13 @@
 <div class="my-reports-container">
 
     <div class="page-header">
-        <h1>Moje prijave</h1>
-        <p>Pregled svih prijava koje si poslala.</p>
+        @if (isAdmin()) {
+            <h1>Administracija prijava</h1>
+            <p>Pregled aktivnih i obradjenih prijava svih korisnika.</p>
+        } @else {
+            <h1>Moje prijave</h1>
+            <p>Pregled svih prijava koje ste poslali.</p>
+        }
     </div>
 
     @if (isLoading()) {
@@ -69,12 +74,19 @@
                         <span class="detail-label">Razlog prijave</span>
                         <p>{{ report.reason }}</p>
                     </div>
-                    @if (report.status === 'NEW') {
-                        <button
-                            class="withdraw-button"
-                            (click)="withdrawReport(report.id)">
-                            Povuci prijavu
-                        </button>
+                    @if (isAdmin()) {
+                        @if (report.status === 'NEW') {
+                            <button>Odobri prijavu</button>
+                            <button>Odbij prijavu</button>
+                        }
+                    } @else {
+                        @if (report.status === 'NEW') {
+                            <button
+                                class="withdraw-button"
+                                (click)="withdrawReport(report.id)">
+                                Povuci prijavu
+                            </button>
+                        }
                     }
 
                 </div>

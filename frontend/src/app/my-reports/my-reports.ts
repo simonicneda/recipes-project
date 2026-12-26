@@ -18,6 +18,7 @@ export class MyReports {
   protected readonly reports = signal<ReportDTO[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal('');
+  protected readonly isAdmin=signal(false);
 
   constructor() {
       this.loadReports();    
@@ -31,7 +32,12 @@ export class MyReports {
       return;
     }
 
-    this.reportService.getMyReports(session.id).subscribe({
+    this.isAdmin.set(session.role==='ADMIN');
+
+    const req=session.role==='ADMIN' ? this.reportService.getAllReports()
+      :this.reportService.getMyReports(session.id);
+
+    req.subscribe({
       next:(reports)=>{
         this.reports.set(reports);
         this.isLoading.set(false);

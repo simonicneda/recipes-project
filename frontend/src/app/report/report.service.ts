@@ -23,6 +23,10 @@ export class ReportService{
             responseType: 'text'
         }
     );
-}
+    }
+
+    getAllReports():Observable<ReportDTO[]>{
+        return this.http.get<ReportDTO[]>(this.apiurl+'/admin');
+    }
 
 }
