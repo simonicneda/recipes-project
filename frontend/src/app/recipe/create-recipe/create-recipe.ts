@@ -307,10 +307,9 @@ export class CreateRecipe implements OnDestroy {
             // nova verzija počinje bez objašnjenja, a izmena verzije zadržava svoje
             changes: this.isModify ? '' : recipe.changes ?? '',
         });
-        // polje se vidi i kad autor menja svoju postojeću verziju
-        this.isModification.set(this.isModify || recipe.originalRecipeId !== null);
 
-        // namirnice se pretvaraju u oblik koji koristi birač namirnica
+        this.isModification.set(this.isModify || recipe.modification);
+
         this.ingredients.set(recipe.ingredients.map((item) => ({
             ingredient: {
                 id: item.ingredientId,

@@ -11,6 +11,16 @@
                 <p class="author">
                     Autor: <a [routerLink]="['/profile', recipe.authorId]">{{ recipe.author }}</a>
                 </p>
+                @if (recipe.modification) {
+                <p class="modification">
+                    @if (recipe.originalRecipeId) {
+                    Ovaj recept je modifikacija recepta
+                    <a [routerLink]="['/recipes', recipe.originalRecipeId]">{{ recipe.originalRecipeName }}</a>
+                    } @else {
+                    Ovaj recept je modifikacija recepta koji više nije dostupan.
+                    }
+                </p>
+                }
 
                 <div class="tags">
                     <span>{{ recipe.mealType }}</span>
@@ -148,6 +158,12 @@
                 <h2>Video</h2>
                 <a class="video-link" [href]="recipe.videoUrl" target="_blank" rel="noopener">Pogledaj video
                     pripreme</a>
+            </section>
+            }
+            @if (recipe.changes) {
+            <section class="story">
+                <h2>Šta je izmenjeno</h2>
+                <p>{{ recipe.changes }}</p>
             </section>
             }
 
