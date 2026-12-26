@@ -17,24 +17,48 @@ import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
+import com.recipes.backend.dto.FavoriteStatusDTO;
+import com.recipes.backend.service.FavoriteRecipeService;
 @RestController
 @RequestMapping("/api/recipes")
 @CrossOrigin(origins = "http://localhost:4200")
 public class RecipeController {
-
-
     private final RecipeService recipeService;
     private final RecipePhotoService recipePhotoService;
+    private final FavoriteRecipeService favoriteRecipeService;
 
-    public RecipeController(RecipeService recipeService, RecipePhotoService recipePhotoService){
+    public RecipeController(RecipeService recipeService, RecipePhotoService recipePhotoService,
+                            FavoriteRecipeService favoriteRecipeService){
         this.recipeService=recipeService;
         this.recipePhotoService=recipePhotoService;
+        this.favoriteRecipeService=favoriteRecipeService;
     }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteRecipe(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         Number userId = jwt.getClaim("id");
         recipeService.deleteRecipe(userId.longValue(), id);
+    }
+
+    @GetMapping("/{id}/favorite")
+    public FavoriteStatusDTO isFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        Number userId = jwt.getClaim("id");
+        return new FavoriteStatusDTO(favoriteRecipeService.isFavorite(userId.longValue(), id));
+    }
+
+    @PutMapping("/{id}/favorite")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void addFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        Number userId = jwt.getClaim("id");
+        favoriteRecipeService.addFavorite(userId.longValue(), id);
+    }
+
+    @DeleteMapping("/{id}/favorite")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        Number userId = jwt.getClaim("id");
+        favoriteRecipeService.removeFavorite(userId.longValue(), id);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

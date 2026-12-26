@@ -41,6 +41,7 @@ import com.recipes.backend.domain.PreparationStep;
 import com.recipes.backend.dto.PreparationStepDTO;
 import java.util.HashSet;
 import java.util.Set;
+import com.recipes.backend.repository.FavoriteRecipeRepository;
 @Service
 public class RecipeService {
     private static final int MAX_ADDITIONAL_PHOTOS = 5;
@@ -52,11 +53,12 @@ public class RecipeService {
     private final IngredientRepository ingredientRepository;
     private final RecipeRatingRepository ratingRepository;
     private final CommentRepository commentRepository;
+    private final FavoriteRecipeRepository favoriteRepository;
 
     public RecipeService(RecipeRepository recipeRepository, RecipeTypeRepository recipeTypeRepository,
                          UserRepository userRepository, RecipePhotoService recipePhotoService,
                          IngredientRepository ingredientRepository, RecipeRatingRepository ratingRepository,
-                         CommentRepository commentRepository){
+                         CommentRepository commentRepository, FavoriteRecipeRepository favoriteRepository){
         this.recipeRepository=recipeRepository;
         this.recipeTypeRepository=recipeTypeRepository;
         this.userRepository=userRepository;
@@ -64,6 +66,7 @@ public class RecipeService {
         this.ingredientRepository=ingredientRepository;
         this.ratingRepository=ratingRepository;
         this.commentRepository=commentRepository;
+        this.favoriteRepository=favoriteRepository;
     }
 
     public RecipeSummaryDTO createRecipe(Long authorId, CreateRecipeDTO dto, MultipartFile photo,
@@ -203,6 +206,7 @@ public class RecipeService {
         //prvo sve sto pokazuje na recept, pa onda sam recept
         ratingRepository.deleteByRecipeId(recipeId);
         commentRepository.deleteByRecipeId(recipeId);
+        favoriteRepository.deleteByRecipeId(recipeId);
         recipeRepository.removeOriginalLink(recipeId);
         // namirnice, slike i koraci se brisu sami jer je cascade
         recipeRepository.delete(recipe);
