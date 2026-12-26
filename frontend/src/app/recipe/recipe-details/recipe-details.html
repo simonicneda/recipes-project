@@ -32,6 +32,11 @@
                     <button class="delete-btn" type="button" (click)="showDeleteDialog.set(true)">Obriši recept</button>
                 </div>
                 }
+                @if (isLoggedIn() && !isAuthor()) {
+                <div class="author-actions">
+                    <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'modify']">Napravi svoju verziju</a>
+                </div>
+                }
                 @if (favorite() !== null) {
                 <button class="favorite-btn" type="button" [class.active]="favorite()" (click)="toggleFavorite(recipe)">
                     <span class="heart">{{ favorite() ? '♥' : '♡' }}</span>
