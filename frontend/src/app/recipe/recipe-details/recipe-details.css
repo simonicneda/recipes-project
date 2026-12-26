@@ -51,6 +51,16 @@
     color: #587442;
 }
 
+.modification {
+    margin: -8px 0 16px;
+    color: #666;
+    font-style: italic;
+}
+
+.modification a {
+    color: #587442;
+}
+
 .tags,
 .facts {
     display: flex;

@@ -40,6 +40,7 @@ export interface RecipeDetails extends Recipe {
   story: string | null;
   origin: RecipeOrigin | null;
   steps: RecipeStepDetails[];
+  modification: boolean;
   originalRecipeId: number | null;
   originalRecipeName: string | null;
   changes: string | null;

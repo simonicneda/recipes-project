@@ -85,6 +85,7 @@ public class RecipeService {
         recipe.setAuthor(author);
         fillRecipe(recipe, dto);
         if (original != null) {
+            recipe.setModification(true);
             recipe.setOriginalRecipe(original);
             recipe.setChanges(emptyToNull(dto.changes()));
         }
@@ -114,7 +115,7 @@ public class RecipeService {
         recipe.getIngredients().clear();
         fillRecipe(recipe, dto);
 
-        if (recipe.getOriginalRecipe() != null) {
+        if (recipe.isModification()) {
             recipe.setChanges(emptyToNull(dto.changes()));
         }
         if (photo != null && !photo.isEmpty()) {

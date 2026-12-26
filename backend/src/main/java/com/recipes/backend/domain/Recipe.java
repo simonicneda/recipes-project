@@ -86,6 +86,8 @@ public class Recipe {
     @Column(columnDefinition = "TEXT")
     private String changes;
 
+    private boolean modification;
+
     private LocalDateTime createdAt;
 
     public Recipe() {}
@@ -171,6 +173,9 @@ public class Recipe {
     public String getChanges() {
         return changes;
     }
+    public boolean isModification() {
+        return modification;
+    }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
@@ -226,6 +231,9 @@ public class Recipe {
 
     public void setChanges(String changes) {
         this.changes = changes;
+    }
+    public void setModification(boolean modification) {
+        this.modification = modification;
     }
 
     public void addIngredient(RecipeIngredient ingredient) {
