@@ -52,6 +52,14 @@ export const routes: Routes = [
       import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
   },
   {
+    path: 'recipes/:id/modify',
+    canActivate: [authGuard],
+    // ista forma, ali pravi novu verziju tuđeg recepta
+    data: { modify: true },
+    loadComponent: () =>
+      import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
+  },
+  {
     path: 'recipes/:id',
     loadComponent: () =>
       import('./recipe/recipe-details/recipe-details').then(m => m.RecipeDetailsPage),

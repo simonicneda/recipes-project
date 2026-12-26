@@ -31,11 +31,14 @@ export class CreateRecipe implements OnDestroy {
     private readonly route = inject(ActivatedRoute);
     private readonly authService = inject(AuthService);
 
-    // id iz adrese /recipes/5/edit, a kod novog recepta ga nema
-    protected readonly recipeId = Number(this.route.snapshot.paramMap.get('id')) || null;
+    // /recipes/5/modify pravi novu verziju recepta 5, a /recipes/5/edit menja recept 5
+    protected readonly isModify = this.route.snapshot.data['modify'] === true;
+    private readonly routeId = Number(this.route.snapshot.paramMap.get('id')) || null;
+    // id recepta koji se menja, a kod novog recepta i modifikacije ga nema
+    protected readonly recipeId = this.isModify ? null : this.routeId;
+    protected readonly originalId = this.isModify ? this.routeId : null;
     protected readonly existingPhoto = signal<string | null>(null);
     protected readonly loadError = signal<string | null>(null);
-
 
     private readonly model = signal({
         name: '',
@@ -93,6 +96,7 @@ export class CreateRecipe implements OnDestroy {
     protected readonly steps = signal<StepForm[]>([]);
     // greške koraka se prikazuju tek posle prvog klika na Sačuvaj
     protected readonly showStepErrors = signal(false);
+
     // glavna fotografija
     protected readonly photo = signal<File | null>(null);
     protected readonly photoPreview = signal<string | null>(null);
@@ -113,8 +117,9 @@ export class CreateRecipe implements OnDestroy {
     protected readonly showSaveDialog = signal(false);
 
     constructor() {
-        if (this.recipeId) {
-            this.loadRecipe(this.recipeId);
+        // forma se popunjava i kod izmene i kod nove verzije recepta
+        if (this.routeId) {
+            this.loadRecipe(this.routeId);
         }
     }
 
@@ -172,14 +177,15 @@ export class CreateRecipe implements OnDestroy {
         this.form().markAsTouched();
         this.showStepErrors.set(true);
 
-        // pri izmeni fotografija nije obavezna, ostaje stara
-        if (!this.recipeId && !this.photo() && !this.photoError()) {
+        // pri izmeni i modifikaciji fotografija nije obavezna, ostaje postojeća
+        const photoRequired = !this.recipeId && !this.originalId;
+        if (photoRequired && !this.photo() && !this.photoError()) {
             this.photoError.set('Glavna fotografija je obavezna.');
         }
 
         const photo = this.photo();
         const stepsValid = this.steps().every((step) => !hasErrors(step));
-        if (!this.form().valid() || !stepsValid || (!photo && !this.recipeId) || this.saving()) {
+        if (!this.form().valid() || !stepsValid || (photoRequired && !photo) || this.saving()) {
             return;
         }
 
@@ -256,9 +262,14 @@ export class CreateRecipe implements OnDestroy {
     private loadRecipe(id: number): void {
         this.recipeService.getRecipe(id).subscribe({
             next: (recipe) => {
-                // recept menja samo autor, bek to proverava i vraća 403
-                if (recipe.authorId !== this.authService.session()?.id) {
+                const isAuthor = recipe.authorId === this.authService.session()?.id;
+                // recept menja samo autor, a svoju verziju pravi samo neko drugi
+                if (!this.isModify && !isAuthor) {
                     this.loadError.set('Možeš da menjaš samo svoje recepte.');
+                    return;
+                }
+                if (this.isModify && isAuthor) {
+                    this.loadError.set('Ne možeš da napraviš svoju verziju sopstvenog recepta.');
                     return;
                 }
                 this.fillForm(recipe);
@@ -339,8 +350,6 @@ export class CreateRecipe implements OnDestroy {
         const selected = files.map((file) => ({ file, preview: URL.createObjectURL(file) }));
         this.additionalPhotos.update((photos) => [...photos, ...selected]);
     }
-
-
 
     private clearPhoto(): void {
         const preview = this.photoPreview();
