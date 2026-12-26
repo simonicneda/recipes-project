@@ -26,6 +26,15 @@
                 @if (originText()) {
                 <p class="origin">Poreklo: {{ originText() }}</p>
                 }
+                @if (favorite() !== null) {
+                <button class="favorite-btn" type="button" [class.active]="favorite()" (click)="toggleFavorite(recipe)">
+                    <span class="heart">{{ favorite() ? '♥' : '♡' }}</span>
+                    {{ favorite() ? 'U omiljenim' : 'Dodaj u omiljene' }}
+                </button>
+                }
+                @if (favoriteError()) {
+                <p class="favorite-error">{{ favoriteError() }}</p>
+                }
                 @if (isAuthor()) {
                 <div class="author-actions">
                     <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'edit']">Izmeni recept</a>
