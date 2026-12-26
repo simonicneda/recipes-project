@@ -49,6 +49,9 @@
               <span>{{ recipe.dietType }}</span>
             </div>
             <h4>{{ recipe.name }}</h4>
+            @if (tab() === 'favorites') {
+            <p class="recipe-author">Autor: {{ recipe.author }}</p>
+            }
             <div class="recipe-details">
               <span>◷ {{ recipe.preparationTime }} min</span>
               <span>♙ {{ recipe.servings }} porcija</span>

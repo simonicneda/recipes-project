@@ -51,14 +51,32 @@
     color: #587442;
 }
 
+/* oznaka modifikacije u istaknutom okviru ispod zaglavlja */
+.modification-box {
+    margin-top: 24px;
+    padding: 14px 16px;
+    border-left: 4px solid #6c8b55;
+    border-radius: 8px;
+    background: #f7faf4;
+}
+
 .modification {
-    margin: -8px 0 16px;
-    color: #666;
+    margin: 0;
+    color: #555;
     font-style: italic;
 }
 
 .modification a {
     color: #587442;
+    font-weight: 600;
+}
+
+.changes {
+    margin: 8px 0 0;
+    color: #666;
+    font-size: 14px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .tags,
@@ -379,6 +397,58 @@
     margin: 6px 0 0;
     color: #d9534f;
     font-size: 13px;
+}
+
+.modification-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.modification-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #e3e8dc;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.modification-card:hover {
+    background: #f7faf4;
+}
+
+.modification-card img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.modification-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.modification-card span {
+    color: #666;
+    font-size: 14px;
+}
+
+.more-btn {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 1px solid #587442;
+    border-radius: 6px;
+    background: white;
+    color: #587442;
+    font: inherit;
+    cursor: pointer;
 }
 
 /* na telefonu slika ide iznad naziva */
