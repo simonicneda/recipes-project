@@ -41,7 +41,11 @@ public class RecipeSecurityConfiguration {
                         path.matcher(HttpMethod.PUT, "/api/users/{id}"),
                         path.matcher(HttpMethod.PUT, "/api/recipes/{id}"),
                         path.matcher(HttpMethod.DELETE, "/api/recipes/{id}"),
-                        path.matcher(HttpMethod.POST, "/api/users/{id}/profile-image")))
+                        path.matcher(HttpMethod.POST, "/api/users/{id}/profile-image"),
+                        path.matcher(HttpMethod.GET, "/api/recipes/{id}/favorite"),
+                        path.matcher(HttpMethod.PUT, "/api/recipes/{id}/favorite"),
+                        path.matcher(HttpMethod.DELETE, "/api/recipes/{id}/favorite"),
+                        path.matcher(HttpMethod.GET, "/api/users/{id}/favorites")))
                 .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
