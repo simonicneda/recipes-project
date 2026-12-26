@@ -48,8 +48,10 @@ public interface RecipeRepository extends JpaRepository<Recipe,Long> , JpaSpecif
 
     @EntityGraph(attributePaths = {"author", "mealType", "dishType", "dietType", "ingredients.ingredient", "ingredients.ingredient.allergens", "ratings"})
     List<Recipe> findAllByIdIn(List<Long> ids);
-    // modifikacije obrisanog recepta ostaju, samo gube vezu ka originalu
+
     @Modifying
     @Query("UPDATE Recipe r SET r.originalRecipe = null WHERE r.originalRecipe.id = :id")
     void removeOriginalLink(@Param("id") Long id);
+
+    Page<Recipe> findByOriginalRecipeId(Long originalRecipeId, Pageable pageable);
 }

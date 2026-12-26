@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import com.recipes.backend.dto.FavoriteStatusDTO;
 import com.recipes.backend.service.FavoriteRecipeService;
+import com.recipes.backend.exceptions.BadRequestException;
 @RestController
 @RequestMapping("/api/recipes")
 @CrossOrigin(origins = "http://localhost:4200")
@@ -141,5 +142,13 @@ public class RecipeController {
     @GetMapping("/popular")
     public Page<RecipeSummaryDTO> getPopularRecipes(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
         return recipeService.getPopularRecipes(PageRequest.of(page, size));
+    }
+    @GetMapping("/{id}/modifications")
+    public Page<RecipeSummaryDTO> getModifications(@PathVariable Long id,
+                                                   @RequestParam(defaultValue = "0") int page,
+                                                   @RequestParam(defaultValue = "10") int size) {
+        if (page < 0) throw new BadRequestException("Page mora biti 0 ili veći");
+        if (size < 1 || size > 100) throw new BadRequestException("Size mora biti između 1 i 100");
+        return recipeService.getModifications(id, page, size);
     }
 }
