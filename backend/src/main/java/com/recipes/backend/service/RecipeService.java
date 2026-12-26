@@ -330,4 +330,12 @@ public class RecipeService {
         return new PageImpl<>(content,pageable,popular.getTotalElements());
     }
 
+    @Transactional(readOnly = true)
+    public Page<RecipeSummaryDTO> getModifications(Long recipeId, int page, int size) {
+        if (!recipeRepository.existsById(recipeId)) {
+            throw new NotFoundException("Recept ne postoji");
+        }
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        return recipeRepository.findByOriginalRecipeId(recipeId, pageable).map(RecipeSummaryDTO::new);
+    }
 }
