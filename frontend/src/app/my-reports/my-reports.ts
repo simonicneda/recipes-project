@@ -20,6 +20,9 @@ export class MyReports {
   protected readonly errorMessage = signal('');
   protected readonly isAdmin=signal(false);
 
+  protected readonly rejectingReportId = signal<number | null>(null);
+  protected readonly rejectionReason = signal('');
+
   constructor() {
       this.loadReports();    
   }
@@ -70,23 +73,89 @@ export class MyReports {
     });
   }
 
-  protected getStatusLabel(status: string): string {
-        switch (status) {
-            case 'NEW': return 'Na čekanju';
-            case 'ACCEPTED': return 'Prihvaćena';
-            case 'REJECTED': return 'Odbijena';
-            case 'WITHDRAWN': return 'Povučena';
-            default: return status;
+  protected acceptReport(reportId: number): void {
+    this.reportService.acceptReport(reportId).subscribe({
+        next: () => {
+            this.reports.update(reports =>reports.map(report =>
+                  report.id === reportId ? { ...report, status: 'ACCEPTED' } : report
+                )
+            );
+        },
+        error: (error) => {
+            this.errorMessage.set(
+                error.error || 'Greska pri prihvatanju prijave.'
+            );
         }
+    });
+  }
+
+  protected showRejectForm(reportId: number): void {
+    this.rejectingReportId.set(reportId);
+    this.rejectionReason.set('');
+  }
+
+  protected cancelReject(): void {
+    this.rejectingReportId.set(null);
+    this.rejectionReason.set('');
+  }
+
+  protected onReasonInput(event: Event): void {
+    const target = event.target as HTMLTextAreaElement;
+    this.rejectionReason.set(target.value);
+  }
+
+  protected rejectReport(reportId: number): void {
+    const reason = this.rejectionReason().trim();
+    //console.log('Uneti razlog:', reason);
+
+    if (!reason) {
+        //this.errorMessage.set('Morate uneti razlog odbijanja.');
+        return;
     }
 
-    protected getContentTypeLabel(contentType: string): string {
-        switch (contentType) {
-            case 'RECIPE': return 'Recept';
-            case 'PHOTO': return 'Fotografija';
-            case 'COMMENT': return 'Komentar';
-            default: return contentType;
+    this.errorMessage.set('');
+
+    this.reportService.rejectReport(reportId, reason).subscribe({
+        next: () => {
+            this.reports.update(reports =>
+                reports.map(report =>
+                    report.id === reportId
+                        ? { ...report, status: 'REJECTED' }
+                        : report
+                )
+            );
+
+            this.cancelReject();
+        },
+        error: (error) => {
+            console.error('Greška pri odbijanju:', error);
+
+            this.errorMessage.set(
+                error.error || 'Greška pri odbijanju prijave.'
+            );
         }
-    }
+    });
+  }
+
+    
+
+  protected getStatusLabel(status: string): string {
+      switch (status) {
+          case 'NEW': return 'Na čekanju';
+          case 'ACCEPTED': return 'Prihvaćena';
+          case 'REJECTED': return 'Odbijena';
+          case 'WITHDRAWN': return 'Povučena';
+          default: return status;
+      }
+  }
+
+  protected getContentTypeLabel(contentType: string): string {
+      switch (contentType) {
+          case 'RECIPE': return 'Recept';
+          case 'PHOTO': return 'Fotografija';
+          case 'COMMENT': return 'Komentar';
+          default: return contentType;
+      }
+  }
 }
  

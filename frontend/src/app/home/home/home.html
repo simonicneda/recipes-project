@@ -56,7 +56,9 @@
       <article class="recipe-card" [routerLink]="['/recipes', recipe.id]">
 
         <div class="image-container">
-          <img [src]="imageUrl(recipe.mainPhoto)" [alt]="recipe.name" loading="lazy" />
+          @if (recipe.mainPhoto) {
+            <img [src]="imageUrl(recipe.mainPhoto)" [alt]="recipe.name" loading="lazy" />
+          }
           <span class="meal-badge">{{ recipe.mealType }}</span>
         </div>
 
