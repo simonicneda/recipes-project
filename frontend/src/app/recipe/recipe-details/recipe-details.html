@@ -11,16 +11,6 @@
                 <p class="author">
                     Autor: <a [routerLink]="['/profile', recipe.authorId]">{{ recipe.author }}</a>
                 </p>
-                @if (recipe.modification) {
-                <p class="modification">
-                    @if (recipe.originalRecipeId) {
-                    Ovaj recept je modifikacija recepta
-                    <a [routerLink]="['/recipes', recipe.originalRecipeId]">{{ recipe.originalRecipeName }}</a>
-                    } @else {
-                    Ovaj recept je modifikacija recepta koji više nije dostupan.
-                    }
-                </p>
-                }
 
                 <div class="tags">
                     <span>{{ recipe.mealType }}</span>
@@ -60,6 +50,22 @@
         </div>
 
         <div class="details-content">
+            @if (recipe.modification) {
+            <div class="modification-box">
+                <p class="modification">
+                    @if (recipe.originalRecipeId) {
+                    Ovaj recept je modifikacija recepta
+                    <a [routerLink]="['/recipes', recipe.originalRecipeId]">{{ recipe.originalRecipeName }}</a>
+                    } @else {
+                    Ovaj recept je modifikacija recepta koji više nije dostupan.
+                    }
+                </p>
+                @if (recipe.changes) {
+                <p class="changes"><strong>Izmene:</strong> {{ recipe.changes }}</p>
+                }
+            </div>
+            }
+
             <section>
                 <h2>Alergeni</h2>
                 @for (allergen of recipe.allergens; track allergen) {
@@ -160,17 +166,31 @@
                     pripreme</a>
             </section>
             }
-            @if (recipe.changes) {
-            <section class="story">
-                <h2>Šta je izmenjeno</h2>
-                <p>{{ recipe.changes }}</p>
-            </section>
-            }
 
             @if (recipe.story) {
             <section class="story">
                 <h2>Priča o receptu</h2>
                 <p>{{ recipe.story }}</p>
+            </section>
+            }
+
+            @if (modifications().length > 0) {
+            <section>
+                <h2>Modifikacije ovog recepta ({{ modificationsTotal() }})</h2>
+                <div class="modification-list">
+                    @for (item of modifications(); track item.id) {
+                    <a class="modification-card" [routerLink]="['/recipes', item.id]">
+                        <img [src]="imageUrl(item.mainPhoto)" [alt]="item.name" />
+                        <div>
+                            <strong>{{ item.name }}</strong>
+                            <span>Autor: {{ item.author }}</span>
+                        </div>
+                    </a>
+                    }
+                </div>
+                @if (modifications().length < modificationsTotal()) { <button class="more-btn" type="button"
+                    (click)="showMoreModifications(recipe.id)">Prikaži još</button>
+                    }
             </section>
             }
         </div>

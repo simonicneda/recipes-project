@@ -46,6 +46,10 @@ export class RecipeService {
   getRecipe(id: number): Observable<RecipeDetails> {
     return this.http.get<RecipeDetails>(`${this.apiUrl}/${id}`);
   }
+
+  getModifications(id: number, page: number = 0, size: number = 6): Observable<PageResponse<Recipe>> {
+    return this.http.get<PageResponse<Recipe>>(`${this.apiUrl}/${id}/modifications`, { params: { page, size } });
+  }
   // /api/... slike dolaze sa beka, a ostale vec imaju punu adresu
   imageUrl(path: string): string {
     return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;
