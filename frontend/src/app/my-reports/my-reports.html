@@ -74,10 +74,55 @@
                         <span class="detail-label">Razlog prijave</span>
                         <p>{{ report.reason }}</p>
                     </div>
+
                     @if (isAdmin()) {
                         @if (report.status === 'NEW') {
-                            <button>Odobri prijavu</button>
-                            <button>Odbij prijavu</button>
+
+                            @if (rejectingReportId() === report.id) {
+                                <div class="reject-form">
+                                    <label>Razlog odbijanja prijave</label>
+
+                                    <textarea
+                                        rows="3"
+                                        placeholder="Unesite razlog odbijanja..."
+                                        [value]="rejectionReason()"
+                                        (input)="onReasonInput($event)">
+                                    </textarea>
+
+                                    @if (!rejectionReason().trim()) {
+                                        <p class="error">Unesite razlog odbijanja.</p>
+                                    }
+
+                                    <div class="admin-actions">
+                                        <button
+                                            class="reject-button"
+                                            (click)="rejectReport(report.id)">
+                                            Potvrdi odbijanje
+                                        </button>
+
+                                        <button
+                                            class="cancel-button"
+                                            (click)="cancelReject()">
+                                            Otkaži
+                                        </button>
+                                    </div>
+                                </div>
+                            } @else {
+                                <div class="admin-actions">
+                                    <button
+                                        class="accept-button"
+                                        (click)="acceptReport(report.id)">
+                                        Odobri prijavu
+                                    </button>
+
+                                    <button
+                                        class="reject-button"
+                                        (click)="showRejectForm(report.id)">
+                                        Odbij prijavu
+                                    </button>
+                                </div>
+                            }
+
                         }
                     } @else {
                         @if (report.status === 'NEW') {

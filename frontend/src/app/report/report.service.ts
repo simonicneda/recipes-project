@@ -29,4 +29,17 @@ export class ReportService{
         return this.http.get<ReportDTO[]>(this.apiurl+'/admin');
     }
 
+    acceptReport(reportId: number): Observable<string> {
+        return this.http.patch(this.apiurl+'/'+reportId+'/accept',null,
+            { responseType: 'text' }
+        );
+    }
+
+    rejectReport(reportId: number, reason: string): Observable<string> {
+        return this.http.patch(this.apiurl+'/'+reportId+'/reject',
+            { rejectionReason: reason },
+            { responseType: 'text' }
+        );
+    }
+
 }
