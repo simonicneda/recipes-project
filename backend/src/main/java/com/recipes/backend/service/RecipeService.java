@@ -69,11 +69,14 @@ public class RecipeService {
         this.favoriteRepository=favoriteRepository;
     }
 
+    @Transactional
     public RecipeSummaryDTO createRecipe(Long authorId, CreateRecipeDTO dto, MultipartFile photo,
                                          List<MultipartFile> additionalPhotos, List<MultipartFile> stepPhotos) {
         if (additionalPhotos != null && additionalPhotos.size() > MAX_ADDITIONAL_PHOTOS)
             throw new BadRequestException("Dozvoljeno je najviše " + MAX_ADDITIONAL_PHOTOS + " dodatnih fotografija");
-        checkStepPhotos(dto.steps(), stepPhotos, Set.of());
+        Recipe original = findOriginal(authorId, dto.originalRecipeId());
+        // modifikacija sme da zadrži slike koraka originala
+        checkStepPhotos(dto.steps(), stepPhotos, original == null ? Set.of() : stepPhotosOf(original));
 
         User author = userRepository.findById(authorId)
                 .orElseThrow(() -> new NotFoundException("Korisnik ne postoji"));
@@ -81,9 +84,17 @@ public class RecipeService {
         Recipe recipe = new Recipe();
         recipe.setAuthor(author);
         fillRecipe(recipe, dto);
-        // fotografije idu poslednje, da se ne sačuvaju na disk ako neki podatak nije ispravan
-        recipe.setMainPhoto(recipePhotoService.save(photo));
-        addAdditionalPhotos(recipe, additionalPhotos);
+        if (original != null) {
+            recipe.setOriginalRecipe(original);
+            recipe.setChanges(emptyToNull(dto.changes()));
+        }
+        boolean keepOriginalPhoto = original != null && (photo == null || photo.isEmpty());
+        recipe.setMainPhoto(keepOriginalPhoto ? original.getMainPhoto() : recipePhotoService.save(photo));
+        if (original != null && (additionalPhotos == null || additionalPhotos.isEmpty())) {
+            copyAdditionalPhotos(recipe, original);
+        } else {
+            addAdditionalPhotos(recipe, additionalPhotos);
+        }
         addSteps(recipe, dto.steps(), stepPhotos);
 
         return new RecipeSummaryDTO(recipeRepository.save(recipe));
@@ -99,14 +110,13 @@ public class RecipeService {
             throw new ForbiddenException("Možeš da menjaš samo svoj recept");
         }
 
-        Set<String> oldStepPhotos = new HashSet<>();
-        for (PreparationStep step : recipe.getPreparationSteps()) {
-            oldStepPhotos.addAll(step.getPhotos());
-        }
-        checkStepPhotos(dto.steps(), stepPhotos, oldStepPhotos);
+        checkStepPhotos(dto.steps(), stepPhotos, stepPhotosOf(recipe));
         recipe.getIngredients().clear();
         fillRecipe(recipe, dto);
 
+        if (recipe.getOriginalRecipe() != null) {
+            recipe.setChanges(emptyToNull(dto.changes()));
+        }
         if (photo != null && !photo.isEmpty()) {
             recipe.setMainPhoto(recipePhotoService.save(photo));
         }
@@ -149,7 +159,36 @@ public class RecipeService {
             recipe.addPhoto(recipePhoto);
         }
     }
-    // proverava slike koraka pre čuvanja bilo čega; allowedPhotos su stare slike koje smeju da ostanu
+
+    // original mora da postoji i da bude tuđi recept
+    private Recipe findOriginal(Long authorId, Long originalRecipeId) {
+        if (originalRecipeId == null) return null;
+
+        Recipe original = recipeRepository.findById(originalRecipeId)
+                .orElseThrow(() -> new NotFoundException("Originalni recept ne postoji"));
+        if (original.getAuthor().getId().equals(authorId))
+            throw new BadRequestException("Ne možeš da napraviš modifikaciju svog recepta");
+        return original;
+    }
+
+    private Set<String> stepPhotosOf(Recipe recipe) {
+        Set<String> photos = new HashSet<>();
+        for (PreparationStep step : recipe.getPreparationSteps()) {
+            photos.addAll(step.getPhotos());
+        }
+        return photos;
+    }
+
+    private void copyAdditionalPhotos(Recipe recipe, Recipe original) {
+        int order = 1;
+        for (RecipePhoto originalPhoto : original.getAdditionalPhotos()) {
+            RecipePhoto copy = new RecipePhoto();
+            copy.setPhotoUrl(originalPhoto.getPhotoUrl());
+            copy.setDisplayOrder(order++);
+            recipe.addPhoto(copy);
+        }
+    }
+
     private void checkStepPhotos(List<PreparationStepDTO> steps, List<MultipartFile> stepPhotos,
                                  Set<String> allowedPhotos) {
         int expected = 0;
