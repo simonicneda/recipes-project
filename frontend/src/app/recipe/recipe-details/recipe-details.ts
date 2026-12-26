@@ -8,6 +8,7 @@ import { RecipeService } from '../recipes.service';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { AuthService } from '../../auth/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { PREPARATION_TYPES, PreparationType } from '../preparation-step';
 
 @Component({
     selector: 'app-recipe-details',
@@ -71,6 +72,9 @@ export class RecipeDetailsPage implements OnInit {
         return roundQuantity((quantity * this.servings()) / recipe.servings, unit);
     }
 
+    protected typeLabel(value: PreparationType): string {
+        return PREPARATION_TYPES.find((type) => type.value === value)?.label ?? value;
+    }
     protected imageUrl(path: string): string {
         return this.recipeService.imageUrl(path);
     }
