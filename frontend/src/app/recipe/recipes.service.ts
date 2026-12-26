@@ -11,8 +11,7 @@ export class RecipeService {
   private readonly apiUrl = 'http://localhost:8080/api/recipes';
 
   constructor(private http: HttpClient) { }
-
-  createRecipe(recipe: CreateRecipe, photo: File, additionalPhotos: File[], stepPhotos: File[]): Observable<Recipe> {
+  createRecipe(recipe: CreateRecipe, photo: File | null, additionalPhotos: File[], stepPhotos: File[]): Observable<Recipe> {
     const formData = this.toFormData(recipe, photo, additionalPhotos, stepPhotos);
     return this.http.post<Recipe>(this.apiUrl, formData);
   }

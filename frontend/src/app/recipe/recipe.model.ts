@@ -40,6 +40,9 @@ export interface RecipeDetails extends Recipe {
   story: string | null;
   origin: RecipeOrigin | null;
   steps: RecipeStepDetails[];
+  originalRecipeId: number | null;
+  originalRecipeName: string | null;
+  changes: string | null;
 }
 export interface RecipeStepDetails {
   stepNumber: number;
@@ -75,6 +78,8 @@ export interface CreateRecipe {
   story: string | null;
   origin: RecipeOrigin | null;
   steps: CreateRecipeStep[];
+  originalRecipeId: number | null;
+  changes: string | null;
 }
 export interface PageResponse<T> {
   content: T[];
