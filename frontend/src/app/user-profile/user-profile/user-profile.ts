@@ -22,6 +22,7 @@ export class UserProfile implements OnInit {
   protected readonly recipes = signal<RecipeSummary[]>([]);
   protected readonly page = signal(0);
   protected readonly totalPages = signal(0);
+  protected readonly tab = signal<'recipes' | 'favorites'>('recipes');
   private profileId = 0;
   private readonly PAGE_SIZE = 3;
 
@@ -29,7 +30,11 @@ export class UserProfile implements OnInit {
     return this.profileService.imageUrl(path);
   }
   private loadRecipes(): void {
-    this.profileService.getRecipesByUser(this.profileId, this.page(), this.PAGE_SIZE).subscribe({
+    const request$ = this.tab() === 'favorites'
+      ? this.profileService.getMyFavorites(this.page(), this.PAGE_SIZE)
+      : this.profileService.getRecipesByUser(this.profileId, this.page(), this.PAGE_SIZE);
+
+    request$.subscribe({
       next: response => {
         this.recipes.set(response.content);
         this.totalPages.set(response.totalPages);
@@ -39,6 +44,15 @@ export class UserProfile implements OnInit {
         this.totalPages.set(0);
       },
     });
+  }
+
+  protected showTab(tab: 'recipes' | 'favorites'): void {
+    if (this.tab() === tab) {
+      return;
+    }
+    this.tab.set(tab);
+    this.page.set(0);
+    this.loadRecipes();
   }
 
   protected changePage(page: number): void {
@@ -55,6 +69,7 @@ export class UserProfile implements OnInit {
       this.isOwnProfile.set(isOwn);
       this.notFound.set(false);
       this.profileId = requestedId;
+      this.tab.set('recipes');
       this.page.set(0);
       this.loadRecipes();
 

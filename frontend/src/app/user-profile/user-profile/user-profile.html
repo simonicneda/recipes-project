@@ -27,7 +27,14 @@
     </div>
 
     <div class="profile-recipes">
-      <h3>{{ isOwnProfile() ? 'Moji recepti' : 'Recepti korisnika' }}</h3>
+      @if (isOwnProfile()) {
+      <div class="tabs">
+        <button type="button" [class.active]="tab() === 'recipes'" (click)="showTab('recipes')">Moji recepti</button>
+        <button type="button" [class.active]="tab() === 'favorites'" (click)="showTab('favorites')">Omiljeni</button>
+      </div>
+      } @else {
+      <h3>Recepti korisnika</h3>
+      }
       @if (recipes().length) {
       <div class="recipe-grid">
         @for (recipe of recipes(); track recipe.id) {
@@ -66,7 +73,9 @@
       <app-paginator [page]="page()" [totalPages]="totalPages()" (pageChange)="changePage($event)" />
       }
       } @else {
-      <p class="empty-message">Još uvek nema recepata.</p>
+      <p class="empty-message">
+        {{ tab() === 'favorites' ? 'Još nemaš omiljenih recepata.' : 'Još uvek nema recepata.' }}
+      </p>
       }
     </div>
 

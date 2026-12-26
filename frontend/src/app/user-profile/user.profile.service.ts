@@ -54,4 +54,10 @@ export class UserProfileService {
             params: { page, size },
         });
     }
+
+    getMyFavorites(page: number, size: number): Observable<Page<RecipeSummary>> {
+        return this.http.get<Page<RecipeSummary>>(`${API_URL}/${this.myId}/favorites`, {
+            params: { page, size },
+        });
+    }
 }
