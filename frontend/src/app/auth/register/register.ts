@@ -1,8 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
 import { FormField, email, form, maxLength, minLength, pattern, required, validate, validateHttp } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../env/environment';
 import { Availability, RegisterData } from '../auth.model';
+import { AuthService } from '../auth.service';
 
 const CHECK_FAILED = 'checkFailed';
 
@@ -13,6 +15,7 @@ const CHECK_FAILED = 'checkFailed';
     styleUrl: './register.css',
 })
 export class Register {
+    private readonly authService = inject(AuthService);
     private readonly availabilityUrl = `${environment.apiHost}/api/auth/availability`;
 
     private readonly model = signal<RegisterData>({
@@ -22,7 +25,6 @@ export class Register {
         confirmPassword: '',
     });
 
-    
     protected readonly form = form(this.model, (path) => {
         required(path.username, { message: 'Korisničko ime je obavezno.' });
         minLength(path.username, 3, { message: 'Korisničko ime mora imati bar 3 karaktera.' });
@@ -53,12 +55,17 @@ export class Register {
         });
 
         required(path.confirmPassword, { message: 'Ponovi lozinku.' });
+        // poredi se sa vrednošću drugog polja
         validate(path.confirmPassword, ({ value, valueOf }) =>
             value() && value() !== valueOf(path.password)
                 ? { kind: 'mismatch', message: 'Lozinke se ne poklapaju.' }
                 : null,
         );
     });
+
+    protected readonly saving = signal(false);
+    protected readonly error = signal<string | null>(null);
+    protected readonly registeredEmail = signal<string | null>(null);
 
     protected isWarning(kind: string): boolean {
         return kind === CHECK_FAILED;
@@ -68,9 +75,34 @@ export class Register {
         event.preventDefault();
         this.form().markAsTouched();
         const blocking = this.form().errorSummary().filter((error) => error.kind !== CHECK_FAILED);
-        if (blocking.length > 0 || this.form().pending()) {
+        if (blocking.length > 0 || this.form().pending() || this.saving()) {
             return;
         }
-        // slanje beku se dodaje u S1.1-T3
+
+        this.saving.set(true);
+        this.error.set(null);
+        this.authService.register(this.model()).subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.registeredEmail.set(this.model().email.trim());
+            },
+            error: (err: HttpErrorResponse) => {
+                this.saving.set(false);
+                this.error.set(this.errorMessage(err.status));
+            },
+        });
+    }
+
+    private errorMessage(status: number): string {
+        switch (status) {
+            case 409:
+                return 'Korisničko ime ili mejl je već zauzet.';
+            case 400:
+                return 'Podaci nisu ispravni. Proveri polja i pokušaj ponovo.';
+            case 0:
+                return 'Server nije dostupan. Pokušaj ponovo kasnije.';
+            default:
+                return 'Registracija nije uspela. Pokušaj ponovo.';
+        }
     }
 }

@@ -57,6 +57,8 @@
 }
 
 .register-btn {
+    display: block;
+    box-sizing: border-box;
     width: 100%;
     padding: 10px 20px;
     border: none;
@@ -64,7 +66,10 @@
     background: #6c8b55;
     color: white;
     font-size: 14px;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
+    font-family: Arial, sans-serif;
 }
 
 .register-btn:disabled {
@@ -81,4 +86,29 @@
 
 .switch a {
     color: #587442;
+}
+
+.form-error {
+    margin-bottom: 16px;
+}
+
+/* poruka posle uspešne registracije */
+.success {
+    text-align: center;
+    color: #444;
+    line-height: 1.5;
+}
+
+.success p {
+    margin: 0 0 12px;
+}
+
+.success p:first-child {
+    color: #587442;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.success .register-btn {
+    margin-top: 8px;
 }

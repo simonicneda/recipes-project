@@ -3,8 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, tap, throwError } from 'rxjs';
 import { environment } from '../../env/environment';
-import { Credentials, Session } from './auth.model';
-
+import { Credentials, RegisterData, Session } from './auth.model';
 const STORAGE_KEY = 'session';
 
 @Injectable({ providedIn: 'root' })
@@ -17,6 +16,10 @@ export class AuthService {
 
     login(credentials: Credentials): Observable<Session> {
         return this.http.post<Session>(`${environment.apiHost}/api/auth/login`, credentials);
+    }
+
+    register(data: RegisterData): Observable<void> {
+        return this.http.post<void>(`${environment.apiHost}/api/auth/register`, data);
     }
 
     // trazi novi token, a ako ni refresh token vise ne vazi, odjavljuje korisnika
