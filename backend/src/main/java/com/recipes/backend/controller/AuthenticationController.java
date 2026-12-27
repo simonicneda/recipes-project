@@ -86,11 +86,18 @@ public class AuthenticationController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Nalog nije aktiviran");
         }
     }
-    // daje nov JWT bez ponovne prijave
+
+
     @PostMapping("/refresh")
     public LoginResponseDTO refresh(@Valid @RequestBody RefreshTokenDTO dto) {
         User user = refreshTokenService.findUser(dto.refreshToken());
         return createResponse(user, dto.refreshToken());
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody RefreshTokenDTO dto) {
+        refreshTokenService.revoke(dto.refreshToken());
     }
 
     private LoginResponseDTO createResponse(User user, String refreshToken) {
