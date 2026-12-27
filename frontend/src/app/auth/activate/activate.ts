@@ -1,13 +1,15 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 
-type ActivationState = 'loading' | 'success' | 'error';
+type ActivationState = 'loading' | 'success' | 'expired' | 'invalid' | 'error';
 
 const REDIRECT_SECONDS = 3;
 
 @Component({
     selector: 'app-activate',
+    imports: [RouterLink],
     templateUrl: './activate.html',
     styleUrl: './activate.css',
 })
@@ -20,16 +22,32 @@ export class Activate implements OnInit {
     protected readonly state = signal<ActivationState>('loading');
     protected readonly redirectSeconds = REDIRECT_SECONDS;
 
-    // token se šalje beku čim se stranica otvori
+   
     ngOnInit(): void {
-        const token = this.route.snapshot.queryParamMap.get('token') ?? '';
+        const token = this.route.snapshot.queryParamMap.get('token');
+       
+        if (!token) {
+            this.state.set('invalid');
+            return;
+        }
         this.authService.activate(token).subscribe({
             next: () => {
                 this.state.set('success');
                 this.redirectToLogin();
             },
-            error: () => this.state.set('error'),
+            error: (err: HttpErrorResponse) => this.state.set(this.errorState(err.status)),
         });
+    }
+
+    private errorState(status: number): ActivationState {
+        switch (status) {
+            case 410:
+                return 'expired';
+            case 400:
+                return 'invalid';
+            default:
+                return 'error';
+        }
     }
 
     private redirectToLogin(): void {

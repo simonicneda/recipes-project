@@ -10,8 +10,21 @@
         <p class="success">Nalog je aktiviran!</p>
         <p class="info">Za {{ redirectSeconds }} sekunde te prebacujemo na prijavu...</p>
         }
+        @case ('expired') {
+        <p class="error">Link je istekao.</p>
+        <p class="info">Aktivacioni link važi 24 sata. Registruj se ponovo da dobiješ novi link.</p>
+        <a class="login-btn" routerLink="/login">Idi na prijavu</a>
+        <p class="switch"><a routerLink="/register">Registruj se ponovo</a></p>
+        }
+        @case ('invalid') {
+        <p class="error">Link nije ispravan.</p>
+        <p class="info">Link je pogrešan ili je već iskorišćen. Ako si već aktivirala nalog, samo se prijavi.</p>
+        <a class="login-btn" routerLink="/login">Idi na prijavu</a>
+        }
         @case ('error') {
         <p class="error">Aktivacija nije uspela.</p>
+        <p class="info">Server trenutno nije dostupan. Pokušaj ponovo kasnije.</p>
+        <a class="login-btn" routerLink="/login">Idi na prijavu</a>
         }
         }
     </div>

@@ -35,3 +35,24 @@
     font-size: 18px;
     font-weight: 600;
 }
+
+.login-btn {
+    display: block;
+    margin-top: 20px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    background: #6c8b55;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.switch {
+    margin: 14px 0 0;
+    font-size: 14px;
+}
+
+.switch a {
+    color: #587442;
+}
