@@ -1,0 +1,18 @@
+<div class="activate-container">
+    <div class="activate-card">
+        <h2>Aktivacija naloga</h2>
+
+        @switch (state()) {
+        @case ('loading') {
+        <p class="info">Aktiviramo tvoj nalog...</p>
+        }
+        @case ('success') {
+        <p class="success">Nalog je aktiviran!</p>
+        <p class="info">Sada možeš da se prijaviš.</p>
+        }
+        @case ('error') {
+        <p class="error">Aktivacija nije uspela.</p>
+        }
+        }
+    </div>
+</div>
