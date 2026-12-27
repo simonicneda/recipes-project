@@ -22,6 +22,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.recipes.backend.security.TokenUtils;
 import com.recipes.backend.dto.RefreshTokenDTO;
 import com.recipes.backend.service.RefreshTokenService;
+import com.recipes.backend.dto.RegisterDTO;
+import com.recipes.backend.service.RegistrationService;
+import org.springframework.web.bind.annotation.ResponseStatus;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/auth")
@@ -31,15 +34,23 @@ public class AuthenticationController {
     private final UserRepository userRepository;
     private final TokenUtils tokenUtils;
     private final RefreshTokenService refreshTokenService;
+    private final RegistrationService registrationService;
 
     public AuthenticationController(AuthenticationManager authenticationManager,
                                     UserRepository userRepository,
                                     TokenUtils tokenUtils,
-                                    RefreshTokenService refreshTokenService) {
+                                    RefreshTokenService refreshTokenService,RegistrationService registrationService) {
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
         this.tokenUtils = tokenUtils;
         this.refreshTokenService = refreshTokenService;
+        this.registrationService=registrationService;
+    }
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void register(@Valid @RequestBody RegisterDTO dto) {
+        registrationService.register(dto);
     }
 
     @PostMapping("/login")
