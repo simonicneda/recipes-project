@@ -6,9 +6,12 @@
             <div class="field">
                 <label for="username">Korisničko ime</label>
                 <input id="username" type="text" autocomplete="username" [formField]="form.username" />
+                @if (form.username().pending()) {
+                <p class="checking">Proveravam...</p>
+                }
                 @if (form.username().touched()) {
                 @for (error of form.username().errors(); track $index) {
-                <p class="error">{{ error.message }}</p>
+                <p class="error" [class.warning]="isWarning(error.kind)">{{ error.message }}</p>
                 }
                 }
             </div>
@@ -16,9 +19,12 @@
             <div class="field">
                 <label for="email">Mejl</label>
                 <input id="email" type="email" autocomplete="email" [formField]="form.email" />
+                @if (form.email().pending()) {
+                <p class="checking">Proveravam...</p>
+                }
                 @if (form.email().touched()) {
                 @for (error of form.email().errors(); track $index) {
-                <p class="error">{{ error.message }}</p>
+                <p class="error" [class.warning]="isWarning(error.kind)">{{ error.message }}</p>
                 }
                 }
             </div>

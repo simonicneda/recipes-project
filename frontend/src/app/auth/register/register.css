@@ -46,6 +46,16 @@
     font-size: 13px;
 }
 
+.checking {
+    margin: 0;
+    color: #888;
+    font-size: 13px;
+}
+
+.error.warning {
+    color: #b8641f;
+}
+
 .register-btn {
     width: 100%;
     padding: 10px 20px;

@@ -22,3 +22,9 @@ export interface RegisterData {
     password: string;
     confirmPassword: string;
 }
+
+//odgovor provere zauzetosti, ima polja kao AvailabilityDTO
+export interface Availability {
+    usernameTaken: boolean;
+    emailTaken: boolean;
+}
