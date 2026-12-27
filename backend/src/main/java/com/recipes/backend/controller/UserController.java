@@ -1,22 +1,22 @@
 package com.recipes.backend.controller;
 
+import com.recipes.backend.dto.ChangePasswordDTO;
 import com.recipes.backend.dto.UpdateProfileDTO;
 import com.recipes.backend.dto.UserProfileDTO;
-import com.recipes.backend.service.RecipeService;
-import com.recipes.backend.service.UserService;
+import com.recipes.backend.service.*;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import com.recipes.backend.dto.RecipeSummaryDTO;
-import com.recipes.backend.service.RecipeService;
 import com.recipes.backend.exceptions.BadRequestException;
 import org.springframework.data.domain.Page;
 import com.recipes.backend.exceptions.ForbiddenException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import com.recipes.backend.service.FavoriteRecipeService;
+
 @CrossOrigin
 @RestController
 @RequestMapping("/api/users")
@@ -25,12 +25,14 @@ public class UserController {
     private final UserService userService;
     private final RecipeService recipeService;
     private final FavoriteRecipeService favoriteRecipeService;
+    private final PasswordService passwordService;
 
     public UserController(UserService userService, RecipeService recipeService,
-                          FavoriteRecipeService favoriteRecipeService) {
+                          FavoriteRecipeService favoriteRecipeService, PasswordService passwordService) {
         this.userService = userService;
         this.recipeService = recipeService;
         this.favoriteRecipeService = favoriteRecipeService;
+        this.passwordService=passwordService;
     }
 
     @GetMapping("/{id}")
@@ -44,6 +46,15 @@ public class UserController {
                                         @Valid @RequestBody UpdateProfileDTO dto) {
         checkOwner(jwt, id);
         return userService.updateProfile(id, dto);
+    }
+
+    @PutMapping("/{id}/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@AuthenticationPrincipal Jwt jwt,
+                               @PathVariable Long id,
+                               @Valid @RequestBody ChangePasswordDTO dto) {
+        checkOwner(jwt, id);
+        passwordService.changePassword(id, dto);
     }
 
     @PostMapping(value = "/{id}/profile-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
