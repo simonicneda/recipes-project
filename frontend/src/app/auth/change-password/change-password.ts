@@ -1,7 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormField, form, pattern, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { ChangePasswordData } from '../auth.model';
+import { AuthService } from '../auth.service';
+
+type ChangeState = 'idle' | 'saving' | 'success' | 'error';
 
 @Component({
     selector: 'app-change-password',
@@ -10,13 +13,14 @@ import { ChangePasswordData } from '../auth.model';
     styleUrl: './change-password.css',
 })
 export class ChangePassword {
+    private readonly authService = inject(AuthService);
+
     private readonly model = signal<ChangePasswordData>({
         currentPassword: '',
         newPassword: '',
         confirmPassword: '',
     });
 
-    
     protected readonly form = form(this.model, (path) => {
         required(path.currentPassword, { message: 'Unesi trenutnu lozinku.' });
 
@@ -33,13 +37,19 @@ export class ChangePassword {
         );
     });
 
+    protected readonly state = signal<ChangeState>('idle');
+
     protected submit(event: Event): void {
         event.preventDefault();
-        // prikazuje greške i za polja koja korisnik nije dirao
         this.form().markAsTouched();
-        if (!this.form().valid()) {
+        if (!this.form().valid() || this.state() === 'saving') {
             return;
         }
-        // slanje beku se dodaje u S1.5-T2
+
+        this.state.set('saving');
+        this.authService.changePassword(this.model()).subscribe({
+            next: () => this.state.set('success'),
+            error: () => this.state.set('error'),
+        });
     }
 }
