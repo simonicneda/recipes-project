@@ -25,6 +25,10 @@ import com.recipes.backend.service.RefreshTokenService;
 import com.recipes.backend.dto.RegisterDTO;
 import com.recipes.backend.service.RegistrationService;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import com.recipes.backend.dto.ActivationDTO;
+import com.recipes.backend.dto.AvailabilityDTO;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/auth")
@@ -53,6 +57,17 @@ public class AuthenticationController {
         registrationService.register(dto);
     }
 
+    @PostMapping("/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activate(@Valid @RequestBody ActivationDTO dto) {
+        registrationService.activate(dto.token());
+    }
+
+    @GetMapping("/availability")
+    public AvailabilityDTO checkAvailability(@RequestParam(required = false) String username,
+                                             @RequestParam(required = false) String email) {
+        return registrationService.checkAvailability(username, email);
+    }
     @PostMapping("/login")
     public LoginResponseDTO login(@Valid @RequestBody LoginDTO dto) {
         try {
