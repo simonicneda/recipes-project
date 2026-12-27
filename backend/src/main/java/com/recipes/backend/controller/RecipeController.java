@@ -1,4 +1,5 @@
 package com.recipes.backend.controller;
+import com.recipes.backend.service.CookingSessionService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import com.recipes.backend.dto.RecipeSummaryDTO;
@@ -27,12 +28,14 @@ public class RecipeController {
     private final RecipeService recipeService;
     private final RecipePhotoService recipePhotoService;
     private final FavoriteRecipeService favoriteRecipeService;
+    private final CookingSessionService cookingSessionService;
 
     public RecipeController(RecipeService recipeService, RecipePhotoService recipePhotoService,
-                            FavoriteRecipeService favoriteRecipeService){
+                            FavoriteRecipeService favoriteRecipeService, CookingSessionService cookingSessionService){
         this.recipeService=recipeService;
         this.recipePhotoService=recipePhotoService;
         this.favoriteRecipeService=favoriteRecipeService;
+        this.cookingSessionService=cookingSessionService;
     }
 
     @DeleteMapping("/{id}")
@@ -60,6 +63,14 @@ public class RecipeController {
     public void removeFavorite(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         Number userId = jwt.getClaim("id");
         favoriteRecipeService.removeFavorite(userId.longValue(), id);
+
+    }
+
+    @PostMapping("/{id}/cooking")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void startCooking(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        Number userId = jwt.getClaim("id");
+        cookingSessionService.startCooking(userId.longValue(), id);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

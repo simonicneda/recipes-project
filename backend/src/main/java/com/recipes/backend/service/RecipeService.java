@@ -5,7 +5,7 @@ import com.recipes.backend.domain.Recipe;
 import com.recipes.backend.domain.RecipeRating;
 import com.recipes.backend.dto.PopularRecipeDTO;
 import com.recipes.backend.dto.RecipeSummaryDTO;
-import com.recipes.backend.repository.RecipeRepository;
+import com.recipes.backend.repository.*;
 import com.recipes.backend.specification.RecipeSpecifications;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
@@ -22,26 +22,21 @@ import com.recipes.backend.domain.User;
 import com.recipes.backend.dto.CreateRecipeDTO;
 import com.recipes.backend.exceptions.BadRequestException;
 import com.recipes.backend.exceptions.NotFoundException;
-import com.recipes.backend.repository.RecipeTypeRepository;
-import com.recipes.backend.repository.UserRepository;
 import org.springframework.web.multipart.MultipartFile;
 import com.recipes.backend.domain.Ingredient;
 import com.recipes.backend.domain.RecipeIngredient;
 import com.recipes.backend.dto.RecipeIngredientDTO;
-import com.recipes.backend.repository.IngredientRepository;
 import com.recipes.backend.domain.RecipeOrigin;
 import com.recipes.backend.domain.RecipePhoto;
 import com.recipes.backend.dto.RecipeOriginDTO;
 import com.recipes.backend.dto.RecipeDetailsDTO;
 import org.springframework.transaction.annotation.Transactional;
 import com.recipes.backend.exceptions.ForbiddenException;
-import com.recipes.backend.repository.CommentRepository;
-import com.recipes.backend.repository.RecipeRatingRepository;
 import com.recipes.backend.domain.PreparationStep;
 import com.recipes.backend.dto.PreparationStepDTO;
 import java.util.HashSet;
 import java.util.Set;
-import com.recipes.backend.repository.FavoriteRecipeRepository;
+
 @Service
 public class RecipeService {
     private static final int MAX_ADDITIONAL_PHOTOS = 5;
@@ -54,11 +49,12 @@ public class RecipeService {
     private final RecipeRatingRepository ratingRepository;
     private final CommentRepository commentRepository;
     private final FavoriteRecipeRepository favoriteRepository;
+    private final CookingSessionRepository cookingSessionRepository;
 
     public RecipeService(RecipeRepository recipeRepository, RecipeTypeRepository recipeTypeRepository,
                          UserRepository userRepository, RecipePhotoService recipePhotoService,
                          IngredientRepository ingredientRepository, RecipeRatingRepository ratingRepository,
-                         CommentRepository commentRepository, FavoriteRecipeRepository favoriteRepository){
+                         CommentRepository commentRepository, FavoriteRecipeRepository favoriteRepository, CookingSessionRepository cookingSessionRepository){
         this.recipeRepository=recipeRepository;
         this.recipeTypeRepository=recipeTypeRepository;
         this.userRepository=userRepository;
@@ -67,6 +63,7 @@ public class RecipeService {
         this.ratingRepository=ratingRepository;
         this.commentRepository=commentRepository;
         this.favoriteRepository=favoriteRepository;
+        this.cookingSessionRepository = cookingSessionRepository;
     }
 
     @Transactional
@@ -243,12 +240,11 @@ public class RecipeService {
         if (!recipe.getAuthor().getId().equals(userId)) {
             throw new ForbiddenException("Možeš da obrišeš samo svoj recept");
         }
-        //prvo sve sto pokazuje na recept, pa onda sam recept
         ratingRepository.deleteByRecipeId(recipeId);
         commentRepository.deleteByRecipeId(recipeId);
         favoriteRepository.deleteByRecipeId(recipeId);
+        cookingSessionRepository.deleteByRecipeId(recipeId);
         recipeRepository.removeOriginalLink(recipeId);
-        // namirnice, slike i koraci se brisu sami jer je cascade
         recipeRepository.delete(recipe);
     }
     private RecipeOrigin toOrigin(RecipeOriginDTO dto) {
