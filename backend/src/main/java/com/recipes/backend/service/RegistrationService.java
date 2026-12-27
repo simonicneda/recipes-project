@@ -10,7 +10,9 @@ import com.recipes.backend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.recipes.backend.dto.AvailabilityDTO;
+import com.recipes.backend.exceptions.BadRequestException;
+import com.recipes.backend.exceptions.GoneException;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -32,7 +34,6 @@ public class RegistrationService {
         this.emailService = emailService;
     }
 
-    // novi nalog je neaktivan dok korisnik ne potvrdi mejl
     @Transactional
     public void register(RegisterDTO dto) {
         String username = dto.username().trim();
@@ -55,5 +56,30 @@ public class RegistrationService {
         tokenRepository.save(new AccountToken(token, user, TokenType.ACTIVATION,
                 LocalDateTime.now().plusHours(ACTIVATION_HOURS)));
         emailService.sendActivationEmail(email, username, token);
+    }
+
+    @Transactional(noRollbackFor = GoneException.class)
+    public void activate(String token) {
+        AccountToken accountToken = tokenRepository.findByTokenAndType(token, TokenType.ACTIVATION)
+                .orElseThrow(() -> new BadRequestException("Aktivacioni link nije ispravan"));
+        User user = accountToken.getUser();
+
+        // istekao link briše i neaktivan nalog, da korisnik može ponovo da se registruje
+        if (accountToken.isExpired()) {
+            tokenRepository.delete(accountToken);
+            userRepository.delete(user);
+            throw new GoneException("Aktivacioni link je istekao");
+        }
+
+        user.setEnabled(true);
+        tokenRepository.delete(accountToken);
+    }
+
+    public AvailabilityDTO checkAvailability(String username, String email) {
+        boolean usernameTaken = username != null && !username.isBlank()
+                && userRepository.existsByUsernameIgnoreCase(username.trim());
+        boolean emailTaken = email != null && !email.isBlank()
+                && userRepository.existsByEmailIgnoreCase(email.trim());
+        return new AvailabilityDTO(usernameTaken, emailTaken);
     }
 }
