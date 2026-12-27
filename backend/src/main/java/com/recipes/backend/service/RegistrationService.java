@@ -58,7 +58,7 @@ public class RegistrationService {
         emailService.sendActivationEmail(email, username, token);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = GoneException.class)
     public void activate(String token) {
         AccountToken accountToken = tokenRepository.findByTokenAndType(token, TokenType.ACTIVATION)
                 .orElseThrow(() -> new BadRequestException("Aktivacioni link nije ispravan"));
