@@ -1,13 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Credentials } from '../auth.model';
 import { AuthService } from '../auth.service';
 
 @Component({
     selector: 'app-login',
-    imports: [FormField],
+    imports: [FormField,RouterLink],
     templateUrl: './login.html',
     styleUrl: './login.css',
 })

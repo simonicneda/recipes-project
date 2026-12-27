@@ -14,3 +14,11 @@ export interface Session {
     username: string;
     role: Role;
 }
+
+//ono sto saljem beku pri registraciji,ima polja kao RegisterDTO
+export interface RegisterData {
+    username: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+}
