@@ -75,6 +75,11 @@ export const routes: Routes = [
       import('./auth/register/register').then(m => m.Register),
   },
   {
+    path: 'activate',
+    loadComponent: () =>
+      import('./auth/activate/activate').then(m => m.Activate),
+  },
+  {
     path: 'my-reports',
     canActivate: [authGuard],
     loadComponent: () => import('./my-reports/my-reports').then(m => m.MyReports),

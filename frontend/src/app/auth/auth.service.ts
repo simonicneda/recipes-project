@@ -22,6 +22,10 @@ export class AuthService {
         return this.http.post<void>(`${environment.apiHost}/api/auth/register`, data);
     }
 
+    activate(token: string): Observable<void> {
+        return this.http.post<void>(`${environment.apiHost}/api/auth/activate`, { token });
+    }
+
     // trazi novi token, a ako ni refresh token vise ne vazi, odjavljuje korisnika
     refresh(refreshToken: string): Observable<Session> {
         return this.http
