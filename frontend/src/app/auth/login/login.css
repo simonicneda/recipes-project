@@ -63,3 +63,14 @@
 .login-error {
     margin-bottom: 16px;
 }
+
+.switch {
+    margin: 18px 0 0;
+    text-align: center;
+    color: #666;
+    font-size: 16px;
+}
+
+.switch a {
+    color: #587442;
+}

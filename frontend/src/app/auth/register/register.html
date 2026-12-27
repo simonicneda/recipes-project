@@ -1,0 +1,52 @@
+<div class="register-container">
+    <div class="register-card">
+        <h2>Registracija</h2>
+
+        <form novalidate (submit)="submit($event)">
+            <div class="field">
+                <label for="username">Korisničko ime</label>
+                <input id="username" type="text" autocomplete="username" [formField]="form.username" />
+                @if (form.username().touched()) {
+                @for (error of form.username().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="field">
+                <label for="email">Mejl</label>
+                <input id="email" type="email" autocomplete="email" [formField]="form.email" />
+                @if (form.email().touched()) {
+                @for (error of form.email().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="field">
+                <label for="password">Lozinka</label>
+                <input id="password" type="password" autocomplete="new-password" [formField]="form.password" />
+                @if (form.password().touched()) {
+                @for (error of form.password().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <div class="field">
+                <label for="confirmPassword">Ponovi lozinku</label>
+                <input id="confirmPassword" type="password" autocomplete="new-password"
+                    [formField]="form.confirmPassword" />
+                @if (form.confirmPassword().touched()) {
+                @for (error of form.confirmPassword().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+
+            <button class="register-btn" type="submit">Registruj se</button>
+        </form>
+
+        <p class="switch">Već imaš nalog? <a routerLink="/login">Prijavi se</a></p>
+    </div>
+</div>

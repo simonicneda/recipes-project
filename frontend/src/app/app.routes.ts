@@ -70,6 +70,11 @@ export const routes: Routes = [
       import('./auth/login/login').then(m => m.Login),
   },
   {
+    path: 'register',
+    loadComponent: () =>
+      import('./auth/register/register').then(m => m.Register),
+  },
+  {
     path: 'my-reports',
     canActivate: [authGuard],
     loadComponent: () => import('./my-reports/my-reports').then(m => m.MyReports),
