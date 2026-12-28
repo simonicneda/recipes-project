@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RecipeService } from '../../recipe/recipes.service';
 import { PageResponse, Recipe } from '../../recipe/recipe.model';
 import { DecimalPipe } from '@angular/common';
@@ -9,6 +9,8 @@ import { CreateReportDTO } from '../../report/report.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../auth/auth.service';
 import { RouterLink } from '@angular/router';
+import { RecipeTypeService } from '../../recipe/recipe-type.service';
+import { RecipeType } from '../../recipe/recipe-type.model';
 
 @Component({
   selector: 'app-home',
@@ -37,7 +39,7 @@ export class Home {
   protected readonly isSearchActive = signal(false);
 
   protected readonly currentPage = signal(0);
-  protected readonly pageSize = signal(10);
+  protected readonly pageSize = signal(8);
   protected readonly totalPages = signal(0);
 
   protected readonly showReportDialog = signal(false);
@@ -49,10 +51,21 @@ export class Home {
   protected readonly reportError = signal('');
   protected readonly reportSuccess = signal(false);
 
+  private recipeTypeService = inject(RecipeTypeService);
+
+  protected readonly mealTypes = signal<RecipeType[]>([]);
+  protected readonly dishTypes = signal<RecipeType[]>([]);
+  protected readonly dietTypes = signal<RecipeType[]>([]);
+
+  protected readonly selectedMealTypeId = signal<number | null>(null);
+  protected readonly selectedDishTypeId = signal<number | null>(null);
+  protected readonly selectedDietTypeId = signal<number | null>(null);
+
 
   private mockAvailableIngredientIds: number[] = [1, 2, 3];
 
   constructor() {
+    this.loadRecipeTypes();
     this.loadRecipes();
   }
 
@@ -101,23 +114,16 @@ export class Home {
   }
 
   protected onSearch(): void {
-    this.currentPage.set(0);
-
-    if (this.search().trim() === '') {
-      this.isSearchActive.set(false);
-      this.loadRecipes();
-
-    } else {
-      this.isSearchActive.set(true);
-      this.loadSearchResults();
-    }
+    this.applyFilters();
   }
 
   private loadSearchResults(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.recipeService.searchByName(this.search(), this.currentPage(), this.pageSize()).subscribe({
+    this.recipeService.searchRecipes(this.search(),this.currentPage(),this.pageSize(),[],this.selectedMealTypeId() ?? undefined,
+      this.selectedDishTypeId() ?? undefined,
+      this.selectedDietTypeId() ?? undefined).subscribe({
       next: (response: PageResponse<Recipe>) => {
         this.searchResults.set(response.content);
         this.updatePagination(response);
@@ -137,7 +143,12 @@ export class Home {
 
   protected onRecipeSortChange(value: string): void {
     this.selected.set(value as 'popular' | 'latest' | 'by_ingredients');
+
     this.search.set('');
+    this.selectedMealTypeId.set(null);
+    this.selectedDishTypeId.set(null);
+    this.selectedDietTypeId.set(null);
+
     this.isSearchActive.set(false);
     this.currentPage.set(0);
     this.loadRecipes();
@@ -242,6 +253,34 @@ export class Home {
         this.reportPending.set(false);
       }
     });
+  }
+
+  private loadRecipeTypes(): void {
+    const typesResource = this.recipeTypeService.getRecipeTypes();
+
+    effect(() => {
+      const types = typesResource.value();
+
+      if (types) {
+        this.mealTypes.set(types.filter(type => type.category === 'MEAL'));
+        this.dishTypes.set(types.filter(type => type.category === 'DISH'));
+        this.dietTypes.set(types.filter(type => type.category === 'DIET'));
+      }
+    });
+  }
+
+  protected applyFilters(): void {
+    this.currentPage.set(0);
+    this.isSearchActive.set(true);
+    this.loadSearchResults();
+  }
+  protected clearFilters(): void {
+    this.selectedMealTypeId.set(null);
+    this.selectedDishTypeId.set(null);
+    this.selectedDietTypeId.set(null);
+    this.search.set('');
+
+    this.applyFilters();
   }
 
 }

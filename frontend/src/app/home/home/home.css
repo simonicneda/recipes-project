@@ -97,7 +97,7 @@
 
 .recipe-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 25px;
 }
 
@@ -362,7 +362,6 @@
   color: white;
 }
 
-/* Modal */
 
 .modal-overlay {
   position: fixed;
@@ -501,6 +500,55 @@
 .submit-report-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.recipe-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  padding: 20px;
+  margin: 20px 0;
+  background: #edf2e9;
+  border-radius: 12px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.filter-group label {
+  font-weight: 600;
+  color: #24382c;
+}
+
+.filter-group select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.filter-actions button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #346447;
+  color: white;
+  cursor: pointer;
+}
+
+.filter-actions button:hover {
+  background: #24382c;
 }
 
 @media (max-width: 600px) {

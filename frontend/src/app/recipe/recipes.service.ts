@@ -55,35 +55,42 @@ export class RecipeService {
     return path.startsWith('/api') ? `${environment.apiHost}${path}` : path;
   }
 
-  getPopularRecipes(page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
+  getPopularRecipes(page: number = 0, size: number = 8): Observable<PageResponse<Recipe>> {
     return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/popular',
       { params: { page, size } }
     );
   }
 
-  getLatestRecipes(page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
+  getLatestRecipes(page: number = 0, size: number = 8): Observable<PageResponse<Recipe>> {
     return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/latest',
       { params: { page, size } }
     );
   }
 
-  searchRecipes(name: string = '', page: number = 0, size: number = 10, availableIngredientIds: number[] = []
-  ): Observable<PageResponse<Recipe>> {
+  searchRecipes(name: string = '',page: number = 0,size: number = 8,availableIngredientIds: number[] = [],mealTypeId?: number,dishTypeId?: number,dietTypeId?: number
+    ): Observable<PageResponse<Recipe>> {
 
-    let params = new HttpParams().set('name', name).set('page', page).set('size', size);
+    let params = new HttpParams()
+      .set('name', name)
+      .set('page', page)
+      .set('size', size);
 
     availableIngredientIds.forEach(id => {
       params = params.append('availableIngredientIds', id);
     });
 
-    return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/search', { params });
+    if (mealTypeId != null) params = params.set('mealTypeId', mealTypeId);
+    if (dishTypeId != null) params = params.set('dishTypeId', dishTypeId);
+    if (dietTypeId != null) params = params.set('dietTypeId', dietTypeId);
+
+    return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/search',{ params });
   }
 
-  searchByName(name: string, page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
+  searchByName(name: string, page: number = 0, size: number = 8): Observable<PageResponse<Recipe>> {
     return this.searchRecipes(name, page, size);
   }
 
-  searchByAvailableIngredients(ingredientIds: number[], page: number = 0, size: number = 10): Observable<PageResponse<Recipe>> {
+  searchByAvailableIngredients(ingredientIds: number[], page: number = 0, size: number = 8): Observable<PageResponse<Recipe>> {
     return this.searchRecipes('', page, size, ingredientIds);
   }
 

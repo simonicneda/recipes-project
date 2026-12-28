@@ -100,7 +100,7 @@ public class RecipeController {
                                                 @RequestParam(required = false) Long dishTypeId, @RequestParam(required = false) Long dietTypeId,
                                                 @RequestParam(required = false) Integer minPreparationTime, @RequestParam(required = false) Integer maxPreparationTime,
                                                 @RequestParam(required = false) List<Long> allergenIds,@RequestParam(required = false) List<Long> availableIngredientIds,
-                                                @RequestParam(defaultValue = "0")int page, @RequestParam(defaultValue = "10")int size){
+                                                @RequestParam(defaultValue = "0")int page, @RequestParam(defaultValue = "8")int size){
         if(page<0){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Page must be 0 or greater.");
         }
