@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormField, form, pattern, required, validate } from '@angular/forms/signals';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth.service';
 
-type ResetState = 'idle' | 'saving' | 'success' | 'error';
+type ResetState = 'idle' | 'saving' | 'success' | 'invalid' | 'expired' | 'error';
+
+const REDIRECT_SECONDS = 3;
 
 @Component({
     selector: 'app-reset-password',
@@ -15,8 +17,11 @@ type ResetState = 'idle' | 'saving' | 'success' | 'error';
 export class ResetPassword {
     private readonly authService = inject(AuthService);
     private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+    private readonly destroyRef = inject(DestroyRef);
 
     protected readonly token = this.route.snapshot.queryParamMap.get('token');
+    protected readonly redirectSeconds = REDIRECT_SECONDS;
 
     private readonly model = signal({
         newPassword: '',
@@ -37,7 +42,7 @@ export class ResetPassword {
         );
     });
 
-    protected readonly state = signal<ResetState>('idle');
+    protected readonly state = signal<ResetState>(this.token ? 'idle' : 'invalid');
     protected readonly error = signal<string | null>(null);
 
     protected submit(event: Event): void {
@@ -51,12 +56,26 @@ export class ResetPassword {
         this.error.set(null);
 
         this.authService.resetPassword({ token: this.token, ...this.model() }).subscribe({
-            next: () => this.state.set('success'),
+            next: () => {
+                this.state.set('success');
+                this.redirectToLogin();
+            },
             error: (err: HttpErrorResponse) => {
-                this.state.set('error');
-                this.error.set(this.errorMessage(err.status));
+                if (err.status === 400) {
+                    this.state.set('invalid');
+                } else if (err.status === 410) {
+                    this.state.set('expired');
+                } else {
+                    this.state.set('error');
+                    this.error.set(this.errorMessage(err.status));
+                }
             },
         });
+    }
+
+    private redirectToLogin(): void {
+        const timer = setTimeout(() => this.router.navigate(['/login']), REDIRECT_SECONDS * 1000);
+        this.destroyRef.onDestroy(() => clearTimeout(timer));
     }
 
     private errorMessage(status: number): string {
