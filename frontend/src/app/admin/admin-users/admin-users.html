@@ -1,0 +1,51 @@
+<div class="users-container">
+    <div class="users-card">
+        <a class="back-link" routerLink="/admin">← Nazad na administraciju</a>
+        <h2>Dodela administratorske uloge</h2>
+
+        <div class="field">
+            <label for="user-search">Pretraga po korisničkom imenu ili mejlu</label>
+            <input id="user-search" type="search" placeholder="npr. marko ili marko@recepti.rs" #searchInput
+                (input)="search.set(searchInput.value)">
+        </div>
+
+        @if (loading()) {
+        <p class="info">Učitavam korisnike...</p>
+        } @else if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+        <button class="secondary-btn" type="button" (click)="loadUsers()">Pokušaj ponovo</button>
+        } @else {
+        <ul class="user-list">
+            @for (user of filteredUsers(); track user.id) {
+            <li class="user-row" [class.selected]="selected()?.id === user.id">
+                <div class="user-info">
+                    <span class="username">{{ user.username }}</span>
+                    <span class="email">{{ user.email }}</span>
+                </div>
+                <span class="role" [class.admin]="user.role === 'ADMIN'">{{ roleLabel(user) }}</span>
+                <div class="action">
+                    @if (selected()?.id === user.id) {
+                    <span class="selected-label">✓ Izabran</span>
+                    } @else if (canSelect(user)) {
+                    <button class="select-btn" type="button" (click)="select(user)">Izaberi</button>
+                    } @else if (!user.enabled) {
+                    <span class="muted">Nalog nije aktiviran</span>
+                    } @else {
+                    <span class="muted">Već je administrator</span>
+                    }
+                </div>
+            </li>
+            } @empty {
+            <li class="empty">Nema rezultata.</li>
+            }
+        </ul>
+
+        @if (selected(); as user) {
+        <div class="selection">
+            <p>Izabran korisnik: <strong>{{ user.username }}</strong> ({{ user.email }})</p>
+            <button class="secondary-btn" type="button" (click)="cancelSelection()">Otkaži izbor</button>
+        </div>
+        }
+        }
+    </div>
+</div>
