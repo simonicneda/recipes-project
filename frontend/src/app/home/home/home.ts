@@ -67,6 +67,13 @@ export class Home {
   );
   protected readonly selectedAllergenIds = signal<number[]>([]);
 
+  protected readonly minPreparationTime = signal<number | null>(null);
+  protected readonly maxPreparationTime = signal<number | null>(null);
+
+  protected readonly minTimeUnit = signal<'MINUTES' | 'HOURS'>('MINUTES');
+  protected readonly maxTimeUnit = signal<'MINUTES' | 'HOURS'>('MINUTES');
+  protected readonly timeError = signal<string | null>(null);
+
   private mockAvailableIngredientIds: number[] = [1, 2, 3];
 
   constructor() {
@@ -127,7 +134,8 @@ export class Home {
     this.errorMessage.set('');
 
     this.recipeService.searchRecipes(this.search(),this.currentPage(),this.pageSize(),[],this.selectedMealTypeId() ?? undefined,
-      this.selectedDishTypeId() ?? undefined, this.selectedDietTypeId() ?? undefined, this.selectedAllergenIds())
+      this.selectedDishTypeId() ?? undefined, this.selectedDietTypeId() ?? undefined, this.selectedAllergenIds(),
+      this.convertToMinutes(this.minPreparationTime(), this.minTimeUnit()),this.convertToMinutes(this.maxPreparationTime(), this.maxTimeUnit()))
       .subscribe({
         next: (response: PageResponse<Recipe>) => {
           this.searchResults.set(response.content);
@@ -276,6 +284,9 @@ export class Home {
   }
 
   protected applyFilters(): void {
+    if (!this.validatePreparationTime()) {
+      return;
+    }
     this.currentPage.set(0);
     this.isSearchActive.set(true);
     this.loadSearchResults();
@@ -286,6 +297,11 @@ export class Home {
     this.selectedDietTypeId.set(null);
     this.search.set('');
     this.selectedAllergenIds.set([]);
+    this.minPreparationTime.set(null);
+    this.maxPreparationTime.set(null);
+    this.minTimeUnit.set('MINUTES');
+    this.maxTimeUnit.set('MINUTES');
+    this.timeError.set(null);
 
     this.applyFilters();
   }
@@ -297,6 +313,31 @@ export class Home {
   }
   protected clearAllergens(): void {
     this.selectedAllergenIds.set([]);
+  }
+
+  private convertToMinutes(value: number | null,unit: 'MINUTES' | 'HOURS'): number | undefined {
+    if (value === null) {
+      return undefined;
+    }
+    return unit === 'HOURS' ? value * 60 : value;
+  }
+
+  private validatePreparationTime(): boolean {
+    const min = this.convertToMinutes(this.minPreparationTime(),this.minTimeUnit());
+    const max = this.convertToMinutes(this.maxPreparationTime(),this.maxTimeUnit());
+
+    if (min !== undefined && min < 0 || max !== undefined && max < 0) {
+      this.timeError.set('Vreme ne moze biti negativno.');
+      return false;
+    }
+
+    if (min !== undefined && max !== undefined && min > max) {
+      this.timeError.set('Minimalno vreme ne moze biti vece od maksimalnog.');
+      return false;
+    }
+
+    this.timeError.set(null);
+    return true;
   }
 
 }

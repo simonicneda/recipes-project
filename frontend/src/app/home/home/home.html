@@ -87,6 +87,56 @@
       </div>
     </div>
 
+    <div class="filter-group time-filter">
+      <label>Vreme pripreme</label>
+
+      <div class="time-inputs">
+        <div class="time-input-group">
+          <label for="minTime">Minimalno vreme</label>
+          <input
+            id="minTime"
+            type="number"
+            min="0"
+            placeholder="Od"
+            [value]="minPreparationTime() ?? ''"
+            (input)="minPreparationTime.set($any($event.target).value === '' ? null : +$any($event.target).value)"
+          />
+
+          <select
+            [value]="minTimeUnit()"
+            (change)="minTimeUnit.set($any($event.target).value)"
+          >
+            <option value="MINUTES">Minuti</option>
+            <option value="HOURS">Sati</option>
+          </select>
+        </div>
+
+        <div class="time-input-group">
+          <label for="maxTime">Maksimalno vreme</label>
+          <input
+            id="maxTime"
+            type="number"
+            min="0"
+            placeholder="Do"
+            [value]="maxPreparationTime() ?? ''"
+            (input)="maxPreparationTime.set($any($event.target).value === '' ? null : +$any($event.target).value)"
+          />
+
+          <select
+            [value]="maxTimeUnit()"
+            (change)="maxTimeUnit.set($any($event.target).value)"
+          >
+            <option value="MINUTES">Minuti</option>
+            <option value="HOURS">Sati</option>
+          </select>
+        </div>
+      </div>
+
+      @if (timeError()) {
+        <p class="time-error">{{ timeError() }}</p>
+      }
+    </div>
+
     <div class="filter-actions">
       <button type="button" (click)="applyFilters()">
         Filtriraj

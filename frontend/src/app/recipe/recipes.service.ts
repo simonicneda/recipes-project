@@ -68,7 +68,7 @@ export class RecipeService {
   }
 
   searchRecipes(name: string = '',page: number = 0,size: number = 10,availableIngredientIds: number[] = [],mealTypeId?: number,dishTypeId?: number,
-    dietTypeId?: number,allergenIds: number[] = []): Observable<PageResponse<Recipe>> {
+    dietTypeId?: number,allergenIds: number[] = [],minPreparationTime?: number, maxPreparationTime?: number): Observable<PageResponse<Recipe>> {
     let params = new HttpParams()
       .set('name', name)
       .set('page', page)
@@ -85,6 +85,14 @@ export class RecipeService {
     if (mealTypeId != null) params = params.set('mealTypeId', mealTypeId);
     if (dishTypeId != null) params = params.set('dishTypeId', dishTypeId);
     if (dietTypeId != null) params = params.set('dietTypeId', dietTypeId);
+
+    if (minPreparationTime != null) {
+      params = params.set('minPreparationTime', minPreparationTime);
+    }
+
+    if (maxPreparationTime != null) {
+      params = params.set('maxPreparationTime', maxPreparationTime);
+    }
 
     return this.http.get<PageResponse<Recipe>>(this.apiUrl + '/search', { params });
   }
