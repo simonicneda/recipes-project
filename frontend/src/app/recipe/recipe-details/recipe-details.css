@@ -282,22 +282,6 @@
     margin: 0;
 }
 
-.cooking-btn {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 6px;
-    background: #6c8b55;
-    color: white;
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.cooking-btn:disabled {
-    background: #b9c9ad;
-    cursor: not-allowed;
-}
-
 .steps {
     margin: 0;
     padding: 0;
