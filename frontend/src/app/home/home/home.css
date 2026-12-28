@@ -578,6 +578,42 @@
   accent-color: #346447;
   cursor: pointer;
 }
+.time-filter {
+  flex-basis: 100%;
+}
+
+.time-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.time-input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 250px;
+}
+
+.time-input-group input,
+.time-input-group select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+}
+
+.time-input-group input {
+  width: 100%;
+  min-width: 70px;
+}
+
+.time-error {
+  color: #c0392b;
+  font-size: 14px;
+  margin-top: 8px;
+}
 
 @media (max-width: 600px) {
   .hero {
