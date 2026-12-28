@@ -164,3 +164,25 @@
     font-family: Arial, sans-serif;
     font-size: 14px;
 }
+.selection-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 10px;
+}
+
+.select-btn:disabled,
+.secondary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.assign-message {
+    margin: 16px 0 0;
+    text-align: center;
+}
+
+.success {
+    color: #587442;
+    font-size: 14px;
+    font-weight: 600;
+}
