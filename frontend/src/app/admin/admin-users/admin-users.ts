@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { AdminUser, AdminUsersService } from './admin-users.service';
-import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
     selector: 'app-admin-users',
@@ -64,6 +64,7 @@ export class AdminUsers {
         this.selected.set(null);
         this.assignError.set('');
     }
+
     confirmAssign(): void {
         const user = this.selected();
         if (!user || this.saving()) {
@@ -78,22 +79,53 @@ export class AdminUsers {
             next: updated => {
                 this.saving.set(false);
                 this.selected.set(null);
-                this.success.set(`Korisnik ${updated.username} je sada administrator.`);
+                this.users.update(list => list.map(u => u.id === updated.id ? updated : u));
+                this.success.set(
+                    `Korisnik ${updated.username} je sada administrator. Nova uloga važi od njegove sledeće prijave.`
+                );
             },
             error: (err: HttpErrorResponse) => {
                 this.saving.set(false);
+                if (err.status === 400 || err.status === 404) {
+                    this.refreshAfterFailure(user.id);
+                    return;
+                }
                 this.assignError.set(this.assignErrorMessage(err.status));
             }
         });
     }
 
-    private assignErrorMessage(status: number): string {
-        if (status === 400) {
-            return 'Ovom korisniku nije moguće dodeliti ulogu. Nalog nije aktivan ili je već administrator.';
-        }
-        if (status === 404) {
+    roleLabel(user: AdminUser): string {
+        return user.role === 'ADMIN' ? 'Administrator' : 'Korisnik';
+    }
+
+    private refreshAfterFailure(id: number): void {
+        this.adminUsersService.getUsers().subscribe({
+            next: users => {
+                this.users.set(users);
+                this.selected.set(null);
+                this.assignError.set(this.failureMessage(users.find(u => u.id === id)));
+            },
+            error: () => {
+                this.assignError.set('Dodela uloge nije uspela.');
+            }
+        });
+    }
+
+    private failureMessage(user?: AdminUser): string {
+        if (!user) {
             return 'Korisnik više ne postoji.';
         }
+        if (user.role === 'ADMIN') {
+            return `Korisnik ${user.username} je već administrator.`;
+        }
+        if (!user.enabled) {
+            return `Nalog korisnika ${user.username} nije aktiviran.`;
+        }
+        return 'Dodela uloge nije uspela.';
+    }
+
+    private assignErrorMessage(status: number): string {
         if (status === 401 || status === 403) {
             return 'Nemaš pravo da dodeljuješ uloge. Prijavi se ponovo kao administrator.';
         }
@@ -101,8 +133,5 @@ export class AdminUsers {
             return 'Server nije dostupan. Pokušaj ponovo.';
         }
         return 'Dodela uloge nije uspela.';
-    }
-    roleLabel(user: AdminUser): string {
-        return user.role === 'ADMIN' ? 'Administrator' : 'Korisnik';
     }
 }
