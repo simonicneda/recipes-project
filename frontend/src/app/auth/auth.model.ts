@@ -28,3 +28,9 @@ export interface Availability {
     usernameTaken: boolean;
     emailTaken: boolean;
 }
+
+export interface ChangePasswordData {
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+}

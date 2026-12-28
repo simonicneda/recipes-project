@@ -28,6 +28,12 @@ export const routes: Routes = [
       import('./user-profile/edit-profile/edit-profile').then(m => m.EditProfile),
   },
   {
+    path: 'profile/password',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./auth/change-password/change-password').then(m => m.ChangePassword),
+  },
+  {
     path: 'profile/:id',
     loadComponent: () =>
       import('./user-profile/user-profile/user-profile').then(m => m.UserProfile),
