@@ -21,4 +21,7 @@ export class AdminUsersService {
     getUsers(): Observable<AdminUser[]> {
         return this.http.get<AdminUser[]>(this.url);
     }
+    assignAdminRole(id: number): Observable<AdminUser> {
+        return this.http.put<AdminUser>(`${this.url}/${id}/role`, {});
+    }
 }

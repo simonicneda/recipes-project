@@ -42,9 +42,25 @@
 
         @if (selected(); as user) {
         <div class="selection">
-            <p>Izabran korisnik: <strong>{{ user.username }}</strong> ({{ user.email }})</p>
-            <button class="secondary-btn" type="button" (click)="cancelSelection()">Otkaži izbor</button>
+            <p>Da li želiš da korisniku <strong>{{ user.username }}</strong> ({{ user.email }}) dodeliš administratorsku
+                ulogu?</p>
+            <div class="selection-actions">
+                <button class="secondary-btn" type="button" (click)="cancelSelection()" [disabled]="saving()">
+                    Otkaži
+                </button>
+                <button class="select-btn" type="button" (click)="confirmAssign()" [disabled]="saving()">
+                    {{ saving() ? 'Dodeljujem...' : 'Potvrdi dodelu' }}
+                </button>
+            </div>
         </div>
+        }
+
+        @if (assignError()) {
+        <p class="error assign-message" role="alert">{{ assignError() }}</p>
+        }
+
+        @if (success()) {
+        <p class="success assign-message" role="status">{{ success() }}</p>
         }
         }
     </div>
