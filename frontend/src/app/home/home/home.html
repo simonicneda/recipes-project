@@ -70,6 +70,23 @@
       </select>
     </div>
 
+    <div class="filter-group allergen-filter">
+      <label>Alergeni</label>
+
+      <div class="allergen-list">
+        @for (allergen of allergens(); track allergen.id) {
+          <label class="allergen-option">
+            <input
+              type="checkbox"
+              [checked]="selectedAllergenIds().includes(allergen.id)"
+              (change)="toggleAllergen(allergen.id, $any($event.target).checked)"
+            />
+            <span>{{ allergen.name }}</span>
+          </label>
+        }
+      </div>
+    </div>
+
     <div class="filter-actions">
       <button type="button" (click)="applyFilters()">
         Filtriraj

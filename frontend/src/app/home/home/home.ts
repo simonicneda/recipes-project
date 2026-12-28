@@ -61,6 +61,11 @@ export class Home {
   protected readonly selectedDishTypeId = signal<number | null>(null);
   protected readonly selectedDietTypeId = signal<number | null>(null);
 
+  private allergensResource = this.ingredientService.getAllergens();
+  protected readonly allergens = computed(
+    () => this.allergensResource.value() ?? []
+  );
+  protected readonly selectedAllergenIds = signal<number[]>([]);
 
   private mockAvailableIngredientIds: number[] = [1, 2, 3];
 
@@ -122,15 +127,15 @@ export class Home {
     this.errorMessage.set('');
 
     this.recipeService.searchRecipes(this.search(),this.currentPage(),this.pageSize(),[],this.selectedMealTypeId() ?? undefined,
-      this.selectedDishTypeId() ?? undefined,
-      this.selectedDietTypeId() ?? undefined).subscribe({
-      next: (response: PageResponse<Recipe>) => {
-        this.searchResults.set(response.content);
-        this.updatePagination(response);
-        this.isLoading.set(false);
-      },
-      error: () => this.handleError()
-    });
+      this.selectedDishTypeId() ?? undefined, this.selectedDietTypeId() ?? undefined, this.selectedAllergenIds())
+      .subscribe({
+        next: (response: PageResponse<Recipe>) => {
+          this.searchResults.set(response.content);
+          this.updatePagination(response);
+          this.isLoading.set(false);
+        },
+        error: () => this.handleError()
+      });
   }
 
   private updatePagination(response: PageResponse<Recipe>): void {
@@ -148,6 +153,7 @@ export class Home {
     this.selectedMealTypeId.set(null);
     this.selectedDishTypeId.set(null);
     this.selectedDietTypeId.set(null);
+    this.selectedAllergenIds.set([]);
 
     this.isSearchActive.set(false);
     this.currentPage.set(0);
@@ -279,8 +285,18 @@ export class Home {
     this.selectedDishTypeId.set(null);
     this.selectedDietTypeId.set(null);
     this.search.set('');
+    this.selectedAllergenIds.set([]);
 
     this.applyFilters();
+  }
+
+  protected toggleAllergen(allergenId: number, checked: boolean): void {
+    this.selectedAllergenIds.update(ids =>
+      checked ? [...ids, allergenId] : ids.filter(id => id !== allergenId)
+    );
+  }
+  protected clearAllergens(): void {
+    this.selectedAllergenIds.set([]);
   }
 
 }

@@ -551,6 +551,34 @@
   background: #24382c;
 }
 
+.allergen-filter {
+  flex-basis: 100%;
+}
+
+.allergen-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 12px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.allergen-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: normal;
+  color: #24382c;
+}
+
+.allergen-option input {
+  accent-color: #346447;
+  cursor: pointer;
+}
+
 @media (max-width: 600px) {
   .hero {
     padding: 45px 7%;
