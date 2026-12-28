@@ -23,6 +23,65 @@
     <button type="button" (click)="onSearch()">Traži</button>
   </div>
 
+  <div class="recipe-filters">
+
+    <div class="filter-group">
+      <label for="mealType">Tip obroka</label>
+
+      <select id="mealType"
+        [value]="selectedMealTypeId() ?? ''"
+        (change)="selectedMealTypeId.set($any($event.target).value ? +$any($event.target).value : null)">
+
+        <option value="">Svi obroci</option>
+
+        @for (type of mealTypes(); track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="dishType">Tip jela</label>
+
+      <select id="dishType"
+        [value]="selectedDishTypeId() ?? ''"
+        (change)="selectedDishTypeId.set($any($event.target).value ? +$any($event.target).value : null)">
+
+        <option value="">Sva jela</option>
+
+        @for (type of dishTypes(); track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="dietType">Tip ishrane</label>
+
+      <select id="dietType"
+        [value]="selectedDietTypeId() ?? ''"
+        (change)="selectedDietTypeId.set($any($event.target).value ? +$any($event.target).value : null)">
+
+        <option value="">Svi tipovi ishrane</option>
+
+        @for (type of dietTypes(); track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" (click)="applyFilters()">
+        Filtriraj
+      </button>
+
+      <button type="button" (click)="clearFilters()">
+        Poništi filtere
+      </button>
+    </div>
+
+  </div>
+
   <section class="popular-section">
     <div class="section-heading">
       <span class="section-label">{{ sectionLabel() }}</span>
