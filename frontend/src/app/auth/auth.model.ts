@@ -34,3 +34,6 @@ export interface ChangePasswordData {
     newPassword: string;
     confirmPassword: string;
 }
+export interface ForgotPasswordData {
+    email: string;
+}
