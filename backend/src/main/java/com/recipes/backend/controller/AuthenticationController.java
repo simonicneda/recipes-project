@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.recipes.backend.dto.ForgotPasswordDTO;
 import com.recipes.backend.service.PasswordService;
+import com.recipes.backend.dto.ResetPasswordDTO;
 @CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/auth")
@@ -108,6 +109,12 @@ public class AuthenticationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void forgotPassword(@Valid @RequestBody ForgotPasswordDTO dto) {
         passwordService.requestReset(dto.email());
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@Valid @RequestBody ResetPasswordDTO dto) {
+        passwordService.resetPassword(dto);
     }
 
     private LoginResponseDTO createResponse(User user, String refreshToken) {

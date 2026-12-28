@@ -11,7 +11,8 @@ import com.recipes.backend.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.recipes.backend.dto.ResetPasswordDTO;
+import com.recipes.backend.exceptions.GoneException;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -47,7 +48,18 @@ public class PasswordService {
         user.setPassword(passwordEncoder.encode(dto.newPassword()));
     }
 
-
+    @Transactional(noRollbackFor = GoneException.class)
+    public void resetPassword(ResetPasswordDTO dto) {
+        AccountToken resetToken = tokenRepository.findByTokenAndType(dto.token(), TokenType.PASSWORD_RESET)
+                .orElseThrow(() -> new BadRequestException("Link za reset nije ispravan"));
+        if (resetToken.isExpired()) {
+            tokenRepository.delete(resetToken);
+            throw new GoneException("Link za reset je istekao");
+        }
+        User user = resetToken.getUser();
+        user.setPassword(passwordEncoder.encode(dto.newPassword()));
+        tokenRepository.delete(resetToken);
+    }
     @Transactional
     public void requestReset(String email) {
         userRepository.findByEmailIgnoreCase(email.trim())
