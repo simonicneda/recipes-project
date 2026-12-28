@@ -28,6 +28,15 @@ public class EmailService {
                         + link + "\n\n"
                         + "Link važi 24 sata.");
     }
+    public void sendPasswordResetEmail(String to, String username, String token) {
+        String link = frontendUrl + "/reset-password?token=" + token;
+        send(to, "Resetovanje lozinke",
+                "Zdravo " + username + ",\n\n"
+                        + "zatražena je nova lozinka za tvoj nalog. Novu lozinku postavljaš klikom na link:\n"
+                        + link + "\n\n"
+                        + "Link važi 1 sat i može se iskoristiti samo jednom.\n"
+                        + "Ako nisi ti tražila promenu, samo zanemari ovaj mejl.");
+    }
 
     private void send(String to, String subject, String text) {
         SimpleMailMessage message = new SimpleMailMessage();

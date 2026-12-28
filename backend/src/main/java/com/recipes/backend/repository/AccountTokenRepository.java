@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface AccountTokenRepository extends JpaRepository<AccountToken, Long> {
 
     Optional<AccountToken> findByTokenAndType(String token, TokenType type);
+    void deleteByUserIdAndType(Long userId, TokenType type);
 }
