@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IngredientType } from '../../ingredient/ingredient.model';
 import { roundQuantity, unitLabel } from '../../ingredient/measurement-unit';
-import { RecipeDetails } from '../recipe.model';
+import { Recipe, RecipeDetails } from '../recipe.model';
 import { RecipeService } from '../recipes.service';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { AuthService } from '../../auth/auth.service';
@@ -28,6 +28,9 @@ export class RecipeDetailsPage implements OnInit {
     protected readonly showDeleteDialog = signal(false);
     protected readonly favorite = signal<boolean | null>(null);
     protected readonly favoriteError = signal('');
+    protected readonly modifications = signal<Recipe[]>([]);
+    protected readonly modificationsTotal = signal(0);
+    private modificationsPage = 0;
     protected readonly isLoggedIn = computed(() => this.authService.session() !== null);
     protected readonly originText = computed(() => {
         const origin = this.recipe()?.origin;
@@ -101,18 +104,36 @@ export class RecipeDetailsPage implements OnInit {
     protected imageUrl(path: string): string {
         return this.recipeService.imageUrl(path);
     }
+    protected showMoreModifications(recipeId: number): void {
+        this.loadModifications(recipeId, this.modificationsPage + 1);
+    }
+
+    private loadModifications(recipeId: number, page: number = 0): void {
+        this.recipeService.getModifications(recipeId, page).subscribe({
+            next: (result) => {
+                this.modificationsPage = page;
+                this.modificationsTotal.set(result.totalElements);
+                // sledeća strana se dodaje na već prikazane
+                this.modifications.update((list) => (page === 0 ? result.content : [...list, ...result.content]));
+            },
+            error: () => this.modifications.set([]),
+        });
+    }
 
     private loadRecipe(id: number): void {
         this.recipe.set(null);
         this.errorMessage.set('');
         this.favorite.set(null);
         this.favoriteError.set('');
+        this.modifications.set([]);
+        this.modificationsTotal.set(0);
 
         this.recipeService.getRecipe(id).subscribe({
             next: (recipe) => {
                 this.recipe.set(recipe);
                 this.servings.set(recipe.servings);
                 this.loadFavorite(recipe.id);
+                this.loadModifications(recipe.id);
             },
             error: (error: HttpErrorResponse) =>
                 this.errorMessage.set(

@@ -1,6 +1,6 @@
 <div class="create-container">
     <div class="create-card">
-        <h2>{{ recipeId ? 'Izmena recepta' : 'Novi recept' }}</h2>
+        <h2>{{ recipeId ? 'Izmena recepta' : isModify ? 'Moja verzija recepta' : 'Novi recept' }}</h2>
 
         @if (loadError()) {
         <p class="error load-error">{{ loadError() }}</p>
@@ -126,10 +126,25 @@
                 }
             </div>
             }
+
+
+            @if (isModification()) {
+            <div class="field">
+                <label for="changes">Objašnjenje izmena <span class="optional">(opciono)</span></label>
+                <textarea id="changes" rows="3" placeholder="Šta si promenila u odnosu na original?"
+                    [formField]="form.changes"></textarea>
+                @if (form.changes().touched()) {
+                @for (error of form.changes().errors(); track $index) {
+                <p class="error">{{ error.message }}</p>
+                }
+                }
+            </div>
+            }
             <div class="steps">
                 <h3>Koraci pripreme</h3>
                 <app-steps-editor [(steps)]="steps" [showErrors]="showStepErrors()" />
             </div>
+
             <div class="extra">
                 <h3>Dodatni sadržaj <span class="optional">(opciono)</span></h3>
 
@@ -212,7 +227,8 @@
                 <button class="save-btn" type="submit" [disabled]="saving()">
                     {{ saving() ? 'Čuvanje...' : 'Sačuvaj' }}
                 </button>
-                <a class="cancel-btn" [routerLink]="recipeId ? ['/recipes', recipeId] : ['/profile']">Odustani</a>
+                <a class="cancel-btn"
+                    [routerLink]="(recipeId || originalId) ? ['/recipes', recipeId || originalId] : ['/profile']">Odustani</a>
             </div>
         </form>
         }

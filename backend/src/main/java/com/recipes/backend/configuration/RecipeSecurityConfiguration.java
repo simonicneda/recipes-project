@@ -29,7 +29,6 @@ public class RecipeSecurityConfiguration {
         return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
-    // ovi zahtevi traže prijavljenog korisnika, pregled recepata i profila ostaje javan
     @Bean
     @Order(2)
     public SecurityFilterChain recipeSecurityFilterChain(
@@ -45,7 +44,8 @@ public class RecipeSecurityConfiguration {
                         path.matcher(HttpMethod.GET, "/api/recipes/{id}/favorite"),
                         path.matcher(HttpMethod.PUT, "/api/recipes/{id}/favorite"),
                         path.matcher(HttpMethod.DELETE, "/api/recipes/{id}/favorite"),
-                        path.matcher(HttpMethod.GET, "/api/users/{id}/favorites")))
+                        path.matcher(HttpMethod.GET, "/api/users/{id}/favorites"),
+                        path.matcher(HttpMethod.PUT, "/api/users/{id}/password")))
                 .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

@@ -161,6 +161,13 @@
   color: #333;
 }
 
+/* ovo je za tudje omiljene recpte da s evidi autor */
+.recipe-author {
+  margin: -4px 0 8px;
+  color: #666;
+  font-size: 13px;
+}
+
 .recipe-meta {
   display: flex;
   gap: 8px;

@@ -42,5 +42,11 @@ public record CreateRecipeDTO(
         @Valid
         RecipeOriginDTO origin,
 
-        List<@Valid PreparationStepDTO> steps
+        List<@Valid PreparationStepDTO> steps,
+
+        Long originalRecipeId,
+
+        @Size(max = 2000, message = "Objašnjenje izmena može imati najviše 2000 karaktera")
+        String changes
+
 ) {}

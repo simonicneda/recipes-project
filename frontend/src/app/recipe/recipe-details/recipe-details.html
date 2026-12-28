@@ -32,6 +32,11 @@
                     <button class="delete-btn" type="button" (click)="showDeleteDialog.set(true)">Obriši recept</button>
                 </div>
                 }
+                @if (isLoggedIn() && !isAuthor()) {
+                <div class="author-actions">
+                    <a class="edit-btn" [routerLink]="['/recipes', recipe.id, 'modify']">Napravi svoju verziju</a>
+                </div>
+                }
                 @if (favorite() !== null) {
                 <button class="favorite-btn" type="button" [class.active]="favorite()" (click)="toggleFavorite(recipe)">
                     <span class="heart">{{ favorite() ? '♥' : '♡' }}</span>
@@ -45,6 +50,22 @@
         </div>
 
         <div class="details-content">
+            @if (recipe.modification) {
+            <div class="modification-box">
+                <p class="modification">
+                    @if (recipe.originalRecipeId) {
+                    Ovaj recept je modifikacija recepta
+                    <a [routerLink]="['/recipes', recipe.originalRecipeId]">{{ recipe.originalRecipeName }}</a>
+                    } @else {
+                    Ovaj recept je modifikacija recepta koji više nije dostupan.
+                    }
+                </p>
+                @if (recipe.changes) {
+                <p class="changes"><strong>Izmene:</strong> {{ recipe.changes }}</p>
+                }
+            </div>
+            }
+
             <section>
                 <h2>Alergeni</h2>
                 @for (allergen of recipe.allergens; track allergen) {
@@ -95,10 +116,6 @@
             <section>
                 <div class="steps-header">
                     <h2>Koraci pripreme</h2>
-                    <!-- režim kuvanja se pravi u S1.23, do tada je dugme neaktivno -->
-                    <button class="cooking-btn" type="button" disabled title="Režim kuvanja stiže uskoro">
-                        Pokreni režim kuvanja
-                    </button>
                 </div>
                 <ol class="steps">
                     @for (step of recipe.steps; track step.stepNumber) {
@@ -150,6 +167,26 @@
             <section class="story">
                 <h2>Priča o receptu</h2>
                 <p>{{ recipe.story }}</p>
+            </section>
+            }
+
+            @if (modifications().length > 0) {
+            <section>
+                <h2>Modifikacije ovog recepta ({{ modificationsTotal() }})</h2>
+                <div class="modification-list">
+                    @for (item of modifications(); track item.id) {
+                    <a class="modification-card" [routerLink]="['/recipes', item.id]">
+                        <img [src]="imageUrl(item.mainPhoto)" [alt]="item.name" />
+                        <div>
+                            <strong>{{ item.name }}</strong>
+                            <span>Autor: {{ item.author }}</span>
+                        </div>
+                    </a>
+                    }
+                </div>
+                @if (modifications().length < modificationsTotal()) { <button class="more-btn" type="button"
+                    (click)="showMoreModifications(recipe.id)">Prikaži još</button>
+                    }
             </section>
             }
         </div>

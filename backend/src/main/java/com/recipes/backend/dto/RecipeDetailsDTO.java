@@ -21,6 +21,10 @@ public class RecipeDetailsDTO extends RecipeSummaryDTO {
     private final String videoUrl;
     private final String story;
     private final RecipeOriginDTO origin;
+    private final Long originalRecipeId;
+    private final String originalRecipeName;
+    private final String changes;
+    private final boolean modification;
 
     public RecipeDetailsDTO(Recipe recipe) {
         super(recipe);
@@ -31,6 +35,11 @@ public class RecipeDetailsDTO extends RecipeSummaryDTO {
         this.dietTypeId = recipe.getDietType().getId();
         this.videoUrl = recipe.getVideoUrl();
         this.story = recipe.getStory();
+        Recipe original = recipe.getOriginalRecipe();
+        this.originalRecipeId = original == null ? null : original.getId();
+        this.originalRecipeName = original == null ? null : original.getName();
+        this.changes = recipe.getChanges();
+        this.modification = recipe.isModification();
 
         RecipeOrigin recipeOrigin = recipe.getOrigin();
         this.origin = recipeOrigin == null ? null : new RecipeOriginDTO(
@@ -57,4 +66,8 @@ public class RecipeDetailsDTO extends RecipeSummaryDTO {
     public Long getMealTypeId() { return mealTypeId; }
     public Long getDishTypeId() { return dishTypeId; }
     public Long getDietTypeId() { return dietTypeId; }
+    public Long getOriginalRecipeId() { return originalRecipeId; }
+    public String getOriginalRecipeName() { return originalRecipeName; }
+    public String getChanges() { return changes; }
+    public boolean isModification() { return modification; }
 }

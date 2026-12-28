@@ -14,6 +14,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RefreshTokenService {
@@ -39,7 +40,6 @@ public class RefreshTokenService {
         return token;
     }
 
-    // vrati vlasnika tokena, ili 401 ako token ne postoji, istekao je ili nalog nije aktivan
     public User findUser(String token) {
         RefreshToken saved = refreshTokenRepository.findByTokenHash(hash(token))
                 .orElseThrow(() -> new UnauthorizedException("Refresh token nije važeći"));
@@ -48,6 +48,11 @@ public class RefreshTokenService {
             throw new UnauthorizedException("Refresh token nije važeći");
         }
         return saved.getUser();
+    }
+
+    @Transactional
+    public void revoke(String token) {
+        refreshTokenRepository.deleteByTokenHash(hash(token));
     }
 
     private String hash(String token) {

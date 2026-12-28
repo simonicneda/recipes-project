@@ -28,6 +28,12 @@ export const routes: Routes = [
       import('./user-profile/edit-profile/edit-profile').then(m => m.EditProfile),
   },
   {
+    path: 'profile/password',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./auth/change-password/change-password').then(m => m.ChangePassword),
+  },
+  {
     path: 'profile/:id',
     loadComponent: () =>
       import('./user-profile/user-profile/user-profile').then(m => m.UserProfile),
@@ -52,6 +58,14 @@ export const routes: Routes = [
       import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
   },
   {
+    path: 'recipes/:id/modify',
+    canActivate: [authGuard],
+    // ista forma, ali pravi novu verziju tuđeg recepta
+    data: { modify: true },
+    loadComponent: () =>
+      import('./recipe/create-recipe/create-recipe').then(m => m.CreateRecipe),
+  },
+  {
     path: 'recipes/:id',
     loadComponent: () =>
       import('./recipe/recipe-details/recipe-details').then(m => m.RecipeDetailsPage),
@@ -60,6 +74,26 @@ export const routes: Routes = [
     path: 'login',
     loadComponent: () =>
       import('./auth/login/login').then(m => m.Login),
+  },
+  {
+    path: 'register',
+    loadComponent: () =>
+      import('./auth/register/register').then(m => m.Register),
+  },
+  {
+    path: 'activate',
+    loadComponent: () =>
+      import('./auth/activate/activate').then(m => m.Activate),
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./auth/forgot-password/forgot-password').then(m => m.ForgotPassword),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./auth/reset-password/reset-password').then(m => m.ResetPassword),
   },
   {
     path: 'my-reports',

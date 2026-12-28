@@ -257,6 +257,36 @@ public class RecipeDataInitializer {
 
             addIngredientToRecipe(chickenTomato, chicken, BigDecimal.valueOf(300));
             addIngredientToRecipe(chickenTomato, tomato, BigDecimal.valueOf(150));
+            // KORACI PRIPREME
+            addStep(pastaRecipe, 1, "Kuvanje paste",
+                    "Testeninu skuvaj u posoljenoj vodi prema uputstvu sa pakovanja.",
+                    PreparationType.COOKING, 10);
+            addStep(pastaRecipe, 2, "Sos od paradajza",
+                    "Paradajz iseci na kockice i dinstaj na malo ulja dok se ne raspadne.",
+                    PreparationType.STEWING, 10);
+            addStep(pastaRecipe, 3, "Spajanje",
+                    "Ocedi pastu, umešaj je u sos i posluži toplo.",
+                    PreparationType.NO_HEAT, null);
+
+            addStep(paprikash, 1, "Priprema piletine",
+                    "Piletinu iseci na komade i posoli.",
+                    PreparationType.NO_HEAT, null);
+            addStep(paprikash, 2, "Prženje",
+                    "Piletinu kratko proprži na ulju sa svih strana.",
+                    PreparationType.FRYING, 10);
+            addStep(paprikash, 3, "Krčkanje",
+                    "Dodaj paradajz i malo vode, pa krčkaj na laganoj vatri dok meso ne omekša.",
+                    PreparationType.STEWING, 35);
+
+            addStep(pancakes, 1, "Testo",
+                    "Umuti mleko sa brašnom i jajetom dok ne dobiješ glatko testo.",
+                    PreparationType.NO_HEAT, null);
+            addStep(pancakes, 2, "Pečenje palačinki",
+                    "Peci palačinke u tiganju sa obe strane dok ne porumene.",
+                    PreparationType.FRYING, 15);
+            addStep(pancakes, 3, "Punjenje",
+                    "Bananu iseci na kolutove, stavi u palačinke i urolaj ih.",
+                    PreparationType.NO_HEAT, null);
 
             // CUVANJE
             recipeRepository.save(pastaRecipe);
@@ -371,6 +401,17 @@ public class RecipeDataInitializer {
         rating.setUser(user);
         rating.setValue(value);
         repository.save(rating);
+    }
+
+    private void addStep(Recipe recipe, int number, String title,
+                         String description, PreparationType type, Integer duration) {
+        PreparationStep step = new PreparationStep();
+        step.setStepNumber(number);
+        step.setTitle(title);
+        step.setDescription(description);
+        step.setPreparationType(type);
+        step.setDuration(duration);
+        recipe.addPreparationStep(step);
     }
 
     @Bean

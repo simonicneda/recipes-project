@@ -3,8 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, tap, throwError } from 'rxjs';
 import { environment } from '../../env/environment';
-import { Credentials, Session } from './auth.model';
-
+import { ChangePasswordData, Credentials, ForgotPasswordData, RegisterData, ResetPasswordData, Session } from './auth.model';
 const STORAGE_KEY = 'session';
 
 @Injectable({ providedIn: 'root' })
@@ -17,6 +16,14 @@ export class AuthService {
 
     login(credentials: Credentials): Observable<Session> {
         return this.http.post<Session>(`${environment.apiHost}/api/auth/login`, credentials);
+    }
+
+    register(data: RegisterData): Observable<void> {
+        return this.http.post<void>(`${environment.apiHost}/api/auth/register`, data);
+    }
+
+    activate(token: string): Observable<void> {
+        return this.http.post<void>(`${environment.apiHost}/api/auth/activate`, { token });
     }
 
     // trazi novi token, a ako ni refresh token vise ne vazi, odjavljuje korisnika
@@ -41,11 +48,26 @@ export class AuthService {
     }
 
     logout(): void {
+        const refreshToken = this.session()?.refreshToken;
+        // bek briše refresh token, a greška ne sprečava odjavu
+        if (refreshToken) {
+            this.http.post(`${environment.apiHost}/api/auth/logout`, { refreshToken }).subscribe({ error: () => { } });
+        }
         localStorage.removeItem(STORAGE_KEY);
         this.session.set(null);
     }
 
-    // čita sacuvanu prijavu kad se aplikacija pokrene
+    changePassword(data: ChangePasswordData): Observable<void> {
+        const id = this.session()?.id;
+        return this.http.put<void>(`${environment.apiHost}/api/users/${id}/password`, data);
+    }
+    forgotPassword(data: ForgotPasswordData): Observable<void> {
+        return this.http.post<void>(`${environment.apiHost}/api/auth/forgot-password`, data);
+    }
+    resetPassword(data: ResetPasswordData): Observable<void> {
+        return this.http.post<void>(`${environment.apiHost}/api/auth/reset-password`, data);
+    }
+
     private loadSession(): Session | null {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (!saved) {
