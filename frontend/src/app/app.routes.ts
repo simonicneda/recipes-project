@@ -86,6 +86,11 @@ export const routes: Routes = [
       import('./auth/activate/activate').then(m => m.Activate),
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./auth/forgot-password/forgot-password').then(m => m.ForgotPassword),
+  },
+  {
     path: 'my-reports',
     canActivate: [authGuard],
     loadComponent: () => import('./my-reports/my-reports').then(m => m.MyReports),

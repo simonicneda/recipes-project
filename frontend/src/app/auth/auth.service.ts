@@ -3,7 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, tap, throwError } from 'rxjs';
 import { environment } from '../../env/environment';
-import { ChangePasswordData, Credentials, RegisterData, Session } from './auth.model';
+import { ChangePasswordData, Credentials, ForgotPasswordData, RegisterData, Session } from './auth.model';
 const STORAGE_KEY = 'session';
 
 @Injectable({ providedIn: 'root' })
@@ -60,6 +60,9 @@ export class AuthService {
     changePassword(data: ChangePasswordData): Observable<void> {
         const id = this.session()?.id;
         return this.http.put<void>(`${environment.apiHost}/api/users/${id}/password`, data);
+    }
+    forgotPassword(data: ForgotPasswordData): Observable<void> {
+        return this.http.post<void>(`${environment.apiHost}/api/auth/forgot-password`, data);
     }
 
     private loadSession(): Session | null {
