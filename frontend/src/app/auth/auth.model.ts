@@ -37,3 +37,8 @@ export interface ChangePasswordData {
 export interface ForgotPasswordData {
     email: string;
 }
+export interface ResetPasswordData {
+    token: string;
+    newPassword: string;
+    confirmPassword: string;
+}
