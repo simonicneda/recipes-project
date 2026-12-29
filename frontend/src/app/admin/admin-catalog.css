@@ -1,0 +1,74 @@
+@import './admin-panel.css';
+
+.back-link { display: inline-block; margin-bottom: 12px; font-size: 14px; }
+form { margin-bottom: 22px; }
+label { display: block; font-weight: 500; }
+input:not([type=checkbox]), select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+}
+
+button {
+  padding: 8px 14px;
+  border: 1px solid #ccd9c2;
+  border-radius: 6px;
+  background: white;
+  color: var(--olive);
+  cursor: pointer;
+  font: 14px Arial, sans-serif;
+}
+
+button:hover:not(:disabled), tbody tr:hover { background: #f5f8f2; }
+button[type=submit], button[aria-pressed=true] {
+  color: white;
+  background: var(--olive);
+  border-color: var(--olive);
+}
+button[type=submit]:hover:not(:disabled),
+button[aria-pressed=true]:hover:not(:disabled) { background: #415a30; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+form button + button { margin-left: 8px; }
+.form-error, .delete { color: #982f32; border-color: #e8caca; }
+.delete:hover:not(:disabled) { background: #fff0ef; }
+[aria-invalid=true] { border-color: #982f32; }
+[role=status] { color: var(--olive); }
+
+.groups, .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.groups { margin-bottom: 20px; }
+.groups button { flex: 1 1 130px; }
+.pagination { margin-top: 20px; font-size: 14px; }
+
+table { width: 100%; border-collapse: collapse; }
+caption { text-align: left; padding: 8px 0; font-weight: bold; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; }
+th { background: var(--tint); color: #415a30; }
+th button { padding: 4px 0; border: 0; background: transparent; font: inherit; }
+th:last-child, td:last-child { text-align: right; }
+td:first-child { overflow-wrap: anywhere; font-weight: 600; }
+td[colspan] { text-align: center; font-weight: normal; }
+td button { margin: 3px 0 3px 6px; }
+
+fieldset { min-width: 0; margin: 16px 0; border: 1px solid #ddd; border-radius: 8px; }
+fieldset label { padding: 7px; cursor: pointer; overflow-wrap: anywhere; }
+fieldset label:hover { background: var(--tint); }
+input[type=checkbox] { accent-color: var(--olive); }
+
+@media (max-width: 500px) {
+  th, td { padding: 6px 3px; }
+  button { padding: 8px; }
+  td:last-child:not([colspan]) { width: 88px; }
+  td button { width: 100%; margin: 3px 0; }
+}

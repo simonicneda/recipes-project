@@ -1,10 +1,7 @@
 <section class="recipe-types">
 
+  <a class="back-link" routerLink="/admin">← Nazad na administraciju</a>
   <h1>Tipovi recepata</h1>
-
-  <a routerLink="/admin">
-    Nazad na administraciju
-  </a>
 
   <div
     class="groups"
@@ -140,7 +137,7 @@
                 Izmeni
               </button>
 
-              <button
+              <button class="delete"
                 type="button"
                 [disabled]="saving()"
                 (click)="deleteType(type)">

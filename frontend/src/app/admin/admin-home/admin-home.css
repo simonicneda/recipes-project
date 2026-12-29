@@ -1,12 +1,24 @@
-.admin-home {
-  max-width: 640px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+@import '../admin-panel.css';
+
+a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 8px;
+  border-bottom: 1px solid #eee;
+  color: #333;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.admin-home a {
-  display: inline-block;
-  padding: 0.65rem 1rem;
-  border: 1px solid currentColor;
-  border-radius: 0.4rem;
+a::after {
+  content: '→';
+  background: var(--olive);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
 }
+
+a:hover, a:focus-visible { background: var(--tint); color: var(--olive); }
