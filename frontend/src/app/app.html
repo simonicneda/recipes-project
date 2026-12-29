@@ -1,4 +1,70 @@
 <main class="container">
+
   <app-navbar/>
+
   <router-outlet />
+
 </main>
+
+<div
+  class="toast-container"
+  aria-live="polite"
+  aria-relevant="additions">
+
+  @for (notification of toastNotifications(); track notification.id) {
+
+    <div
+      class="notification-toast"
+      role="status">
+
+      <div class="toast-icon">
+
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true">
+
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+
+          <path d="M10 21a2 2 0 0 0 4 0"/>
+
+        </svg>
+
+      </div>
+
+      <div class="toast-content">
+
+        <div class="toast-title">
+          Nova notifikacija
+        </div>
+
+        <div class="toast-message">
+          {{ notification.message }}
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="toast-close"
+        aria-label="Zatvori obaveštenje"
+        (click)="closeNotification(notification.id)">
+
+        &times;
+
+      </button>
+
+      <div class="toast-progress"></div>
+
+    </div>
+
+  }
+
+</div>
