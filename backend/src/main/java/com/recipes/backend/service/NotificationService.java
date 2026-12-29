@@ -1,6 +1,7 @@
 package com.recipes.backend.service;
 
 import com.recipes.backend.domain.Notification;
+import com.recipes.backend.domain.NotificationTargetType;
 import com.recipes.backend.dto.NotificationDTO;
 import com.recipes.backend.event.NotificationCreatedEvent;
 import com.recipes.backend.repository.NotificationRepository;
@@ -30,20 +31,60 @@ public class NotificationService {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public NotificationDTO createNotification(
-            String recipient, String message) {
+            String recipient,
+            String message) {
+
+        return createNotification(
+                recipient,
+                message,
+                null,
+                null
+        );
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public NotificationDTO createNotification(
+            String recipient,
+            String message,
+            NotificationTargetType targetType,
+            Long targetId) {
 
         if (recipient == null || recipient.isBlank()) {
-            throw new IllegalArgumentException("Primalac je obavezan.");
+
+            throw new IllegalArgumentException(
+                    "Primalac je obavezan."
+            );
         }
 
         if (message == null || message.isBlank()
                 || message.length() > 1000) {
 
-            throw new IllegalArgumentException("Poruka mora imati od 1 do 1000 karaktera.");
+            throw new IllegalArgumentException(
+                    "Poruka mora imati od 1 do 1000 karaktera."
+            );
+        }
+
+        if ((targetType == null) != (targetId == null)) {
+
+            throw new IllegalArgumentException(
+                    "Tip i identifikator sadržaja moraju biti zadati zajedno."
+            );
+        }
+
+        if (targetId != null && targetId <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Identifikator sadržaja mora biti pozitivan."
+            );
         }
 
         Notification notification =
-                new Notification(recipient, message);
+                new Notification(
+                        recipient,
+                        message,
+                        targetType,
+                        targetId
+                );
 
         Notification savedNotification =
                 notificationRepository.save(notification);
@@ -74,7 +115,10 @@ public class NotificationService {
         List<NotificationDTO> result = new ArrayList<>();
 
         for (Notification notification : notifications) {
-            result.add(new NotificationDTO(notification));
+
+            result.add(
+                    new NotificationDTO(notification)
+            );
         }
 
         return result;
@@ -82,11 +126,15 @@ public class NotificationService {
 
     @Transactional
     public NotificationDTO updateReadStatus(
-            Long id, String recipient, boolean read) {
+            Long id,
+            String recipient,
+            boolean read) {
 
         Optional<Notification> result =
                 notificationRepository.findByIdAndRecipient(
-                        id, recipient);
+                        id,
+                        recipient
+                );
 
         if (result.isEmpty()) {
             return null;

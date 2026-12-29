@@ -9,6 +9,7 @@ import com.recipes.backend.service.NotificationService;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
+import com.recipes.backend.domain.NotificationTargetType;
 
 import java.util.List;
 
@@ -36,7 +37,12 @@ public class ReportEventListener {
         String message = "Kreirana je nova prijava sa id: " + report.getId();
 
         for (User admin : admins) {
-            notificationService.createNotification(admin.getUsername(), message);
+            notificationService.createNotification(
+                    admin.getUsername(),
+                    message,
+                    NotificationTargetType.REPORT,
+                    report.getId()
+            );
         }
     }
 
@@ -55,6 +61,11 @@ public class ReportEventListener {
                     + " je odbijena. Razlog: " + event.rejectionReason();
         }
 
-        notificationService.createNotification(reporter.getUsername(), message);
+        notificationService.createNotification(
+                reporter.getUsername(),
+                message,
+                NotificationTargetType.REPORT,
+                event.reportId()
+        );
     }
 }

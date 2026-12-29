@@ -24,14 +24,32 @@ public class Notification {
     @Column(name = "is_read", nullable = false)
     private boolean read;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "target_type", length = 50)
+    private NotificationTargetType targetType;
+
+    @Column(name = "target_id")
+    private Long targetId;
+
     public Notification() {
     }
 
     public Notification(String recipient, String message) {
+        this(recipient, message, null, null);
+    }
+
+    public Notification(
+            String recipient,
+            String message,
+            NotificationTargetType targetType,
+            Long targetId) {
+
         this.recipient = recipient;
         this.message = message;
         this.createdAt = LocalDateTime.now();
         this.read = false;
+        this.targetType = targetType;
+        this.targetId = targetId;
     }
 
     public Long getId() {
@@ -68,5 +86,22 @@ public class Notification {
 
     public void setRead(boolean read) {
         this.read = read;
+    }
+
+    public NotificationTargetType getTargetType() {
+        return targetType;
+    }
+
+    public void setTargetType(
+            NotificationTargetType targetType) {
+        this.targetType = targetType;
+    }
+
+    public Long getTargetId() {
+        return targetId;
+    }
+
+    public void setTargetId(Long targetId) {
+        this.targetId = targetId;
     }
 }
