@@ -73,6 +73,9 @@ export class Notifications implements OnInit {
 
     this.errorMessage.set('');
   }
+  statusErrorMessage = signal('');
+
+  updatingNotificationId = signal<number | null>(null);
 
   ngOnInit(): void {
     this.loadNotifications();
@@ -80,9 +83,13 @@ export class Notifications implements OnInit {
 
   loadNotifications(): void {
 
+    if (this.loading() || this.updatingNotificationId() !== null) {
+      return;
+    }
     this.receivedDuringLoading.clear();
     this.loading.set(true);
     this.errorMessage.set('');
+    this.statusErrorMessage.set('');
 
     this.notificationService.getNotifications().subscribe({
 
@@ -122,5 +129,45 @@ export class Notifications implements OnInit {
       }
 
     });
+  }
+
+  toggleReadStatus(notification: NotificationDTO): void {
+
+    if (this.updatingNotificationId() !== null || this.loading()) {
+      return;
+    }
+
+    this.updatingNotificationId.set(notification.id);
+    this.statusErrorMessage.set('');
+
+    const newReadStatus = !notification.read;
+
+    this.notificationService
+      .updateReadStatus(notification.id, newReadStatus)
+      .subscribe({
+
+        next: (updatedNotification) => {
+
+          this.notifications.update(notifications =>
+            notifications.map(item =>
+              item.id === updatedNotification.id
+                ? updatedNotification
+                : item
+            )
+          );
+
+          this.updatingNotificationId.set(null);
+        },
+
+        error: () => {
+
+          this.statusErrorMessage.set(
+            'Promena statusa notifikacije nije uspela. Pokušajte ponovo.'
+          );
+
+          this.updatingNotificationId.set(null);
+        }
+
+      });
   }
 }
