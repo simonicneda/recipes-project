@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { RecipeTypeService } from '../../recipe/recipe-type.service';
 import { RecipeType } from '../../recipe/recipe-type.model';
 import { Ingredient } from '../../ingredient/ingredient.model';
+import { UserIngredientService } from '../../ingredient/user-ingredient.service';
 
 @Component({
   selector: 'app-home',
@@ -81,9 +82,15 @@ export class Home {
   protected readonly availableIngredients = computed(
     () => this.ingredientsResource.value() ?? []
   );
-  protected readonly selectedIngredients = signal<Ingredient[]>([]);
+  protected readonly selectedIngredients =signal<Pick<Ingredient, 'id' | 'name'>[]>([]);
   protected readonly maxMissingIngredients = signal(0);
   protected readonly ingredientError = signal('');
+
+  private userIngredientService = inject(UserIngredientService);
+
+  protected readonly ingredientSelectionMode = signal<'MANUAL' | 'EVIDENCE'>('MANUAL');
+  protected readonly isLoadingUserIngredients = signal(false);
+  protected readonly userIngredientError = signal('');
 
   private mockAvailableIngredientIds: number[] = [1, 2, 3];
 
@@ -325,6 +332,9 @@ export class Home {
     this.currentPage.set(0);
     this.isSearchActive.set(true);
 
+    this.ingredientSelectionMode.set('MANUAL');
+    this.userIngredientError.set('');
+
     this.applyFilters();
   }
 
@@ -362,7 +372,7 @@ export class Home {
     return true;
   }
 
-  protected toggleIngredient(ingredient: Ingredient): void {
+  protected toggleIngredient(ingredient: Pick<Ingredient, 'id' | 'name'>): void {
     this.selectedIngredients.update(selected => {
       if (selected.some(item => item.id === ingredient.id)) {
         return selected.filter(item => item.id !== ingredient.id);
@@ -376,6 +386,59 @@ export class Home {
     this.selectedIngredients.update(selected =>
       selected.filter(item => item.id !== ingredientId)
     );
+  }
+
+  protected selectManualMode(): void {
+    this.ingredientSelectionMode.set('MANUAL');
+    this.selectedIngredients.set([]);
+    this.userIngredientError.set('');
+    this.ingredientSearch.set('');
+  }
+
+  protected selectEvidenceMode(): void {
+    this.ingredientSelectionMode.set('EVIDENCE');
+    this.selectedIngredients.set([]);
+    this.ingredientSearch.set('');
+    this.loadUserIngredients();
+  }
+
+  private loadUserIngredients(): void {
+    const session = this.authService.session();
+    if (!session) {
+      this.userIngredientError.set('Morate biti ulogovani.');
+      return;
+    }
+
+    this.isLoadingUserIngredients.set(true);
+    this.userIngredientError.set('');
+
+    this.userIngredientService.getUserIngredients(session.id).subscribe({
+      next: (ingredients) => {
+        this.selectedIngredients.set(
+          ingredients.map(ingredient => ({
+            id: ingredient.ingredientId,
+            name: ingredient.name
+          }))
+        );
+
+        this.isLoadingUserIngredients.set(false);
+      },
+      error: (error) => {
+        this.selectedIngredients.set([]);
+
+        if (error.status === 404) {
+          this.userIngredientError.set(
+            'Još uvek nemate evidentiranih namirnica.'
+          );
+        } else {
+          this.userIngredientError.set(
+            'Greška prilikom učitavanja vaše evidencije.'
+          );
+        }
+
+        this.isLoadingUserIngredients.set(false);
+      }
+    });
   }
 
 }

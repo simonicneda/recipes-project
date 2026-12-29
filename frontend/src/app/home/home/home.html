@@ -138,28 +138,60 @@
     </div>
 
     <div class="filter-group ingredient-filter">
-      <label for="ingredientSearch">Dostupne namirnice</label>
+      <label>Dostupne namirnice</label>
 
-      <input
-        id="ingredientSearch"
-        type="text"
-        placeholder="Pretraži namirnice..."
-        [value]="ingredientSearch()"
-        (input)="ingredientSearch.set($any($event.target).value)"
-      />
+      <div class="ingredient-mode-buttons">
+        <button
+          type="button"
+          [class.active]="ingredientSelectionMode() === 'MANUAL'"
+          (click)="selectManualMode()">
+          Ručni izbor
+        </button>
 
-      <div class="ingredient-list">
-        @for (ingredient of availableIngredients(); track ingredient.id) {
-          <label class="ingredient-option">
-            <input
-              type="checkbox"
-              [checked]="selectedIngredients().some(item => item.id === ingredient.id)"
-              (change)="toggleIngredient(ingredient)"
-            />
-            <span>{{ ingredient.name }}</span>
-          </label>
-        }
+        <button
+          type="button"
+          [class.active]="ingredientSelectionMode() === 'EVIDENCE'"
+          (click)="selectEvidenceMode()">
+          Moja evidencija
+        </button>
       </div>
+
+      @if (ingredientSelectionMode() === 'MANUAL') {
+
+        <input
+          id="ingredientSearch"
+          type="text"
+          placeholder="Pretraži namirnice..."
+          [value]="ingredientSearch()"
+          (input)="ingredientSearch.set($any($event.target).value)"
+        />
+
+        <div class="ingredient-list">
+          @for (ingredient of availableIngredients(); track ingredient.id) {
+            <label class="ingredient-option">
+              <input
+                type="checkbox"
+                [checked]="selectedIngredients().some(item => item.id === ingredient.id)"
+                (change)="toggleIngredient(ingredient)"
+              />
+              <span>{{ ingredient.name }}</span>
+            </label>
+          }
+        </div>
+
+      } @else {
+
+        @if (isLoadingUserIngredients()) {
+          <p>Učitavanje vaše evidencije...</p>
+        } @else if (userIngredientError()) {
+          <p class="error-message">{{ userIngredientError() }}</p>
+        } @else if (selectedIngredients().length === 0) {
+          <p>Nemate evidentiranih namirnica.</p>
+        } @else {
+          <p>Namirnice iz vaše evidencije:</p>
+        }
+
+      }
 
       @if (selectedIngredients().length > 0) {
         <div class="selected-ingredients">
@@ -171,8 +203,7 @@
 
               <button
                 type="button"
-                (click)="removeIngredient(ingredient.id)"
-              >
+                (click)="removeIngredient(ingredient.id)">
                 ×
               </button>
             </span>
