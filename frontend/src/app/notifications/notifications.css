@@ -149,3 +149,63 @@
   color: #666;
   margin: 0;
 }
+
+.notification-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.status-button {
+  background-color: #39734d;
+  color: white;
+  border: 1px solid #39734d;
+  border-radius: 8px;
+  padding: 8px 15px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.status-button:hover:not(:disabled) {
+  background-color: #285438;
+  border-color: #285438;
+}
+
+.status-button.mark-unread {
+  background-color: white;
+  color: #39734d;
+  border: 1px solid #39734d;
+}
+
+.status-button.mark-unread:hover:not(:disabled) {
+  background-color: #eff8f1;
+  color: #285438;
+}
+
+.status-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-button:focus-visible {
+  outline: 2px solid #285438;
+  outline-offset: 3px;
+}
+
+.notification-card {
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+@media (max-width: 600px) {
+
+  .notification-actions {
+    justify-content: stretch;
+  }
+
+  .status-button {
+    width: 100%;
+  }
+
+}
