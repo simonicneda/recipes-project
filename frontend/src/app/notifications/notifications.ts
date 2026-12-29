@@ -10,14 +10,23 @@ import {
   takeUntilDestroyed
 } from '@angular/core/rxjs-interop';
 
+import { RouterLink } from '@angular/router';
+
+import {
+  getNotificationLink
+} from './notification-navigation';
+
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './notifications.html',
   styleUrl: './notifications.css'
 })
 export class Notifications implements OnInit {
+
+  protected readonly getNotificationLink =
+    getNotificationLink;
 
   private readonly notificationService =
     inject(NotificationService);

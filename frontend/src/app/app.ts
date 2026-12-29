@@ -5,9 +5,16 @@ import {
   effect
 } from '@angular/core';
 
-import { RouterOutlet } from '@angular/router';
+import {
+  RouterOutlet,
+  RouterLink
+} from '@angular/router';
 import { Navbar } from './navbar/navbar';
 import { AuthService } from './auth/auth.service';
+
+import {
+  getNotificationLink
+} from './notifications/notification-navigation';
 
 import {
   NotificationWebSocketService
@@ -20,11 +27,13 @@ import {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, Navbar],
+  imports: [RouterOutlet, Navbar, RouterLink],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
+
+  protected readonly getNotificationLink = getNotificationLink;
 
   protected readonly title = signal('frontend');
 

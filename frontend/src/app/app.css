@@ -178,3 +178,30 @@
   }
 
 }
+
+.toast-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  color: inherit;
+  text-decoration: none;
+
+  cursor: pointer;
+}
+
+.toast-details {
+  color: #39734d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toast-navigation:hover .toast-details {
+  color: #234b31;
+  text-decoration: underline;
+}
+
+.toast-navigation:focus-visible {
+  outline: 2px solid #39734d;
+  outline-offset: 3px;
+}

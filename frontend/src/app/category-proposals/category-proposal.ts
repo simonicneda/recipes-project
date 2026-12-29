@@ -19,14 +19,47 @@ import {
   CreateCategoryProposal
 } from './category-proposal.model';
 
+import {
+  ActivatedRoute,
+  RouterLink
+} from '@angular/router';
+
+import {
+  takeUntilDestroyed
+} from '@angular/core/rxjs-interop';
+
 @Component({
   selector: 'app-category-proposals',
   standalone: true,
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, RouterLink],
   templateUrl: './category-proposal.html',
   styleUrl: './category-proposal.css'
 })
 export class CategoryProposals implements OnInit {
+
+  private readonly route = inject(ActivatedRoute);
+
+  readonly notificationProposalId =
+    signal<number | null>(null);
+
+  constructor() {
+
+    this.route.paramMap
+      .pipe(takeUntilDestroyed())
+      .subscribe(params => {
+
+        const id = params.get('id');
+
+        this.notificationProposalId.set(
+          id === null ? null : Number(id)
+        );
+
+        this.page = 1;
+        this.search = '';
+
+        this.cancelAlternative();
+      });
+  }
 
   private readonly proposalService =
     inject(CategoryProposalService);
@@ -248,6 +281,17 @@ export class CategoryProposals implements OnInit {
   }
 
   get filteredProposals(): CategoryProposal[] {
+
+    const notificationId =
+      this.notificationProposalId();
+
+    if (notificationId !== null) {
+
+      return this.proposals().filter(
+        proposal => proposal.id === notificationId
+      );
+    }
+
     const query = this.search.trim().toLowerCase();
 
     return this.proposals()
@@ -259,6 +303,7 @@ export class CategoryProposals implements OnInit {
           .toLowerCase().includes(query)
       )
       .sort((first, second) => {
+
         const difference =
           new Date(first.createdAt).getTime() -
           new Date(second.createdAt).getTime()
