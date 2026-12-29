@@ -1,13 +1,27 @@
-import { Component, inject, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed
+} from '@angular/core';
 import { ReportService } from '../report/report.service';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../auth/auth.service';
 import { ReportDTO } from '../report/report.model';
 
+import {
+  ActivatedRoute,
+  RouterLink
+} from '@angular/router';
+
+import {
+  takeUntilDestroyed
+} from '@angular/core/rxjs-interop';
+
 @Component({
   selector: 'app-my-reports',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   styleUrl: './my-reports.css',
   templateUrl: './my-reports.html',
 })
@@ -16,6 +30,23 @@ export class MyReports {
   private authService = inject(AuthService);
 
   protected readonly reports = signal<ReportDTO[]>([]);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly notificationReportId =
+    signal<number | null>(null);
+
+  protected readonly visibleReports = computed(() => {
+
+    const reportId = this.notificationReportId();
+
+    if (reportId === null) {
+      return this.reports();
+    }
+
+    return this.reports().filter(
+      report => report.id === reportId
+    );
+  });
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal('');
   protected readonly isAdmin=signal(false);
@@ -24,13 +55,27 @@ export class MyReports {
   protected readonly rejectionReason = signal('');
 
   constructor() {
-      this.loadReports();    
+
+    this.route.paramMap
+      .pipe(takeUntilDestroyed())
+      .subscribe(params => {
+
+        const id = params.get('id');
+
+        this.notificationReportId.set(
+          id === null ? null : Number(id)
+        );
+
+        this.cancelReject();
+
+        this.loadReports();
+      });
   }
 
   private loadReports(): void {
     const session=this.authService.session();
     if(!session){
-      this.errorMessage.set("Morate biti ulogovani");        
+      this.errorMessage.set("Morate biti ulogovani");
       this.isLoading.set(false);
       return;
     }
@@ -137,7 +182,7 @@ export class MyReports {
     });
   }
 
-    
+
 
   protected getStatusLabel(status: string): string {
       switch (status) {
@@ -158,4 +203,3 @@ export class MyReports {
       }
   }
 }
- 

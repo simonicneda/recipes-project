@@ -63,9 +63,28 @@
 
       </div>
 
-      <p class="notification-message">
-        {{ notification.message }}
-      </p>
+      @if (getNotificationLink(notification); as link) {
+
+        <a
+          class="notification-link"
+          [routerLink]="link">
+
+          <span class="notification-message">
+            {{ notification.message }}
+          </span>
+          <span class="notification-open">
+            Pogledaj detalje →
+          </span>
+
+        </a>
+
+      } @else {
+
+        <p class="notification-message">
+          {{ notification.message }}
+        </p>
+
+      }
 
     </article>
 

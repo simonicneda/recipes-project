@@ -24,7 +24,7 @@
   </p>
   }
 
-  @if (!isAdmin) {
+  @if (!isAdmin && notificationProposalId() === null) {
 
   <div class="form-card">
 
@@ -89,11 +89,29 @@
 
   <div class="list-card">
 
-    <h2>
-      {{ isAdmin ? 'Svi predlozi' : 'Moji predlozi' }}
-    </h2>
+    @if (notificationProposalId() !== null) {
 
-    <div class="toolbar">
+      <h2>
+        Predlog kategorije #{{ notificationProposalId() }}
+      </h2>
+
+      <p>
+        <a routerLink="/category-proposals">
+          ← Prikaži sve predloge
+        </a>
+      </p>
+
+    } @else {
+
+      <h2>
+        {{ isAdmin ? 'Svi predlozi' : 'Moji predlozi' }}
+      </h2>
+
+    }
+
+    <div
+      class="toolbar"
+      [style.display]="notificationProposalId() !== null ? 'none' : null">
 
       <input
         type="search"
@@ -119,9 +137,19 @@
 
     } @else if (filteredProposals.length === 0) {
 
-    <p class="empty">
-      {{ search ? 'Nema rezultata pretrage.' : 'Nema predloga.' }}
-    </p>
+      <p class="empty">
+
+        @if (notificationProposalId() !== null) {
+
+          Traženi predlog ne postoji ili vam nije dostupan.
+
+        } @else {
+
+          {{ search ? 'Nema rezultata pretrage.' : 'Nema predloga.' }}
+
+        }
+
+      </p>
 
     } @else {
 

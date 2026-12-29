@@ -45,9 +45,30 @@
           Nova notifikacija
         </div>
 
-        <div class="toast-message">
-          {{ notification.message }}
-        </div>
+        @if (getNotificationLink(notification); as link) {
+
+          <a
+            class="toast-navigation"
+            [routerLink]="link"
+            (click)="closeNotification(notification.id)">
+
+            <span class="toast-message">
+              {{ notification.message }}
+            </span>
+
+            <span class="toast-details">
+              Pogledaj detalje →
+            </span>
+
+          </a>
+
+        } @else {
+
+          <div class="toast-message">
+            {{ notification.message }}
+          </div>
+
+        }
 
       </div>
 

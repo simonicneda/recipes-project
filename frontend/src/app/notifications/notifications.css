@@ -149,3 +149,45 @@
   color: #666;
   margin: 0;
 }
+
+.notification-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  text-decoration: none;
+  color: inherit;
+
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.notification-link .notification-message {
+  display: block;
+  margin: 0;
+}
+
+.notification-open {
+  display: inline-block;
+
+  color: #39734d;
+  font-size: 14px;
+  font-weight: 600;
+
+  transition: color 0.2s;
+}
+
+.notification-link:hover .notification-open {
+  color: #234b31;
+  text-decoration: underline;
+}
+
+.notification-link:focus-visible {
+  outline: 2px solid #39734d;
+  outline-offset: 5px;
+}
+
+.notification-card:has(.notification-link):hover {
+  border-color: #39734d;
+  box-shadow: 0 4px 12px rgba(57, 115, 77, 0.12);
+}
