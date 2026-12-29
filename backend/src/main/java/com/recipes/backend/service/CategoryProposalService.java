@@ -18,6 +18,7 @@ import com.recipes.backend.domain.CategoryProposalStatus;
 import com.recipes.backend.domain.IngredientCategory;
 
 import com.recipes.backend.dto.CategoryDecisionDTO;
+import com.recipes.backend.domain.NotificationTargetType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,7 +90,9 @@ public class CategoryProposalService {
                             + proposedName
                             + " za namirnicu "
                             + savedProposal.getIngredientName()
-                            + "."
+                            + ".",
+                    NotificationTargetType.CATEGORY_PROPOSAL,
+                    savedProposal.getId()
             );
         }
 
@@ -239,7 +242,9 @@ public class CategoryProposalService {
 
         notificationService.createNotification(
                 proposal.getAuthor().getUsername(),
-                message
+                message,
+                NotificationTargetType.CATEGORY_PROPOSAL,
+                proposal.getId()
         );
 
         return new CategoryProposalDTO(proposal);
