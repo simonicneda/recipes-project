@@ -86,25 +86,34 @@ public class RecipeSpecifications {
 
 
     }
-    public static Specification<Recipe> hasAvailableIngredients(List<Long> ingredientIds) {
+    public static Specification<Recipe> hasAvailableIngredients(List<Long> ingredientIds, Integer maxMissingIngredients) {
+
         return (root, query, cb) -> {
             if (ingredientIds == null || ingredientIds.isEmpty()) {
                 return null;
             }
+
+            //proveravamo da recept ima sastojke
             Subquery<Long> existsSubquery = query.subquery(Long.class);
-
             Root<RecipeIngredient> existsRoot = existsSubquery.from(RecipeIngredient.class);
-            existsSubquery.select(existsRoot.get("id")).where(cb.equal(existsRoot.get("recipe").get("id"), root.get("id")));
+            existsSubquery.select(existsRoot.get("id"))
+                    .where(cb.equal(existsRoot.get("recipe").get("id"),
+                            root.get("id")
+                    ));
 
+            //brojimo sastojke recepta koji nisu medju izabranim namirnicama
             Subquery<Long> missingSubquery = query.subquery(Long.class);
             Root<RecipeIngredient> missingRoot = missingSubquery.from(RecipeIngredient.class);
-
-            missingSubquery.select(missingRoot.get("id")).where(
-                            cb.equal(missingRoot.get("recipe").get("id"), root.get("id")),
-                            cb.not(missingRoot.get("ingredient").get("id").in(ingredientIds))
+            missingSubquery.select(cb.countDistinct(missingRoot.get("ingredient").get("id"))
+            ).where(cb.equal(missingRoot.get("recipe").get("id"), root.get("id")),
+                    cb.not(missingRoot.get("ingredient").get("id").in(ingredientIds))
             );
 
-            return cb.and(cb.exists(existsSubquery), cb.not(cb.exists(missingSubquery)));
+            int allowedMissing = maxMissingIngredients == null ? 0 : maxMissingIngredients;
+
+            return cb.and(cb.exists(existsSubquery),
+                    cb.le(missingSubquery, (long) allowedMissing)
+            );
         };
     }
 }

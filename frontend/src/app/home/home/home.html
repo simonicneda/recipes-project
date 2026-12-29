@@ -137,6 +137,68 @@
       }
     </div>
 
+    <div class="filter-group ingredient-filter">
+      <label for="ingredientSearch">Dostupne namirnice</label>
+
+      <input
+        id="ingredientSearch"
+        type="text"
+        placeholder="Pretraži namirnice..."
+        [value]="ingredientSearch()"
+        (input)="ingredientSearch.set($any($event.target).value)"
+      />
+
+      <div class="ingredient-list">
+        @for (ingredient of availableIngredients(); track ingredient.id) {
+          <label class="ingredient-option">
+            <input
+              type="checkbox"
+              [checked]="selectedIngredients().some(item => item.id === ingredient.id)"
+              (change)="toggleIngredient(ingredient)"
+            />
+            <span>{{ ingredient.name }}</span>
+          </label>
+        }
+      </div>
+
+      @if (selectedIngredients().length > 0) {
+        <div class="selected-ingredients">
+          <p>Izabrane namirnice:</p>
+
+          @for (ingredient of selectedIngredients(); track ingredient.id) {
+            <span class="ingredient-chip">
+              {{ ingredient.name }}
+
+              <button
+                type="button"
+                (click)="removeIngredient(ingredient.id)"
+              >
+                ×
+              </button>
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="filter-group">
+      <label for="maxMissingIngredients">
+        Maksimalan broj namirnica koje nedostaju
+      </label>
+
+      <input
+        id="maxMissingIngredients"
+        type="number"
+        min="0"
+        [value]="maxMissingIngredients()"
+        (input)="maxMissingIngredients.set(
+          $any($event.target).value === ''
+            ? 0
+            : +$any($event.target).value
+        )"
+      />
+    </div>
+
     <div class="filter-actions">
       <button type="button" (click)="applyFilters()">
         Filtriraj
