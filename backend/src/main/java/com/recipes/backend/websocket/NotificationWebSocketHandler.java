@@ -22,9 +22,14 @@ import java.util.concurrent.TimeUnit;
 
 import jakarta.annotation.PreDestroy;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Component
 public class NotificationWebSocketHandler
         extends TextWebSocketHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(NotificationWebSocketHandler.class);
 
     private final JwtDecoder jwtDecoder;
 
@@ -215,6 +220,56 @@ public class NotificationWebSocketHandler
 
             } catch (IOException ignored) {
                 // Konekcija je već prekinuta.
+            }
+        }
+    }
+
+    public void sendNotification(
+            String recipient,
+            String notificationJson) {
+
+        if (recipient == null || recipient.isBlank()) {
+            return;
+        }
+
+        for (WebSocketSession session : activeSessions.values()) {
+
+            synchronized (session) {
+
+                String username = (String)
+                        session.getAttributes().get("username");
+
+                if (!recipient.equals(username)) {
+                    continue;
+                }
+
+                Instant expiration = (Instant)
+                        session.getAttributes().get("expiration");
+
+                if (!session.isOpen()
+                        || expiration == null
+                        || !expiration.isAfter(Instant.now())) {
+
+                    closeSession(session);
+                    continue;
+                }
+
+                try {
+
+                    session.sendMessage(
+                            new TextMessage(notificationJson)
+                    );
+
+                } catch (IOException | IllegalStateException exception) {
+
+                    logger.warn(
+                            "Slanje notifikacije nije uspelo za sesiju {}.",
+                            session.getId(),
+                            exception
+                    );
+
+                    closeSession(session);
+                }
             }
         }
     }
