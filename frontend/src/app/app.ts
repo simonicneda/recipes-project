@@ -1,6 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Navbar } from './navbar/navbar';
+import {
+  NotificationWebSocketService
+} from './notifications/notification-websocket.service';
 
 @Component({
   selector: 'app-root',
@@ -10,5 +13,10 @@ import { Navbar } from './navbar/navbar';
   templateUrl: './app.html',
 })
 export class App {
+
   protected readonly title = signal('frontend');
+
+  protected readonly notificationWebSocket =
+    inject(NotificationWebSocketService);
+
 }
