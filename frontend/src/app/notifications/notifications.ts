@@ -2,6 +2,13 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { NotificationService } from './notification.service';
 import { NotificationDTO } from './notification.model';
+import {
+  NotificationWebSocketService
+} from './notification-websocket.service';
+
+import {
+  takeUntilDestroyed
+} from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-notifications',
@@ -15,12 +22,57 @@ export class Notifications implements OnInit {
   private readonly notificationService =
     inject(NotificationService);
 
+  private readonly notificationWebSocket =
+    inject(NotificationWebSocketService);
+
+  private readonly receivedDuringLoading =
+    new Map<number, NotificationDTO>();
+
   notifications = signal<NotificationDTO[]>([]);
 
   loading = signal(false);
 
   errorMessage = signal('');
 
+  constructor() {
+
+    this.notificationWebSocket.notificationReceived$
+      .pipe(takeUntilDestroyed())
+      .subscribe(notification => {
+
+        if (this.loading()) {
+
+          this.receivedDuringLoading.set(
+            notification.id,
+            notification
+          );
+        }
+
+        this.addNotification(notification);
+
+      });
+  }
+
+  private addNotification(
+    notification: NotificationDTO
+  ): void {
+
+    this.notifications.update(notifications => {
+
+      const alreadyExists = notifications.some(
+        item => item.id === notification.id
+      );
+
+      if (alreadyExists) {
+        return notifications;
+      }
+
+      return [notification, ...notifications];
+
+    });
+
+    this.errorMessage.set('');
+  }
   statusErrorMessage = signal('');
 
   updatingNotificationId = signal<number | null>(null);
@@ -34,7 +86,7 @@ export class Notifications implements OnInit {
     if (this.loading() || this.updatingNotificationId() !== null) {
       return;
     }
-
+    this.receivedDuringLoading.clear();
     this.loading.set(true);
     this.errorMessage.set('');
     this.statusErrorMessage.set('');
@@ -42,14 +94,36 @@ export class Notifications implements OnInit {
     this.notificationService.getNotifications().subscribe({
 
       next: (data) => {
-        this.notifications.set(data);
+
+        const receivedNotifications = Array.from(
+          this.receivedDuringLoading.values()
+        );
+
+        const newNotifications =
+          receivedNotifications.filter(notification =>
+            !data.some(item => item.id === notification.id)
+          );
+
+        this.notifications.set([
+          ...newNotifications.reverse(),
+          ...data
+        ]);
+
+        this.receivedDuringLoading.clear();
+
         this.loading.set(false);
       },
 
       error: () => {
-        this.errorMessage.set(
-          'Došlo je do greške prilikom učitavanja notifikacija.'
-        );
+
+        if (this.notifications().length === 0) {
+
+          this.errorMessage.set(
+            'Došlo je do greške prilikom učitavanja notifikacija.'
+          );
+        }
+
+        this.receivedDuringLoading.clear();
 
         this.loading.set(false);
       }
