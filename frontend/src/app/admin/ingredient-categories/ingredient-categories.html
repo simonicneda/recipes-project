@@ -1,10 +1,7 @@
 <section class="ingredient-categories">
 
+  <a class="back-link" routerLink="/admin">← Nazad na administraciju</a>
   <h1>Kategorije namirnica</h1>
-
-  <a routerLink="/admin">
-    Nazad na administraciju
-  </a>
 
   <p>
     <a routerLink="/category-proposals">
@@ -144,7 +141,7 @@
 
               </button>
 
-              <button
+              <button class="delete"
                 type="button"
                 [disabled]="saving()"
                 (click)="deleteCategory(category)">

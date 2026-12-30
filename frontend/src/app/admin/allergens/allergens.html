@@ -1,6 +1,6 @@
 <section class="allergens">
+  <a class="back-link" routerLink="/admin">← Nazad na administraciju</a>
   <h1>Alergeni</h1>
-  <a routerLink="/admin">Nazad na administraciju</a>
 
   <form (ngSubmit)="saveAllergen()">
     <label for="allergen-name">Naziv alergena</label>
@@ -40,7 +40,7 @@
           <td>{{ allergen.name }}</td>
           <td>
             <button type="button" (click)="editAllergen(allergen)">Izmeni</button>
-            <button type="button" (click)="deleteAllergen(allergen)">Obriši</button>
+            <button class="delete" type="button" (click)="deleteAllergen(allergen)">Obriši</button>
           </td>
         </tr>
       } @empty {

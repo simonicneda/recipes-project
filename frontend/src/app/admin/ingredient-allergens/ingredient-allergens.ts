@@ -1,10 +1,11 @@
+import { RouterLink } from '@angular/router';
 import { Component, inject } from '@angular/core';
 import { AllergenService } from '../allergens/allergen.service';
 import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-ingredient-allergens',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './ingredient-allergens.html',
   styleUrl: './ingredient-allergens.css',
 })

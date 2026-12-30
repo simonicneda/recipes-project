@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  max-width: 760px;
+  margin: 40px auto;
+  padding: 20px;
+  color: #333;
+  --olive: #587442;
+  --tint: #eef3e9;
+}
+
+section {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+  padding: 30px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 24px;
+}
+
+a { color: var(--olive); }
+:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+
+@media (max-width: 560px) {
+  :host { margin: 12px auto; padding: 6px; }
+  section { padding: 18px 12px; }
+}
