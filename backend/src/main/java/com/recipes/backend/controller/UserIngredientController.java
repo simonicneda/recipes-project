@@ -1,5 +1,6 @@
 package com.recipes.backend.controller;
 
+import com.recipes.backend.dto.AddUserIngredientDTO;
 import com.recipes.backend.dto.UserIngredientDTO;
 import com.recipes.backend.service.UserIngredientService;
 import org.springframework.http.HttpStatus;
@@ -27,5 +28,27 @@ public class UserIngredientController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
         return new ResponseEntity<>(ingredients,HttpStatus.OK);
+    }
+
+    @PostMapping
+    public ResponseEntity<?> addUserIngredient(@RequestBody AddUserIngredientDTO dto) {
+        try {
+            UserIngredientDTO saved = userIngredientService.addUserIngredient(dto);
+            return new ResponseEntity<>(saved, HttpStatus.CREATED);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteUserIngredient(@RequestParam Long userId, @PathVariable Long id) {
+        try {
+            userIngredientService.deleteUserIngredient(userId, id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

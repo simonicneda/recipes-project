@@ -9,6 +9,7 @@
         <a routerLink="/my-reports" (click)="menuOpen.set(false)">Moje prijave</a>
         <a routerLink="/profile" (click)="menuOpen.set(false)">Profil</a>
         <a routerLink="/notifications" (click)="menuOpen.set(false)">Notifikacije</a>
+        <a routerLink="/user-ingredients" (click)="menuOpen.set(false)">Moje namirnice</a>
         @if (session()) {
           <a routerLink="/category-proposals"
              (click)="menuOpen.set(false)">
