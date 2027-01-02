@@ -792,6 +792,25 @@
   border-color: #346447;
   box-shadow: 0 0 0 3px rgba(52, 100, 71, 0.12);
 }
+.ingredient-mode-buttons {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.ingredient-mode-buttons button {
+  padding: 8px 14px;
+  border: 1px solid #346447;
+  border-radius: 6px;
+  background: white;
+  color: #346447;
+  cursor: pointer;
+}
+
+.ingredient-mode-buttons button.active {
+  background: #346447;
+  color: white;
+}
 
 @media (max-width: 600px) {
   .ingredient-filter {

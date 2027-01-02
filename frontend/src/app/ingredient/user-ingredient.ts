@@ -1,10 +1,9 @@
-import { Ingredient } from "./ingredient.model";
 export interface UserIngredient {
   id: number;
-  userId: number;
-  ingredient: Ingredient;
-  brand?: string;
-  quantity?: number;
-  unit?: string;
-  expirationDate?: Date;
+  ingredientId: number;
+  name: string;
+  brand: string | null;
+  quantity: number | null;
+  unit: string | null;
+  expirationDate: string | null;
 }
