@@ -30,6 +30,17 @@ public class UserIngredient {
 
     private LocalDate expirationDate;
 
+    @Column(nullable = false)
+    private boolean expirationNotificationSent = false;
+
+    public boolean isExpirationNotificationSent() {
+        return expirationNotificationSent;
+    }
+
+    public void setExpirationNotificationSent(boolean expirationNotificationSent) {
+        this.expirationNotificationSent = expirationNotificationSent;
+    }
+
     public UserIngredient() {
     }
 

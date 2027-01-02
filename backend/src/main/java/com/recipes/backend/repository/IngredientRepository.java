@@ -15,4 +15,5 @@ public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
     List<Ingredient> findDistinctByNameContainingIgnoreCaseOrderByNameAscIdAsc(String name);
 
     Optional<Ingredient> findByName(String name);
+    Optional<Ingredient> findFirstByNameIgnoreCase(String name);
 }

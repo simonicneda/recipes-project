@@ -1,0 +1,173 @@
+<div class="ingredients-container">
+  <div class="page-header">
+    <h1>Moje namirnice</h1>
+    <p>Vodi evidenciju o namirnicama koje trenutno imaš.</p>
+  </div>
+
+  <section class="add-section">
+    <h2>Dodaj namirnicu</h2>
+    <div class="form-grid">
+
+      <div class="form-group search-group">
+        <label>Namirnica *</label>
+        <input
+          type="text"
+          placeholder="Pretraži namirnice..."
+          [value]="searchText()"
+          (input)="onSearchChange($any($event.target).value)"
+        />
+
+        @if (searchText().trim().length > 0 && !selectedIngredient()) {
+          <div class="search-results">
+
+            @if (ingredientsResource.isLoading()) {
+              <p class="search-message">Pretraživanje...</p>
+            }
+
+            @for (ingredient of (ingredientsResource.value() ?? []); track ingredient.id) {
+              <button
+                type="button"
+                class="search-result"
+                (click)="selectIngredient(ingredient)"
+              >
+                {{ ingredient.name }}
+              </button>
+            }
+
+            @if (!ingredientsResource.isLoading() && (ingredientsResource.value() ?? []).length === 0) {
+              <p class="search-message">Nema pronađenih namirnica.</p>
+            }
+
+          </div>
+        }
+
+        @if (selectedIngredient()) {
+          <span class="selected-message">
+            Izabrano: {{ selectedIngredient()!.name }}
+          </span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Proizvođač</label>
+        <input
+          type="text"
+          [(ngModel)]="brand"
+          placeholder="Npr. Imlek"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Količina</label>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          [(ngModel)]="quantity"
+          placeholder="Unesi količinu"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Jedinica mere</label>
+        <select [(ngModel)]="unit">
+          <option value="">Izaberi jedinicu</option>
+
+          @for (item of units; track item.value) {
+            <option [value]="item.value">
+              {{ item.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Datum isteka</label>
+        <input
+          type="date"
+          [(ngModel)]="expirationDate"
+        />
+      </div>
+
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+
+    <div class="form-actions">
+      <button
+        class="add-button"
+        type="button"
+        [disabled]="isSaving() || !selectedIngredient()"
+        (click)="addIngredient()"
+      >
+        {{ isSaving() ? 'Dodavanje...' : '+ Dodaj namirnicu' }}
+      </button>
+    </div>
+
+  </section>
+
+  <section class="list-section">
+
+    <div class="list-header">
+      <h2>Moja evidencija</h2>
+      <span class="count">{{ userIngredients().length }} namirnica</span>
+    </div>
+
+    @if (isLoading()) {
+      <p class="empty-message">Učitavanje namirnica...</p>
+    }
+    @else if (userIngredients().length === 0) {
+      <div class="empty-state">
+        <h3>Još nemaš evidentiranih namirnica</h3>
+      </div>
+    }
+    @else {
+      <div class="ingredients-grid">
+        @for (ingredient of userIngredients(); track ingredient.id) {
+          <div class="ingredient-card">
+            <div class="ingredient-info">
+              <h3>{{ ingredient.name }}</h3>
+
+              @if (ingredient.brand) {
+                <p class="brand">{{ ingredient.brand }}</p>
+              }
+
+              <div class="ingredient-details">
+                @if (ingredient.quantity !== null) {
+                  <span>
+                    <strong>Količina:</strong>
+                    {{ ingredient.quantity }}
+                    {{ ingredient.unit || '' }}
+                  </span>
+                }
+
+                @if (ingredient.expirationDate) {
+                  <span>
+                    <strong>Ističe:</strong>
+                    {{ ingredient.expirationDate }}
+                  </span>
+                }
+
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="delete-button"
+              (click)="deleteIngredient(ingredient)"
+            >
+              Obriši
+            </button>
+
+          </div>
+        }
+
+      </div>
+    }
+
+  </section>
+
+</div>
+

@@ -33,31 +33,31 @@ public class UserIngredientDataInitializer {
             addUserIngredient(
                     user, "Mleko", "Moja Kravica",
                     BigDecimal.valueOf(1000), MeasurementUnit.MILLILITER,
-                    3, ingredientRepository, userIngredientRepository
+                    3, ingredientRepository, userIngredientRepository,false
             );
 
             addUserIngredient(
                     user, "Brašno", "Danubius",
                     BigDecimal.valueOf(500), MeasurementUnit.GRAM,
-                    90, ingredientRepository, userIngredientRepository
+                    90, ingredientRepository, userIngredientRepository,false
             );
 
             addUserIngredient(
                     user, "Banana", null,
                     BigDecimal.valueOf(4), MeasurementUnit.PIECE,
-                    2, ingredientRepository, userIngredientRepository
+                    2, ingredientRepository, userIngredientRepository,false
             );
 
             addUserIngredient(
                     user, "Piletina", "Perutnina Ptuj",
                     BigDecimal.valueOf(800), MeasurementUnit.GRAM,
-                    5, ingredientRepository, userIngredientRepository
+                    5, ingredientRepository, userIngredientRepository,false
             );
 
             addUserIngredient(
                     user, "Testenina", "Barilla",
                     BigDecimal.valueOf(500), MeasurementUnit.GRAM,
-                    180, ingredientRepository, userIngredientRepository
+                    180, ingredientRepository, userIngredientRepository,false
             );
 
             System.out.println("Evidencija namirnica je uspešno popunjena!");
@@ -71,7 +71,7 @@ public class UserIngredientDataInitializer {
             MeasurementUnit unit,
             int daysUntilExpiration,
             IngredientRepository ingredientRepository,
-            UserIngredientRepository userIngredientRepository) {
+            UserIngredientRepository userIngredientRepository,boolean expirationNotificationSent) {
 
         Ingredient ingredient = ingredientRepository.findByName(ingredientName)
                 .orElseThrow(() -> new RuntimeException(
@@ -93,6 +93,7 @@ public class UserIngredientDataInitializer {
         userIngredient.setExpirationDate(
                 LocalDate.now().plusDays(daysUntilExpiration)
         );
+        userIngredient.setExpirationNotificationSent(expirationNotificationSent);
 
         userIngredientRepository.save(userIngredient);
     }

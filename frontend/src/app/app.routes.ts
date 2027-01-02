@@ -101,6 +101,11 @@ export const routes: Routes = [
     loadComponent: () => import('./my-reports/my-reports').then(m => m.MyReports),
   },
   {
+    path: 'user-ingredients',
+    canActivate: [authGuard],
+    loadComponent: () => import('./user-ingredients/user-ingredients').then(m => m.UserIngredients),
+  },
+  {
     path: 'category-proposals',
     canActivate: [authGuard],
     loadComponent: () =>
