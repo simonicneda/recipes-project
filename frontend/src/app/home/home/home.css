@@ -632,3 +632,173 @@
     padding: 40px 6%;
   }
 }
+.ingredient-filter {
+  grid-column: 1 / -1;
+  padding: 20px;
+  background: #f5f8f4;
+  border: 1px solid #dce7dc;
+  border-radius: 14px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.ingredient-filter > label {
+  display: block;
+  margin-bottom: 10px;
+  color: #24382c;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ingredient-filter > input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid #cbd9cc;
+  border-radius: 8px;
+  background: white;
+  color: #24382c;
+  font-size: 14px;
+  outline: none;
+}
+
+.ingredient-filter > input:focus {
+  border-color: #346447;
+  box-shadow: 0 0 0 3px rgba(52, 100, 71, 0.12);
+}
+
+.ingredient-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 12px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #e0e8df;
+  border-radius: 9px;
+}
+
+.ingredient-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid #e5ebe4;
+  border-radius: 8px;
+  background: #fff;
+  color: #344b3b;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ingredient-option:hover {
+  background: #edf4ed;
+  border-color: #9bb9a0;
+}
+
+.ingredient-option input {
+  width: 16px;
+  height: 16px;
+  accent-color: #346447;
+  cursor: pointer;
+}
+
+.ingredient-option:has(input:checked) {
+  background: #e8f1e8;
+  border-color: #548363;
+  color: #24382c;
+  font-weight: 600;
+}
+
+/* Izabrane namirnice */
+.selected-ingredients {
+  margin-top: 18px;
+}
+
+.selected-ingredients p {
+  margin-bottom: 10px;
+  color: #344b3b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ingredient-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 8px 8px 0;
+  padding: 7px 12px;
+  background: #346447;
+  color: white;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ingredient-chip button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.ingredient-chip button:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Maksimalan broj namirnica koje nedostaju */
+.filter-group:has(#maxMissingIngredients) {
+  padding: 16px;
+  background: #f5f8f4;
+  border: 1px solid #dce7dc;
+  border-radius: 12px;
+}
+
+.filter-group:has(#maxMissingIngredients) label {
+  display: block;
+  margin-bottom: 9px;
+  color: #24382c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#maxMissingIngredients {
+  width: 100%;
+  max-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid #cbd9cc;
+  border-radius: 8px;
+  background: white;
+  color: #24382c;
+  outline: none;
+}
+
+#maxMissingIngredients:focus {
+  border-color: #346447;
+  box-shadow: 0 0 0 3px rgba(52, 100, 71, 0.12);
+}
+
+@media (max-width: 600px) {
+  .ingredient-filter {
+    padding: 15px;
+  }
+
+  .ingredient-list {
+    grid-template-columns: 1fr;
+  }
+}

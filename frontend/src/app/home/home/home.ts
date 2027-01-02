@@ -11,6 +11,7 @@ import { AuthService } from '../../auth/auth.service';
 import { RouterLink } from '@angular/router';
 import { RecipeTypeService } from '../../recipe/recipe-type.service';
 import { RecipeType } from '../../recipe/recipe-type.model';
+import { Ingredient } from '../../ingredient/ingredient.model';
 
 @Component({
   selector: 'app-home',
@@ -74,6 +75,16 @@ export class Home {
   protected readonly maxTimeUnit = signal<'MINUTES' | 'HOURS'>('MINUTES');
   protected readonly timeError = signal<string | null>(null);
 
+  protected readonly ingredientSearch = signal('');
+  private ingredientsResource =this.ingredientService.searchIngredients(this.ingredientSearch);
+
+  protected readonly availableIngredients = computed(
+    () => this.ingredientsResource.value() ?? []
+  );
+  protected readonly selectedIngredients = signal<Ingredient[]>([]);
+  protected readonly maxMissingIngredients = signal(0);
+  protected readonly ingredientError = signal('');
+
   private mockAvailableIngredientIds: number[] = [1, 2, 3];
 
   constructor() {
@@ -133,9 +144,10 @@ export class Home {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.recipeService.searchRecipes(this.search(),this.currentPage(),this.pageSize(),[],this.selectedMealTypeId() ?? undefined,
-      this.selectedDishTypeId() ?? undefined, this.selectedDietTypeId() ?? undefined, this.selectedAllergenIds(),
-      this.convertToMinutes(this.minPreparationTime(), this.minTimeUnit()),this.convertToMinutes(this.maxPreparationTime(), this.maxTimeUnit()))
+    this.recipeService.searchRecipes(this.search(),this.currentPage(),this.pageSize(),this.selectedIngredients().map(ingredient => ingredient.id),
+      this.selectedMealTypeId() ?? undefined,this.selectedDishTypeId() ?? undefined, this.selectedDietTypeId() ?? undefined, this.selectedAllergenIds(),
+      this.convertToMinutes(this.minPreparationTime(), this.minTimeUnit()),this.convertToMinutes(this.maxPreparationTime(), this.maxTimeUnit()),
+      this.maxMissingIngredients())
       .subscribe({
         next: (response: PageResponse<Recipe>) => {
           this.searchResults.set(response.content);
@@ -292,16 +304,26 @@ export class Home {
     this.loadSearchResults();
   }
   protected clearFilters(): void {
+    this.search.set('');
+
     this.selectedMealTypeId.set(null);
     this.selectedDishTypeId.set(null);
     this.selectedDietTypeId.set(null);
-    this.search.set('');
+
     this.selectedAllergenIds.set([]);
+    this.selectedIngredients.set([]);
+    this.ingredientSearch.set('');
+
     this.minPreparationTime.set(null);
     this.maxPreparationTime.set(null);
     this.minTimeUnit.set('MINUTES');
     this.maxTimeUnit.set('MINUTES');
     this.timeError.set(null);
+
+    this.maxMissingIngredients.set(0);
+
+    this.currentPage.set(0);
+    this.isSearchActive.set(true);
 
     this.applyFilters();
   }
@@ -338,6 +360,22 @@ export class Home {
 
     this.timeError.set(null);
     return true;
+  }
+
+  protected toggleIngredient(ingredient: Ingredient): void {
+    this.selectedIngredients.update(selected => {
+      if (selected.some(item => item.id === ingredient.id)) {
+        return selected.filter(item => item.id !== ingredient.id);
+      }
+
+      return [...selected, ingredient];
+    });
+  }
+
+  protected removeIngredient(ingredientId: number): void {
+    this.selectedIngredients.update(selected =>
+      selected.filter(item => item.id !== ingredientId)
+    );
   }
 
 }

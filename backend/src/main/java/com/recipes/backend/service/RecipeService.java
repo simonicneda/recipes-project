@@ -294,7 +294,7 @@ public class RecipeService {
 
     public Page<RecipeSummaryDTO> searchRecipes(String name, Long mealTypeId, Long dishTypeId, Long dietTypeId,
                                                 Integer minPreparationTime, Integer maxPreparationTime,
-                                                List<Long> allergenIds, List<Long> availableIngredientIds,
+                                                List<Long> allergenIds, List<Long> availableIngredientIds,Integer maxMissingIngredients,
                                                 int page, int size){
         Specification<Recipe> specification=Specification.where(RecipeSpecifications.hasName(name))
                 .and(RecipeSpecifications.hasMealType(mealTypeId))
@@ -303,7 +303,7 @@ public class RecipeService {
                 .and(RecipeSpecifications.hasMinPreparationTime(minPreparationTime))
                 .and(RecipeSpecifications.hasMaxPreparationTime(maxPreparationTime))
                 .and(RecipeSpecifications.excludeAllergens(allergenIds))
-                .and(RecipeSpecifications.hasAvailableIngredients(availableIngredientIds));;
+                .and(RecipeSpecifications.hasAvailableIngredients(availableIngredientIds, maxMissingIngredients));
 
         Pageable pageable=PageRequest.of(page,size);
         Page<Recipe> recipes=recipeRepository.findAll(specification,pageable);
